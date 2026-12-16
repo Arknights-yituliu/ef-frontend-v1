@@ -325,20 +325,20 @@ export function useUserCenter() {
   /**
    * 读取指定角色的终末地玩家数据
    * @param roleId 终末地游戏内角色 UID
-   * @param serverId 服务器 ID，可省略
+   * @param serverId 角色列表返回的服务器 ID
    * @returns 玩家数据；绑定存在但数据行缺失时返回 null
    */
   async function fetchEfPlayerData(
     roleId: string,
-    serverId?: string,
+    serverId: string,
   ): Promise<UcEfPlayerData | null> {
-    const params = new URLSearchParams({ roleId });
-    if (serverId) {
-      params.set('serverId', serverId);
-    }
+    const params = new URLSearchParams({ roleId, serverId });
     const response = await ucRequest<UcEfPlayerData | null>({
       url: `/user/ef-accounts/player-data?${params.toString()}`,
     });
+    if (response.data && (response.data.roleId !== roleId || response.data.serverId !== serverId)) {
+      throw new UcApiError(10_002, '云端数据与所选角色或服务器不一致');
+    }
     return response.data ?? null;
   }
 
@@ -350,6 +350,9 @@ export function useUserCenter() {
   async function saveEfPlayerData(
     params: UcEfPlayerDataSaveParams,
   ): Promise<UcEfPlayerDataSaveResult> {
+    if (!params.roleId?.trim() || !params.serverId?.trim()) {
+      throw new UcApiError(10_002, '缺少角色或服务器 ID，请重新选择角色');
+    }
     const response = await ucRequest<UcEfPlayerDataSaveResult>({
       method: 'POST',
       url: '/user/ef-accounts/player-data/save',

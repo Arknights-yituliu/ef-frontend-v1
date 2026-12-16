@@ -226,7 +226,7 @@ const canUpload = computed(
  * @returns 唯一标识
  */
 function roleKey(item: { serverId: string; roleId: string }): string {
-  return `${item.serverId}-${item.roleId}`;
+  return JSON.stringify([item.serverId, item.roleId]);
 }
 
 /** 角色下拉选项 */
@@ -401,7 +401,8 @@ async function loadCloudAccounts(): Promise<boolean> {
   cloudNotice.value = '';
   try {
     cloudAccounts.value = (await listEfAccounts()).filter(
-      (account) => account.playerDataImported !== false,
+      (account) =>
+        account.playerDataImported !== false && account.serverId?.trim() && account.roleId?.trim(),
     );
     const stillExists = cloudAccounts.value.some(
       (item) => roleKey(item) === selectedCloudKey.value,

@@ -78,7 +78,7 @@ export interface UcUpdateProfileParams {
 export interface UcEfAccount {
   /** 终末地游戏内角色 UID */
   roleId: string;
-  /** 服务器 ID，未传时为空串 */
+  /** 服务器 ID，与角色 UID 共同定位档案 */
   serverId: string;
   /** 档案展示字段，兼容旧版列表缺省的情况 */
   serverType?: string;
@@ -105,8 +105,8 @@ export interface UcEfPlayerData {
 export interface UcEfPlayerDataSaveParams {
   /** 终末地游戏内角色 UID，不超过 32 位可见 ASCII 字符 */
   roleId: string;
-  /** 服务器 ID，可省略（按空串保存） */
-  serverId?: string;
+  /** 服务器 ID，必填，不超过 16 位可见 ASCII 字符 */
+  serverId: string;
   /** 未获取到的展示字段省略，沿用云端已有值 */
   serverType?: string;
   serverName?: string;

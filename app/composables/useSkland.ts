@@ -187,7 +187,13 @@ export function useSkland() {
     );
     const group = binding.list?.find((item) => item.appCode === ENDFIELD_APP_CODE);
     const entries: SklandBindingEntry[] = group?.bindingList ?? [];
-    const roles = entries.flatMap((entry) => entry.roles ?? []);
+    const roles = entries
+      .flatMap((entry) => entry.roles ?? [])
+      .flatMap((role) => {
+        const roleId = String(role.roleId ?? '').trim();
+        const serverId = String(role.serverId ?? '').trim();
+        return roleId && serverId ? [{ ...role, roleId, serverId }] : [];
+      });
 
     // userId 优先取 teenager 接口，失败时回退到绑定条目 uid
     let userId = '';
