@@ -34,6 +34,36 @@ export class UcApiError extends Error {
   }
 }
 
+/** 统一业务失败与 HTTP 错误响应中的登录提示，兼容旧版服务。 */
+function requestError(url: string, data: unknown, body?: UcResponse): UcApiError {
+  const code = body?.code ?? -1;
+  if (
+    url === '/auth/login' &&
+    (data as UcLoginByPasswordParams | null)?.accountType === 'password' &&
+    (code === 20_001 || code === 20_002)
+  ) {
+    return new UcApiError(20_002, '账号或密码错误');
+  }
+  if (
+    (url === '/auth/reset-code' || url === '/auth/reset-password') &&
+    (code === 20_001 || code === 20_006)
+  ) {
+    return new UcApiError(20_001, '账号不存在');
+  }
+  if (code === 30_003 || code === 30_004 || code === 30_005) {
+    const seconds = (body?.data as { retryAfterSeconds?: unknown } | null)?.retryAfterSeconds;
+    if (typeof seconds === 'number' && Number.isSafeInteger(seconds) && seconds > 0) {
+      const reason = {
+        30_003: '验证码发送过于频繁',
+        30_004: '登录失败次数过多，账号已临时锁定',
+        30_005: '请求过于频繁',
+      }[code];
+      return new UcApiError(code, `${reason}，请在 ${seconds} 秒后重试。`);
+    }
+  }
+  return new UcApiError(code, body?.msg || '请求失败');
+}
+
 /** 401/未登录相关的错误码，统一触发本地会话清理 */
 const UNAUTHORIZED_CODES = new Set([80_001, 80_002]);
 
@@ -140,7 +170,7 @@ export function useUserCenter() {
         clearRequestSession(requestToken);
       }
       if (fetchError.data && typeof fetchError.data.code === 'number') {
-        throw new UcApiError(fetchError.data.code, fetchError.data.msg || '请求失败');
+        throw requestError(url, data, fetchError.data);
       }
       throw new UcApiError(status ?? -1, status ? `HTTP ${status}` : '网络异常，请稍后再试');
     }
@@ -149,7 +179,7 @@ export function useUserCenter() {
       if (body && UNAUTHORIZED_CODES.has(body.code)) {
         clearRequestSession(requestToken);
       }
-      throw new UcApiError(body?.code ?? -1, body?.msg || '请求失败');
+      throw requestError(url, data, body);
     }
 
     return body;
