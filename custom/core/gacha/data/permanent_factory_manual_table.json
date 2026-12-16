@@ -120,9 +120,9 @@
     }
   },
   {
-    "id": "针芽",
+    "id": "芽针",
     "name": {
-      "zh": "针芽",
+      "zh": "芽针",
       "en": ""
     },
     "start": "2026/01/22 12:00:00",
@@ -160,9 +160,9 @@
     }
   },
   {
-    "id": "荆刺针芽",
+    "id": "荆刺芽针",
     "name": {
-      "zh": "荆刺针芽",
+      "zh": "荆刺芽针",
       "en": ""
     },
     "start": "2026/01/22 12:00:00",
@@ -174,6 +174,26 @@
     "content": {
       "originiumRecharge": 0,
       "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "灰芦麦",
+    "name": {
+      "zh": "灰芦麦",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -705,7 +725,7 @@
       "zh": "竹林虫蛹",
       "en": ""
     },
-    "start": "2026/01/22 12:00:00",
+    "start": "2026/03/12 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "简制手册",
@@ -720,12 +740,12 @@
     }
   },
   {
-    "id": "淸波竹铃",
+    "id": "清波竹铃",
     "name": {
-      "zh": "淸波竹铃",
+      "zh": "清波竹铃",
       "en": ""
     },
-    "start": "2026/01/22 12:00:00",
+    "start": "2026/03/12 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "简制手册",
@@ -754,6 +774,26 @@
     "content": {
       "originiumRecharge": 0,
       "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "咆兽的辫束",
+    "name": {
+      "zh": "咆兽的辫束",
+      "en": ""
+    },
+    "start": "2026/04/17 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": true,
+    "version": "春晓时",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 155,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -820,9 +860,9 @@
     }
   },
   {
-    "id": "残影滴露",
+    "id": "残影露滴",
     "name": {
-      "zh": "残影滴露",
+      "zh": "残影露滴",
       "en": ""
     },
     "start": "2026/07/16 12:00:00",
@@ -860,9 +900,9 @@
     }
   },
   {
-    "id": "采集物2",
+    "id": "虫角嫩枝",
     "name": {
-      "zh": "采集物",
+      "zh": "虫角嫩枝",
       "en": ""
     },
     "start": "2026/09/02 12:00:00",
@@ -870,19 +910,99 @@
     "type": "通用",
     "module": "简制手册",
     "active": true,
-    "version": "丹青渡",
+    "version": "雪凇幽梦",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 305,
+      "diamond": 75,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     }
   },
   {
-    "id": "采集物2",
+    "id": "柔嫩苔藓",
     "name": {
-      "zh": "采集物",
+      "zh": "柔嫩苔藓",
+      "en": ""
+    },
+    "start": "2026/09/02 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": true,
+    "version": "雪凇幽梦",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 155,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "小墨团",
+    "name": {
+      "zh": "小墨团",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": true,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "降劫雨露",
+    "name": {
+      "zh": "降劫雨露",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": true,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "敕律玉球",
+    "name": {
+      "zh": "敕律玉球",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": true,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 155,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "菌王之尘",
+    "name": {
+      "zh": "菌王之尘",
       "en": ""
     },
     "start": "2026/11/25 12:00:00",
@@ -893,7 +1013,47 @@
     "version": "穿越甚大蘑境与你相逢",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 305,
+      "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "异彩菌块",
+    "name": {
+      "zh": "异彩菌块",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": true,
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 155,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "健谈的蘑菇",
+    "name": {
+      "zh": "健谈的蘑菇",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "简制手册",
+    "active": true,
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 75,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0

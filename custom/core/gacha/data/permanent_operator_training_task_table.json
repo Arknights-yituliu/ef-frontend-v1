@@ -80,49 +80,9 @@
     }
   },
   {
-    "id": "干员教学·伊冯",
-    "name": {
-      "zh": "干员教学·伊冯",
-      "en": ""
-    },
-    "start": "2026/01/22 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "行动手册·训练/教学",
-    "active": false,
-    "version": "零号委托",
-    "content": {
-      "originiumRecharge": 0,
-      "diamond": 20,
-      "ticketgachaStandardSingle": 0,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
-  },
-  {
     "id": "干员教学·狼卫",
     "name": {
       "zh": "干员教学·狼卫",
-      "en": ""
-    },
-    "start": "2026/01/22 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "行动手册·训练/教学",
-    "active": false,
-    "version": "零号委托",
-    "content": {
-      "originiumRecharge": 0,
-      "diamond": 20,
-      "ticketgachaStandardSingle": 0,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
-  },
-  {
-    "id": "干员教学·洁尔佩塔",
-    "name": {
-      "zh": "干员教学·洁尔佩塔",
       "en": ""
     },
     "start": "2026/01/22 12:00:00",
@@ -180,6 +140,226 @@
     }
   },
   {
+    "id": "干员教学·大潘",
+    "name": {
+      "zh": "干员教学·大潘",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·艾维文娜",
+    "name": {
+      "zh": "干员教学·艾维文娜",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·余烬",
+    "name": {
+      "zh": "干员教学·余烬",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·陈千语",
+    "name": {
+      "zh": "干员教学·陈千语",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·别礼",
+    "name": {
+      "zh": "干员教学·别礼",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·阿列什",
+    "name": {
+      "zh": "干员教学·阿列什",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·管理员",
+    "name": {
+      "zh": "干员教学·管理员",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·黎风",
+    "name": {
+      "zh": "干员教学·黎风",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·赛希",
+    "name": {
+      "zh": "干员教学·赛希",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·洁尔佩塔",
+    "name": {
+      "zh": "干员教学·洁尔佩塔",
+      "en": ""
+    },
+    "start": "2026/02/07 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·伊冯",
+    "name": {
+      "zh": "干员教学·伊冯",
+      "en": ""
+    },
+    "start": "2026/02/24 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "干员教学·汤汤",
     "name": {
       "zh": "干员教学·汤汤",
@@ -205,7 +385,7 @@
       "zh": "干员教学·洛茜",
       "en": ""
     },
-    "start": "2026/03/12 12:00:00",
+    "start": "2026/03/29 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "行动手册·训练/教学",
@@ -340,9 +520,9 @@
     }
   },
   {
-    "id": "干员教学·111",
+    "id": "干员教学·噗切娜",
     "name": {
-      "zh": "干员教学·111",
+      "zh": "干员教学·噗切娜",
       "en": ""
     },
     "start": "2026/09/02 12:00:00",
@@ -351,6 +531,86 @@
     "module": "行动手册·训练/教学",
     "active": false,
     "version": "雪凇幽梦",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·祀",
+    "name": {
+      "zh": "干员教学·祀",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·明河",
+    "name": {
+      "zh": "干员教学·明河",
+      "en": ""
+    },
+    "start": "2026/11/06 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·小刻",
+    "name": {
+      "zh": "干员教学·小刻",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "干员教学·米米诺",
+    "name": {
+      "zh": "干员教学·米米诺",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·训练/教学",
+    "active": false,
+    "version": "穿越甚大蘑境与你相逢",
     "content": {
       "originiumRecharge": 0,
       "diamond": 20,

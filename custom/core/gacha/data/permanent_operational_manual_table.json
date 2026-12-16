@@ -1,8 +1,8 @@
 [
   {
-    "id": "危境碎片",
+    "id": "危境碎片·巨山犼兽",
     "name": {
-      "zh": "危境碎片",
+      "zh": "危境碎片·巨山犼兽",
       "en": ""
     },
     "start": "2026/06/05 12:00:00",
@@ -20,9 +20,49 @@
     }
   },
   {
-    "id": "能量淤积点首通20260417",
+    "id": "重度能量淤积点·藏剑谷",
     "name": {
-      "zh": "能量淤积点首通",
+      "zh": "重度能量淤积点·藏剑谷",
+      "en": ""
+    },
+    "start": "2026/06/05 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "寻遗散记",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·首墩",
+    "name": {
+      "zh": "重度能量淤积点·首墩",
+      "en": ""
+    },
+    "start": "2026/04/17 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": false,
+    "version": "春晓时",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·试验园区",
+    "name": {
+      "zh": "重度能量淤积点·试验园区",
       "en": ""
     },
     "start": "2026/04/17 12:00:00",
@@ -140,9 +180,9 @@
     }
   },
   {
-    "id": "能量淤积点首通20260122",
+    "id": "重度能量淤积点·枢纽区",
     "name": {
-      "zh": "能量淤积点首通",
+      "zh": "重度能量淤积点·枢纽区",
       "en": ""
     },
     "start": "2026/01/22 12:00:00",
@@ -153,16 +193,96 @@
     "version": "零号委托",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 125,
+      "diamond": 25,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     }
   },
   {
-    "id": "能量淤积点首通20260312",
+    "id": "重度能量淤积点·源石研究园",
     "name": {
-      "zh": "能量淤积点首通",
+      "zh": "重度能量淤积点·源石研究园",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·矿脉源区",
+    "name": {
+      "zh": "重度能量淤积点·矿脉源区",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·供能高地",
+    "name": {
+      "zh": "重度能量淤积点·供能高地",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·武陵城",
+    "name": {
+      "zh": "重度能量淤积点·武陵城",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": false,
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·清波寨",
+    "name": {
+      "zh": "重度能量淤积点·清波寨",
       "en": ""
     },
     "start": "2026/03/12 12:00:00",
@@ -179,7 +299,6 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "危境再现·阮一",
     "name": {
@@ -200,7 +319,6 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "基础训练-通用战术",
     "name": {
@@ -535,7 +653,7 @@
     "version": "零号委托",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 305,
+      "diamond": 345,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -575,7 +693,7 @@
     "version": "春晓时",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 185,
+      "diamond": 105,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -602,9 +720,9 @@
     }
   },
   {
-    "id": "能量淤积点首通20260716",
+    "id": "重度能量淤积点·应龙关",
     "name": {
-      "zh": "能量淤积点首通",
+      "zh": "重度能量淤积点·应龙关",
       "en": ""
     },
     "start": "2026/07/16 12:00:00",
@@ -615,7 +733,27 @@
     "version": "向渊行",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 50,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·北部禁区",
+    "name": {
+      "zh": "重度能量淤积点·北部禁区",
+      "en": ""
+    },
+    "start": "2026/07/16 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "向渊行",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -636,6 +774,166 @@
     "content": {
       "originiumRecharge": 0,
       "diamond": 150,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "危境碎片·蚀影噪雷",
+    "name": {
+      "zh": "危境碎片·蚀影噪雷",
+      "en": ""
+    },
+    "start": "2026/07/16 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "向渊行",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 60,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·雪松林",
+    "name": {
+      "zh": "重度能量淤积点·雪松林",
+      "en": ""
+    },
+    "start": "2026/09/02 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "雪凇幽梦",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "危境碎片·幽林之怒",
+    "name": {
+      "zh": "危境碎片·幽林之怒",
+      "en": ""
+    },
+    "start": "2026/09/02 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "雪凇幽梦",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 60,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·祀的画",
+    "name": {
+      "zh": "重度能量淤积点·祀的画",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "危境再现·祀",
+    "name": {
+      "zh": "危境再现·祀",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 150,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "协议空间·高阶培养Ⅵ",
+    "name": {
+      "zh": "协议空间·高阶培养Ⅵ",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重度能量淤积点·旧水坝",
+    "name": {
+      "zh": "重度能量淤积点·旧水坝",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·首通",
+    "active": true,
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "模拟空间·武陵·穿越甚大蘑境与你相逢",
+    "name": {
+      "zh": "模拟空间·武陵",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "行动手册·集成工业模拟",
+    "active": true,
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 185,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0

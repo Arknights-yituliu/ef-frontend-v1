@@ -1,8 +1,8 @@
 [
   {
-    "id": "前缘再续",
+    "id": "醉后派对",
     "name": {
-      "zh": "前缘再续",
+      "zh": "醉后派对",
       "en": ""
     },
     "start": "2026/11/25 12:00:00",
@@ -14,7 +14,91 @@
     "version": "穿越甚大蘑境与你相逢",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 500,
+      "diamond": 200,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "走近巨菇",
+    "name": {
+      "zh": "走近巨菇",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "支线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重建家园·其一",
+    "name": {
+      "zh": "重建家园·其一",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "功能任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重建家园·其二",
+    "name": {
+      "zh": "重建家园·其二",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "功能任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "重建家园·其三",
+    "name": {
+      "zh": "重建家园·其三",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "功能任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -26,7 +110,7 @@
       "zh": "入丹青",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "主线任务",
@@ -47,7 +131,7 @@
       "zh": "知兴衰",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "主线任务",
@@ -68,7 +152,7 @@
       "zh": "见纵横",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "主线任务",
@@ -89,7 +173,7 @@
       "zh": "洞我执",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "主线任务",
@@ -110,7 +194,7 @@
       "zh": "着新墨",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "主线任务",
@@ -131,7 +215,7 @@
       "zh": "开画大吉",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -147,12 +231,75 @@
     }
   },
   {
+    "id": "缘缘庄经营·其一",
+    "name": {
+      "zh": "缘缘庄经营·其一",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "支线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 30,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "缘缘庄经营·其二",
+    "name": {
+      "zh": "缘缘庄经营·其二",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "支线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 30,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "缘缘庄经营·其三",
+    "name": {
+      "zh": "缘缘庄经营·其三",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "支线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 30,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "无终之恋",
     "name": {
       "zh": "无终之恋",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -173,7 +320,7 @@
       "zh": "前缘再续",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -194,7 +341,7 @@
       "zh": "奇闻满地跑",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -215,7 +362,7 @@
       "zh": "纪念日",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -230,14 +377,13 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "后目的地",
     "name": {
       "zh": "后目的地",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/10/15 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -246,7 +392,28 @@
     "version": "丹青渡",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 180,
+      "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "农植自动化改造",
+    "name": {
+      "zh": "农植自动化改造",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "功能任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 20,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -258,7 +425,7 @@
       "zh": "据点建设·盈天台建设站·三",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/09/02 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -279,7 +446,7 @@
       "zh": "终其一生",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/09/02 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -300,7 +467,28 @@
       "zh": "命运的明示",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/09/02 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "支线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "雪凇幽梦",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 75,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "悬崖下的靶场",
+    "name": {
+      "zh": "悬崖下的靶场",
+      "en": ""
+    },
+    "start": "2026/09/02 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -321,7 +509,7 @@
       "zh": "钟鸣人归",
       "en": ""
     },
-    "start": "2026/07/16 12:00:00",
+    "start": "2026/09/24 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "支线任务",
@@ -400,9 +588,30 @@
     }
   },
   {
-    "id": "物是人非",
+    "id": "异乡归人",
     "name": {
-      "zh": "物是人非",
+      "zh": "异乡归人",
+      "en": ""
+    },
+    "start": "2026/07/16 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "主线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "向渊行",
+    "content": {
+      "originiumRecharge": 2,
+      "diamond": 0,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "物非人是",
+    "name": {
+      "zh": "物非人是",
       "en": ""
     },
     "start": "2026/07/16 12:00:00",
@@ -631,6 +840,27 @@
     }
   },
   {
+    "id": "悲伤总无声",
+    "name": {
+      "zh": "悲伤总无声",
+      "en": ""
+    },
+    "start": "2026/07/16 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "支线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "向渊行",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "填隙柱地",
     "name": {
       "zh": "填隙柱地",
@@ -673,9 +903,9 @@
     }
   },
   {
-    "id": "据点建设·心脏修复站·三",
+    "id": "据点建设·心脏修缮站·三",
     "name": {
-      "zh": "据点建设·心脏修复站·三",
+      "zh": "据点建设·心脏修缮站·三",
       "en": ""
     },
     "start": "2026/07/16 12:00:00",
@@ -757,6 +987,27 @@
     }
   },
   {
+    "id": "藏剑于谷·小兽的赠礼",
+    "name": {
+      "zh": "藏剑于谷·小兽的赠礼",
+      "en": ""
+    },
+    "start": "2026/06/05 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "支线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "寻遗散记",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 60,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "古崖论剑",
     "name": {
       "zh": "古崖论剑",
@@ -777,7 +1028,6 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "选剑演武",
     "name": {
@@ -805,7 +1055,7 @@
       "zh": "据点建设·天王坪援建点·三",
       "en": ""
     },
-    "start": "2026/03/12 12:00:00",
+    "start": "2026/06/05 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "重要任务",
@@ -947,6 +1197,27 @@
     }
   },
   {
+    "id": "破阵",
+    "name": {
+      "zh": "破阵",
+      "en": ""
+    },
+    "start": "2026/04/17 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "主线任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "春晓时",
+    "content": {
+      "originiumRecharge": 1,
+      "diamond": 0,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "当时携手处",
     "name": {
       "zh": "当时携手处",
@@ -988,7 +1259,6 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "志同道合",
     "name": {
@@ -1116,6 +1386,27 @@
     }
   },
   {
+    "id": "同袍·明天",
+    "name": {
+      "zh": "同袍·明天",
+      "en": ""
+    },
+    "start": "2026/04/17 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "重要任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "春晓时",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "街角的商店·其一",
     "name": {
       "zh": "街角的商店·其一",
@@ -1221,7 +1512,49 @@
     }
   },
   {
-    "id": "蚀像寻遗",
+    "id": "据点建设·心脏修缮站·一",
+    "name": {
+      "zh": "据点建设·心脏修缮站·一",
+      "en": ""
+    },
+    "start": "2026/04/17 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "重要任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "春晓时",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "据点建设·心脏修缮站·二",
+    "name": {
+      "zh": "据点建设·心脏修缮站·二",
+      "en": ""
+    },
+    "start": "2026/04/17 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "重要任务",
+    "active": true,
+    "regional": "武陵",
+    "version": "春晓时",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "蚀像寻遗·春晓时",
     "name": {
       "zh": "蚀像寻遗",
       "en": ""
@@ -1388,7 +1721,6 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "意外来袭",
     "name": {
@@ -1579,7 +1911,7 @@
     }
   },
   {
-    "id": "蚀像寻遗",
+    "id": "蚀像寻遗·新潮起·故渊离",
     "name": {
       "zh": "蚀像寻遗",
       "en": ""
@@ -1599,7 +1931,6 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "泉中客·其一",
     "name": {
@@ -1727,6 +2058,27 @@
     }
   },
   {
+    "id": "据点建设·天王坪援建点·二",
+    "name": {
+      "zh": "据点建设·天王坪援建点·二",
+      "en": ""
+    },
+    "start": "2026/03/12 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "重要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "新潮起·故渊离",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "侵蚀中的呼救",
     "name": {
       "zh": "侵蚀中的呼救",
@@ -1748,6 +2100,27 @@
     }
   },
   {
+    "id": "初探武陵",
+    "name": {
+      "zh": "初探武陵",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "主线任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 1,
+      "diamond": 0,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "误入清波寨",
     "name": {
       "zh": "误入清波寨",
@@ -1761,7 +2134,7 @@
     "regional": "武陵",
     "version": "零号委托",
     "content": {
-      "originiumRecharge": 3,
+      "originiumRecharge": 2,
       "diamond": 0,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
@@ -1790,6 +2163,27 @@
     }
   },
   {
+    "id": "惊鸿一瞥",
+    "name": {
+      "zh": "惊鸿一瞥",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "主线任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 1,
+      "diamond": 0,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "东风就绪",
     "name": {
       "zh": "东风就绪",
@@ -1811,9 +2205,9 @@
     }
   },
   {
-    "id": "缪如清风",
+    "id": "穆如清风",
     "name": {
-      "zh": "缪如清风",
+      "zh": "穆如清风",
       "en": ""
     },
     "start": "2026/01/22 12:00:00",
@@ -1845,7 +2239,7 @@
     "regional": "武陵",
     "version": "零号委托",
     "content": {
-      "originiumRecharge": 2,
+      "originiumRecharge": 1,
       "diamond": 0,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
@@ -1888,7 +2282,49 @@
     "version": "零号委托",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 50,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "回收装备模板箱",
+    "name": {
+      "zh": "回收装备模板箱",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "功能任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 25,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "科学兴农",
+    "name": {
+      "zh": "科学兴农",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "功能任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 15,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -1979,6 +2415,27 @@
     }
   },
   {
+    "id": "驮兽与我",
+    "name": {
+      "zh": "驮兽与我",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "重要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 150,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "据点建设·天王坪援建点·一",
     "name": {
       "zh": "据点建设·天王坪援建点·一",
@@ -2000,28 +2457,6 @@
     }
   },
   {
-    "id": "据点建设·天王坪援建点·二",
-    "name": {
-      "zh": "据点建设·天王坪援建点·二",
-      "en": ""
-    },
-    "start": "2026/01/22 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "重要任务",
-    "active": false,
-    "regional": "武陵",
-    "version": "零号委托",
-    "content": {
-      "originiumRecharge": 0,
-      "diamond": 50,
-      "ticketgachaStandardSingle": 0,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
-  },
-
-  {
     "id": "安“桩”不易",
     "name": {
       "zh": "安“桩”不易",
@@ -2037,6 +2472,132 @@
     "content": {
       "originiumRecharge": 0,
       "diamond": 40,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "追逐的脚步",
+    "name": {
+      "zh": "追逐的脚步",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "次要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 100,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "检修无小事",
+    "name": {
+      "zh": "检修无小事",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "次要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "水中诡事",
+    "name": {
+      "zh": "水中诡事",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "次要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "出师三剑",
+    "name": {
+      "zh": "出师三剑",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "次要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "钟鸣三到",
+    "name": {
+      "zh": "钟鸣三到",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "次要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "池中宝",
+    "name": {
+      "zh": "池中宝",
+      "en": ""
+    },
+    "start": "2026/01/22 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "次要任务",
+    "active": false,
+    "regional": "武陵",
+    "version": "零号委托",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 50,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0

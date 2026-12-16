@@ -25,7 +25,7 @@
       "zh": "武陵·调度券商店",
       "en": ""
     },
-    "start": "2026/01/22 12:00:00",
+    "start": "2026/03/12 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
@@ -54,12 +54,31 @@
     "content": {
       "originiumRecharge": 0,
       "diamond": 0,
-      "ticketgachaStandardSingle": 3,
+      "ticketgachaStandardSingle": 2,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     }
   },
-
+  {
+    "id": "wuling_regional_stock_bill_store_reward_20260514",
+    "name": {
+      "zh": "武陵·调度券商店",
+      "en": ""
+    },
+    "start": "2026/05/14 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "地区探索与建设",
+    "active": false,
+    "version": "春晓时",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 0,
+      "ticketgachaStandardSingle": 1,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
   {
     "id": "wuling_regional_stock_bill_store_reward_20260605",
     "name": {
@@ -112,6 +131,46 @@
     "module": "地区探索与建设",
     "active": false,
     "version": "雪凇幽梦",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 0,
+      "ticketgachaStandardSingle": 1,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "wuling_regional_stock_bill_store_reward_20261015",
+    "name": {
+      "zh": "武陵·调度券商店",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "地区探索与建设",
+    "active": false,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 0,
+      "ticketgachaStandardSingle": 1,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "wuling_regional_stock_bill_store_reward_20261125",
+    "name": {
+      "zh": "武陵·调度券商店",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "地区探索与建设",
+    "active": false,
+    "version": "穿越甚大蘑境与你相逢",
     "content": {
       "originiumRecharge": 0,
       "diamond": 0,
@@ -252,7 +311,7 @@
       "zh": "藏剑谷地图",
       "en": ""
     },
-    "start": "2026/03/12 12:00:00",
+    "start": "2026/06/05 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
@@ -273,7 +332,7 @@
       "zh": "应龙关地图",
       "en": ""
     },
-    "start": "2026/01/22 12:00:00",
+    "start": "2026/07/16 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
@@ -294,7 +353,7 @@
       "zh": "北部禁区地图",
       "en": ""
     },
-    "start": "2026/01/22 12:00:00",
+    "start": "2026/07/16 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
@@ -385,18 +444,18 @@
     "active": false,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
-      "originiumRecharge": 2,
-      "diamond": 1500,
+      "originiumRecharge": 3,
+      "diamond": 1640,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     },
-    "tips": ["包含：储藏箱、机器人、处理险情、浮空回收"]
+    "tips": ["包含旧水坝的47个储藏箱"]
   },
   {
-    "id": "武陵·地区建设等级1-6",
+    "id": "武陵·地区建设等级2-6",
     "name": {
-      "zh": "武陵·地区建设等级1-6",
+      "zh": "武陵·地区建设等级2-6",
       "en": ""
     },
     "start": "2026/01/22 12:00:00",
@@ -414,9 +473,9 @@
     }
   },
   {
-    "id": "武陵·地区建设等级6-9",
+    "id": "武陵·地区建设等级7-9",
     "name": {
-      "zh": "武陵·地区建设等级6-9",
+      "zh": "武陵·地区建设等级7-9",
       "en": ""
     },
     "start": "2026/03/12 12:00:00",
@@ -439,7 +498,7 @@
       "zh": "武陵·地区建设等级10-12",
       "en": ""
     },
-    "start": "2026/03/12 12:00:00",
+    "start": "2026/04/17 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
@@ -474,9 +533,9 @@
     }
   },
   {
-    "id": "武陵·地区建设等级15-18",
+    "id": "武陵·地区建设等级16-18",
     "name": {
-      "zh": "武陵·地区建设等级15-18",
+      "zh": "武陵·地区建设等级16-18",
       "en": ""
     },
     "start": "2026/06/05 12:00:00",
@@ -494,9 +553,9 @@
     }
   },
   {
-    "id": "武陵·地区建设等级18-24",
+    "id": "武陵·地区建设等级19-24",
     "name": {
-      "zh": "武陵·地区建设等级18-24",
+      "zh": "武陵·地区建设等级19-24",
       "en": ""
     },
     "start": "2026/07/16 12:00:00",
@@ -514,9 +573,9 @@
     }
   },
   {
-    "id": "武陵·地区建设等级24-27",
+    "id": "武陵·地区建设等级25-27",
     "name": {
-      "zh": "武陵·地区建设等级24-27",
+      "zh": "武陵·地区建设等级25-27",
       "en": ""
     },
     "start": "2026/09/02 12:00:00",
@@ -619,7 +678,7 @@
       "zh": "武陵·醚质阶段10-13",
       "en": ""
     },
-    "start": "2026/03/12 12:00:00",
+    "start": "2026/04/17 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
@@ -654,29 +713,9 @@
     }
   },
   {
-    "id": "武陵·醚质阶段15-16",
+    "id": "武陵·醚质阶段16-18",
     "name": {
-      "zh": "武陵·醚质阶段15-16",
-      "en": ""
-    },
-    "start": "2026/06/05 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "地区探索与建设",
-    "active": false,
-    "version": "寻遗散记",
-    "content": {
-      "originiumRecharge": 6,
-      "diamond": 0,
-      "ticketgachaStandardSingle": 0,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
-  },
-  {
-    "id": "武陵·醚质阶段17-18",
-    "name": {
-      "zh": "武陵·醚质阶段17-18",
+      "zh": "武陵·醚质阶段16-18",
       "en": ""
     },
     "start": "2026/07/16 12:00:00",
@@ -686,7 +725,7 @@
     "active": false,
     "version": "向渊行",
     "content": {
-      "originiumRecharge": 6,
+      "originiumRecharge": 9,
       "diamond": 0,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
@@ -734,19 +773,19 @@
     }
   },
   {
-    "id": "武陵·醚质阶段22-23",
+    "id": "武陵·醚质阶段23-24",
     "name": {
-      "zh": "武陵·醚质阶段22-23",
+      "zh": "武陵·醚质阶段23-24",
       "en": ""
     },
-    "start": "2026/10/15 12:00:00",
+    "start": "2026/11/25 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
     "active": false,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
-      "originiumRecharge": 3,
+      "originiumRecharge": 6,
       "diamond": 0,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
@@ -819,7 +858,7 @@
       "zh": "武陵·模拟空间",
       "en": ""
     },
-    "start": "2026/04/17 12:00:00",
+    "start": "2026/07/16 12:00:00",
     "end": "2099/12/31 12:00:00",
     "type": "通用",
     "module": "地区探索与建设",
@@ -834,9 +873,9 @@
     }
   },
   {
-    "id": "武陵·据点防御",
+    "id": "武陵·据点防御·天王坪援建点1-2级",
     "name": {
-      "zh": "武陵·据点防御",
+      "zh": "武陵·据点防御·天王坪援建点1-2级",
       "en": ""
     },
     "start": "2026/01/22 12:00:00",
@@ -854,9 +893,9 @@
     }
   },
   {
-    "id": "武陵·据点防御",
+    "id": "武陵·据点防御·天王坪援建点3级",
     "name": {
-      "zh": "武陵·据点防御",
+      "zh": "武陵·据点防御·天王坪援建点3级",
       "en": ""
     },
     "start": "2026/03/12 12:00:00",
@@ -874,9 +913,9 @@
     }
   },
   {
-    "id": "武陵·据点防御",
+    "id": "武陵·据点防御·天王坪援建点4级",
     "name": {
-      "zh": "武陵·据点防御",
+      "zh": "武陵·据点防御·天王坪援建点4级",
       "en": ""
     },
     "start": "2026/06/05 12:00:00",
@@ -885,6 +924,46 @@
     "module": "地区探索与建设",
     "active": false,
     "version": "寻遗散记",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 80,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "武陵·据点防御·盈天台建设站1-3级",
+    "name": {
+      "zh": "武陵·据点防御·盈天台建设站1-3级",
+      "en": ""
+    },
+    "start": "2026/07/16 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "地区探索与建设",
+    "active": false,
+    "version": "向渊行",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 240,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "武陵·据点防御·盈天台建设站4级",
+    "name": {
+      "zh": "武陵·据点防御·盈天台建设站4级",
+      "en": ""
+    },
+    "start": "2026/09/02 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "type": "通用",
+    "module": "地区探索与建设",
+    "active": false,
+    "version": "雪凇幽梦",
     "content": {
       "originiumRecharge": 0,
       "diamond": 80,
