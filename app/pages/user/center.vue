@@ -536,7 +536,7 @@ async function handleSendBindCode(): Promise<void> {
 
   sendingBindCode.value = true;
   try {
-    await sendCode(bindEmailForm.email.trim(), 'register');
+    await sendCode(bindEmailForm.email.trim(), 'email');
     startCountdown(bindCountdown);
     notify(t('page.userCenter.email.codeSent'));
   } catch (error) {
@@ -569,7 +569,7 @@ async function handleSendNewEmailCode(): Promise<void> {
 
   sendingNewCode.value = true;
   try {
-    await sendCode(changeEmailForm.newEmail.trim(), 'register');
+    await sendCode(changeEmailForm.newEmail.trim(), 'email');
     startCountdown(newCodeCountdown);
     notify(t('page.userCenter.email.codeSent'));
   } catch (error) {

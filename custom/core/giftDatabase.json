@@ -36,6 +36,10 @@
       "tag_giftperfer_wuling_7": {
         "zh-CN": ["武陵", "匠造严选", "武陵·匠造严选"],
         "en-US": ["Wuling", "Crafter", "Wuling Crafter"]
+      },
+      "tag_giftperfer_wuling_8": {
+        "zh-CN": ["武陵", "风物严选", "武陵·风物严选"],
+        "en-US": ["Wuling", "Sightseeker", "Wuling Sightseeker"]
       }
     },
     "hobby": {
@@ -86,7 +90,7 @@
       "id": "item_gift_jinlong_12",
       "rarity": 5,
       "isHot": true,
-      "isHotExpiring": false,
+      "isHotExpiring": true,
       "favorCategory": "tag_giftperfer_wuling_7",
       "favorHobby": ["tag_hobby_fashion", "tag_hobby_knowledge"]
     },
@@ -94,9 +98,25 @@
       "id": "item_gift_jinlong_13",
       "rarity": 5,
       "isHot": true,
-      "isHotExpiring": false,
+      "isHotExpiring": true,
       "favorCategory": "tag_giftperfer_wuling_7",
       "favorHobby": ["tag_hobby_life", "tag_hobby_nature"]
+    },
+    "item_gift_jinlong_14": {
+      "id": "item_gift_jinlong_14",
+      "rarity": 5,
+      "isHot": true,
+      "isHotExpiring": false,
+      "favorCategory": "tag_giftperfer_wuling_8",
+      "favorHobby": ["tag_hobby_creativity", "tag_hobby_life"]
+    },
+    "item_gift_jinlong_15": {
+      "id": "item_gift_jinlong_15",
+      "rarity": 5,
+      "isHot": true,
+      "isHotExpiring": false,
+      "favorCategory": "tag_giftperfer_wuling_8",
+      "favorHobby": ["tag_hobby_exercise", "tag_hobby_tech"]
     },
     "item_gift_tundra_1": {
       "id": "item_gift_tundra_1",
@@ -424,6 +444,16 @@
       "favorCategory": ["tag_giftperfer_wuling_7"],
       "favorHobby": ["tag_hobby_life", "tag_hobby_nature"]
     },
+    "chr_0040_sweetpie": {
+      "id": "chr_0040_sweetpie",
+      "name": {
+        "zh-CN": "小刻",
+        "en-US": "Kay"
+      },
+      "rarity": 6,
+      "favorCategory": ["tag_giftperfer_wuling_8"],
+      "favorHobby": ["tag_hobby_nature", "tag_hobby_life"]
+    },
     "chr_0004_pelica": {
       "id": "chr_0004_pelica",
       "name": {
@@ -576,16 +606,16 @@
     }
   },
   "gameVersion": {
-    "code": "Y1U5",
+    "code": "Y1U7",
     "name": {
-      "zh-CN": "丹青渡",
-      "en-US": "Sanctuary of Ink"
+      "zh-CN": "穿越甚大蘑境与你相逢",
+      "en-US": "Meeting You in the World o'Shrooms"
     },
     "period": {
-      "zh-CN": "后半（明河 卡池）",
-      "en-US": "Second Half (Argent Flow banner)"
+      "zh-CN": "前半（小刻 卡池）",
+      "en-US": "First Half (Kay banner)"
     },
-    "color": ["#e7cf6e", "#a47f47", "#0443e0"],
+    "color": ["#b757fa", "#fd6300"],
     "textColor": "#ffffff"
   }
 }

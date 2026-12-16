@@ -66,7 +66,7 @@ export interface UcRegisterParams {
 }
 
 /** 邮箱验证码用途 */
-export type UcCodeUsage = 'register' | 'login' | 'reset';
+export type UcCodeUsage = 'register' | 'login' | 'reset' | 'email';
 
 /** 修改资料参数（POST /user/profile/update） */
 export interface UcUpdateProfileParams {
@@ -78,8 +78,14 @@ export interface UcUpdateProfileParams {
 export interface UcEfAccount {
   /** 终末地游戏内角色 UID */
   roleId: string;
-  /** 服务器 ID，未传时为空串 */
+  /** 服务器 ID，与角色 UID 共同定位档案 */
   serverId: string;
+  /** 档案展示字段，兼容旧版列表缺省的情况 */
+  serverType?: string;
+  serverName?: string;
+  nickName?: string;
+  /** 仅导入过寻访记录的角色没有可读取的玩家数据 */
+  playerDataImported?: boolean;
   /** 首次导入该角色数据的时间 */
   createTime: string | null;
   /** 最近一次导入该角色数据的时间 */
@@ -99,8 +105,12 @@ export interface UcEfPlayerData {
 export interface UcEfPlayerDataSaveParams {
   /** 终末地游戏内角色 UID，不超过 32 位可见 ASCII 字符 */
   roleId: string;
-  /** 服务器 ID，可省略（按空串保存） */
-  serverId?: string;
+  /** 服务器 ID，必填，不超过 16 位可见 ASCII 字符 */
+  serverId: string;
+  /** 未获取到的展示字段省略，沿用云端已有值 */
+  serverType?: string;
+  serverName?: string;
+  nickName?: string;
   /** 玩家数据 JSON 对象，序列化后不超过 2MB */
   playerData: Record<string, unknown>;
 }
@@ -117,8 +127,6 @@ export interface UcEfPlayerDataSaveResult {
 export interface UcEfPoolRecordTaskResult {
   /** 终末地游戏内角色 UID */
   roleId: string;
-  /** 鹰角账号 uid */
-  uid: string;
   /** 玩家昵称 */
   nickName: string;
 }

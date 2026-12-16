@@ -34,6 +34,36 @@ export class UcApiError extends Error {
   }
 }
 
+/** 统一业务失败与 HTTP 错误响应中的登录提示，兼容旧版服务。 */
+function requestError(url: string, data: unknown, body?: UcResponse): UcApiError {
+  const code = body?.code ?? -1;
+  if (
+    url === '/auth/login' &&
+    (data as UcLoginByPasswordParams | null)?.accountType === 'password' &&
+    (code === 20_001 || code === 20_002)
+  ) {
+    return new UcApiError(20_002, '账号或密码错误');
+  }
+  if (
+    (url === '/auth/reset-code' || url === '/auth/reset-password') &&
+    (code === 20_001 || code === 20_006)
+  ) {
+    return new UcApiError(20_001, '账号不存在');
+  }
+  if (code === 30_003 || code === 30_004 || code === 30_005) {
+    const seconds = (body?.data as { retryAfterSeconds?: unknown } | null)?.retryAfterSeconds;
+    if (typeof seconds === 'number' && Number.isSafeInteger(seconds) && seconds > 0) {
+      const reason = {
+        30_003: '验证码发送过于频繁',
+        30_004: '登录失败次数过多，账号已临时锁定',
+        30_005: '请求过于频繁',
+      }[code];
+      return new UcApiError(code, `${reason}，请在 ${seconds} 秒后重试。`);
+    }
+  }
+  return new UcApiError(code, body?.msg || '请求失败');
+}
+
 /** 401/未登录相关的错误码，统一触发本地会话清理 */
 const UNAUTHORIZED_CODES = new Set([80_001, 80_002]);
 
@@ -56,12 +86,19 @@ export function useUserCenter() {
   /** 是否已登录（仅有令牌即视为已登录，资料可能尚未加载） */
   const isLoggedIn = computed(() => Boolean(token.value));
 
+  /** 延迟返回的旧请求不能清掉刚建立的新会话。 */
+  function clearRequestSession(requestToken: string): void {
+    if (!requestToken || token.value !== requestToken) return;
+    clearSession();
+  }
+
   /** 清空本地会话与用户资料 */
   function clearSession(): void {
+    const previousToken = token.value;
     token.value = '';
     uid.value = '';
     profile.value = null;
-    if (import.meta.client) {
+    if (import.meta.client && localStorage.getItem(UC_TOKEN_KEY) === previousToken) {
       localStorage.removeItem(UC_TOKEN_KEY);
       localStorage.removeItem(UC_UID_KEY);
     }
@@ -92,7 +129,7 @@ export function useUserCenter() {
 
   /**
    * UserCenter 统一请求封装
-   * - 自动携带 `UC-Client-Id`（登录/注册必需，其余接口用于记录来源客户端）
+   * - 自动携带 `TCL-Client-Id`（登录/注册必需，其余接口用于记录来源客户端）
    * - `auth` 为 true 时携带 `Authorization: Bearer <token>`
    * - 统一判定 `code === 200`，其余情况抛出 UcApiError
    * @param config 请求配置
@@ -104,9 +141,10 @@ export function useUserCenter() {
     data = null,
     auth = true,
   }: UcRequestConfig = {}): Promise<UcResponse<T>> {
-    const headers: Record<string, string> = { 'UC-Client-Id': ucClientId };
-    if (auth && token.value) {
-      headers.Authorization = `Bearer ${token.value}`;
+    const headers: Record<string, string> = { 'TCL-Client-Id': ucClientId };
+    const requestToken = auth ? token.value : '';
+    if (requestToken) {
+      headers.Authorization = `Bearer ${requestToken}`;
     }
 
     let body: UcResponse<T> | undefined;
@@ -116,7 +154,8 @@ export function useUserCenter() {
         method,
         headers,
         body: method === 'POST' ? ((data as Record<string, unknown>) ?? {}) : undefined,
-        credentials: 'include',
+        credentials: 'omit',
+        retry: 0,
         timeout: 15_000,
       });
     } catch (error) {
@@ -126,22 +165,21 @@ export function useUserCenter() {
         data?: UcResponse<T>;
         message?: string;
       };
-      // 服务端以非 200 HTTP 状态返回时，错误详情通常仍在 data 中
-      if (fetchError.data && typeof fetchError.data.code === 'number') {
-        if (auth && UNAUTHORIZED_CODES.has(fetchError.data.code)) {
-          clearSession();
-        }
-        throw new UcApiError(fetchError.data.code, fetchError.data.msg || '请求失败');
-      }
       const status = fetchError.status ?? fetchError.statusCode;
+      if (status === 401 || UNAUTHORIZED_CODES.has(fetchError.data?.code ?? -1)) {
+        clearRequestSession(requestToken);
+      }
+      if (fetchError.data && typeof fetchError.data.code === 'number') {
+        throw requestError(url, data, fetchError.data);
+      }
       throw new UcApiError(status ?? -1, status ? `HTTP ${status}` : '网络异常，请稍后再试');
     }
 
     if (!body || body.code !== 200) {
-      if (auth && body && UNAUTHORIZED_CODES.has(body.code)) {
-        clearSession();
+      if (body && UNAUTHORIZED_CODES.has(body.code)) {
+        clearRequestSession(requestToken);
       }
-      throw new UcApiError(body?.code ?? -1, body?.msg || '请求失败');
+      throw requestError(url, data, body);
     }
 
     return body;
@@ -152,7 +190,7 @@ export function useUserCenter() {
   /**
    * 发送邮箱验证码
    * @param email 接收验证码的邮箱
-   * @param usage 验证码用途（注册/登录/重置密码）
+   * @param usage 验证码用途（注册/登录/重置密码/邮箱管理）
    */
   async function sendCode(email: string, usage: UcCodeUsage): Promise<void> {
     await ucRequest({
@@ -238,6 +276,7 @@ export function useUserCenter() {
 
   /** 退出登录：通知服务端吊销会话，并始终清理本地状态 */
   async function logout(): Promise<void> {
+    const requestToken = token.value;
     try {
       if (token.value) {
         await ucRequest({ method: 'POST', url: '/auth/logout' });
@@ -245,7 +284,7 @@ export function useUserCenter() {
     } catch {
       // 令牌可能已失效，退出流程不因此中断
     } finally {
-      clearSession();
+      clearRequestSession(requestToken);
     }
   }
 
@@ -325,20 +364,20 @@ export function useUserCenter() {
   /**
    * 读取指定角色的终末地玩家数据
    * @param roleId 终末地游戏内角色 UID
-   * @param serverId 服务器 ID，可省略
+   * @param serverId 角色列表返回的服务器 ID
    * @returns 玩家数据；绑定存在但数据行缺失时返回 null
    */
   async function fetchEfPlayerData(
     roleId: string,
-    serverId?: string,
+    serverId: string,
   ): Promise<UcEfPlayerData | null> {
-    const params = new URLSearchParams({ roleId });
-    if (serverId) {
-      params.set('serverId', serverId);
-    }
+    const params = new URLSearchParams({ roleId, serverId });
     const response = await ucRequest<UcEfPlayerData | null>({
       url: `/user/ef-accounts/player-data?${params.toString()}`,
     });
+    if (response.data && (response.data.roleId !== roleId || response.data.serverId !== serverId)) {
+      throw new UcApiError(10_002, '云端数据与所选角色或服务器不一致');
+    }
     return response.data ?? null;
   }
 
@@ -350,6 +389,9 @@ export function useUserCenter() {
   async function saveEfPlayerData(
     params: UcEfPlayerDataSaveParams,
   ): Promise<UcEfPlayerDataSaveResult> {
+    if (!params.roleId?.trim() || !params.serverId?.trim()) {
+      throw new UcApiError(10_002, '缺少角色或服务器 ID，请重新选择角色');
+    }
     const response = await ucRequest<UcEfPlayerDataSaveResult>({
       method: 'POST',
       url: '/user/ef-accounts/player-data/save',
