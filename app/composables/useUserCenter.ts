@@ -56,12 +56,19 @@ export function useUserCenter() {
   /** 是否已登录（仅有令牌即视为已登录，资料可能尚未加载） */
   const isLoggedIn = computed(() => Boolean(token.value));
 
+  /** 延迟返回的旧请求不能清掉刚建立的新会话。 */
+  function clearRequestSession(requestToken: string): void {
+    if (!requestToken || token.value !== requestToken) return;
+    clearSession();
+  }
+
   /** 清空本地会话与用户资料 */
   function clearSession(): void {
+    const previousToken = token.value;
     token.value = '';
     uid.value = '';
     profile.value = null;
-    if (import.meta.client) {
+    if (import.meta.client && localStorage.getItem(UC_TOKEN_KEY) === previousToken) {
       localStorage.removeItem(UC_TOKEN_KEY);
       localStorage.removeItem(UC_UID_KEY);
     }
@@ -92,7 +99,7 @@ export function useUserCenter() {
 
   /**
    * UserCenter 统一请求封装
-   * - 自动携带 `UC-Client-Id`（登录/注册必需，其余接口用于记录来源客户端）
+   * - 自动携带 `TCL-Client-Id`（登录/注册必需，其余接口用于记录来源客户端）
    * - `auth` 为 true 时携带 `Authorization: Bearer <token>`
    * - 统一判定 `code === 200`，其余情况抛出 UcApiError
    * @param config 请求配置
@@ -104,9 +111,10 @@ export function useUserCenter() {
     data = null,
     auth = true,
   }: UcRequestConfig = {}): Promise<UcResponse<T>> {
-    const headers: Record<string, string> = { 'UC-Client-Id': ucClientId };
-    if (auth && token.value) {
-      headers.Authorization = `Bearer ${token.value}`;
+    const headers: Record<string, string> = { 'TCL-Client-Id': ucClientId };
+    const requestToken = auth ? token.value : '';
+    if (requestToken) {
+      headers.Authorization = `Bearer ${requestToken}`;
     }
 
     let body: UcResponse<T> | undefined;
@@ -116,7 +124,8 @@ export function useUserCenter() {
         method,
         headers,
         body: method === 'POST' ? ((data as Record<string, unknown>) ?? {}) : undefined,
-        credentials: 'include',
+        credentials: 'omit',
+        retry: 0,
         timeout: 15_000,
       });
     } catch (error) {
@@ -126,20 +135,19 @@ export function useUserCenter() {
         data?: UcResponse<T>;
         message?: string;
       };
-      // 服务端以非 200 HTTP 状态返回时，错误详情通常仍在 data 中
+      const status = fetchError.status ?? fetchError.statusCode;
+      if (status === 401 || UNAUTHORIZED_CODES.has(fetchError.data?.code ?? -1)) {
+        clearRequestSession(requestToken);
+      }
       if (fetchError.data && typeof fetchError.data.code === 'number') {
-        if (auth && UNAUTHORIZED_CODES.has(fetchError.data.code)) {
-          clearSession();
-        }
         throw new UcApiError(fetchError.data.code, fetchError.data.msg || '请求失败');
       }
-      const status = fetchError.status ?? fetchError.statusCode;
       throw new UcApiError(status ?? -1, status ? `HTTP ${status}` : '网络异常，请稍后再试');
     }
 
     if (!body || body.code !== 200) {
-      if (auth && body && UNAUTHORIZED_CODES.has(body.code)) {
-        clearSession();
+      if (body && UNAUTHORIZED_CODES.has(body.code)) {
+        clearRequestSession(requestToken);
       }
       throw new UcApiError(body?.code ?? -1, body?.msg || '请求失败');
     }
@@ -238,6 +246,7 @@ export function useUserCenter() {
 
   /** 退出登录：通知服务端吊销会话，并始终清理本地状态 */
   async function logout(): Promise<void> {
+    const requestToken = token.value;
     try {
       if (token.value) {
         await ucRequest({ method: 'POST', url: '/auth/logout' });
@@ -245,7 +254,7 @@ export function useUserCenter() {
     } catch {
       // 令牌可能已失效，退出流程不因此中断
     } finally {
-      clearSession();
+      clearRequestSession(requestToken);
     }
   }
 

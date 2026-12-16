@@ -13,7 +13,7 @@ export const ucBaseUrl = ucEnv === 'local' ? 'http://127.0.0.1:8080' : 'https://
 
 /**
  * 本站点在 UserCenterV1 中登记的客户端标识（OAuth client_id）
- * 登录/注册接口通过 `UC-Client-Id` 请求头传递，缺失会导致会话来源客户端为空
+ * 登录/注册接口通过 `TCL-Client-Id` 请求头传递，缺失会导致会话来源客户端为空
  */
 export const ucClientId = 'ef-yituliu';
 

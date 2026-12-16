@@ -61,7 +61,8 @@ export function useSkland() {
       body = await $fetch<UcResponse<T>>(url, {
         baseURL: ucBaseUrl,
         method: 'POST',
-        headers: { 'UC-Client-Id': ucClientId },
+        headers: { 'TCL-Client-Id': ucClientId },
+        credentials: 'omit',
         body: (data as Record<string, unknown>) ?? {},
         timeout: 20_000,
       });
