@@ -263,8 +263,8 @@ function cloudAccountLabel(account: UcEfAccount): string {
   const role = roles.value.find(
     (item) => item.roleId === account.roleId && item.serverId === account.serverId,
   );
-  const name = role?.nickname || account.roleId;
-  const server = role?.serverName || account.serverId || '-';
+  const name = role?.nickname || account.nickName || account.roleId;
+  const server = role?.serverName || account.serverName || account.serverId || '-';
   return `${name}（${server}）`;
 }
 
@@ -400,7 +400,9 @@ async function loadCloudAccounts(): Promise<boolean> {
   cloudError.value = '';
   cloudNotice.value = '';
   try {
-    cloudAccounts.value = await listEfAccounts();
+    cloudAccounts.value = (await listEfAccounts()).filter(
+      (account) => account.playerDataImported !== false,
+    );
     const stillExists = cloudAccounts.value.some(
       (item) => roleKey(item) === selectedCloudKey.value,
     );
@@ -454,6 +456,12 @@ async function handleCloudSelect(key: string): Promise<void> {
   await loadCloudDetail();
 }
 
+/** 忽略空白或超长的展示信息，避免清空云端字段或阻断玩家数据上传。 */
+function profileField(value: string | number | undefined): string | undefined {
+  const text = value?.toString().trim();
+  return text && text.length <= 64 ? text : undefined;
+}
+
 /** 把当前角色卡片数据上传到云端，并刷新云端列表与详情 */
 async function uploadCurrentData(): Promise<void> {
   const role = currentRole.value;
@@ -468,6 +476,9 @@ async function uploadCurrentData(): Promise<void> {
     await saveEfPlayerData({
       roleId: role.roleId,
       serverId: role.serverId,
+      serverType: profileField(role.serverType),
+      serverName: profileField(role.serverName),
+      nickName: profileField(role.nickname),
       playerData: cardDetail.value as unknown as Record<string, unknown>,
     });
     selectedCloudKey.value = roleKey(role);

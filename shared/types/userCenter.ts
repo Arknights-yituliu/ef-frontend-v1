@@ -80,6 +80,12 @@ export interface UcEfAccount {
   roleId: string;
   /** 服务器 ID，未传时为空串 */
   serverId: string;
+  /** 档案展示字段，兼容旧版列表缺省的情况 */
+  serverType?: string;
+  serverName?: string;
+  nickName?: string;
+  /** 仅导入过寻访记录的角色没有可读取的玩家数据 */
+  playerDataImported?: boolean;
   /** 首次导入该角色数据的时间 */
   createTime: string | null;
   /** 最近一次导入该角色数据的时间 */
@@ -101,6 +107,10 @@ export interface UcEfPlayerDataSaveParams {
   roleId: string;
   /** 服务器 ID，可省略（按空串保存） */
   serverId?: string;
+  /** 未获取到的展示字段省略，沿用云端已有值 */
+  serverType?: string;
+  serverName?: string;
+  nickName?: string;
   /** 玩家数据 JSON 对象，序列化后不超过 2MB */
   playerData: Record<string, unknown>;
 }
