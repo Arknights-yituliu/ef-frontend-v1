@@ -66,7 +66,7 @@ export interface UcRegisterParams {
 }
 
 /** 邮箱验证码用途 */
-export type UcCodeUsage = 'register' | 'login' | 'reset';
+export type UcCodeUsage = 'register' | 'login' | 'reset' | 'email';
 
 /** 修改资料参数（POST /user/profile/update） */
 export interface UcUpdateProfileParams {

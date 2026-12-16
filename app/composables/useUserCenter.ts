@@ -152,7 +152,7 @@ export function useUserCenter() {
   /**
    * 发送邮箱验证码
    * @param email 接收验证码的邮箱
-   * @param usage 验证码用途（注册/登录/重置密码）
+   * @param usage 验证码用途（注册/登录/重置密码/邮箱管理）
    */
   async function sendCode(email: string, usage: UcCodeUsage): Promise<void> {
     await ucRequest({
