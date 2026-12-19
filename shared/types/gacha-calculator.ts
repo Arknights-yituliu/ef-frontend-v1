@@ -53,6 +53,10 @@ export interface Reward {
   };
   start: string | Date;
   end: string | Date;
+  /** 活动奖励默认为限时。轮换、部分常驻的 end 分别表示首发版本和限时任务的截止时间。 */
+  availability?: 'timed' | 'permanent' | 'rotating' | 'partial';
+  /** 限时任务结束后仍保留的奖励来源。 */
+  retainedReward?: 'training' | 'inn' | 'construction';
   gachaRewardDays?: number;
   type: string;
   module: string;

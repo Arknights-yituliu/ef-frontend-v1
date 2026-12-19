@@ -86,6 +86,12 @@
         "vuetifyIcon": "mdi-wallet"
       },
       {
+        "i18nKey": "activityRewards",
+        "nameKey": "menu.activityRewards",
+        "routePath": "/tools/activity-rewards",
+        "vuetifyIcon": "mdi-gift-outline"
+      },
+      {
         "i18nKey": "essenceCalculator",
         "nameKey": "menu.essenceCalculator",
         "routePath": "/tools/essence-calculator",

@@ -84,7 +84,8 @@ function createNewPoolActivity() {
           en: '',
         },
         start: startDate,
-        end: new Date(item.versionEnd),
+        // 作战演练随对应特许寻访结束，同版本的下一期卡池不再计入。
+        end: new Date(item.poolEnd),
         gachaRewardDays: DEFAULT_ACTIVITY_GACHA_REWARD_DAYS,
         type: '通用',
         module: '活动',

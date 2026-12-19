@@ -15,6 +15,10 @@ export const itemIdDict: ItemDict = {
   ticketgachaLimitedSingle: 'item_ticketgacha_special_single_lt',
 };
 
+export function getGachaWalletIconUrl(key: string): string {
+  return `https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/${itemIdDict[key]}.png`;
+}
+
 /**
  * 计算排期开始与结束日期的天数差
  * @param {Date|string|number} startDate 开始日期
@@ -88,7 +92,7 @@ function getRewardsPull(reward: RewardStatisticsResultDetail[]): TotalPullsSingl
   return result;
 }
 
-function getRewardPull(reward: RewardStatisticsResultDetail): TotalPullsSingle {
+function getRewardPull(reward: RewardContent): TotalPullsSingle {
   return {
     ticketgachaStandardSingle: reward.ticketgachaStandardSingle,
     ticketgachaSpecialSingle:

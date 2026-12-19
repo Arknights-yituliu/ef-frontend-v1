@@ -114,6 +114,7 @@ ef-frontend-v1/
 │   │   ├── others/               # 其他页面（含隐藏的首页卡片编辑器）
 │   │   ├── resources/            # 资源页面
 │   │   ├── tools/                # 工具页面
+│   │   │   ├── activity-rewards.vue # 攒抽奖励一览（活动、任务、探索与日常）
 │   │   │   └── skland-endfield.vue # 森空岛终末地角色数据页面
 │   │   └── user/                 # 用户相关页面
 │   │       └── center.vue        # 个人中心（隐藏路由 /user/center）

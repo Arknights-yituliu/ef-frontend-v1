@@ -110,6 +110,7 @@ ef-frontend-v1/
 │   │   ├── others/               # Other pages, including the hidden home card editor
 │   │   ├── resources/            # Resource pages
 │   │   ├── tools/                # Tool pages
+│   │   │   ├── activity-rewards.vue # Gacha rewards from events, missions, exploration and dailies
 │   │   │   └── skland-endfield.vue # Skland Endfield character data page
 │   │   └── user/                 # User-related pages
 │   │       └── center.vue        # Account center (hidden route /user/center)

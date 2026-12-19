@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Reward } from '#shared/types/gacha-calculator';
-import { itemIdDict } from '#shared/utils/gacha-calculator';
+import { getGachaWalletIconUrl } from '#shared/utils/gacha-calculator';
 const props = defineProps<
   Reward & {
     weaponQuota?: number;
@@ -9,13 +9,6 @@ const props = defineProps<
 
 const WEAPON_QUOTA_ICON_URL =
   'https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_gachabyproducts_weapongold.png';
-
-/**
- *
- */
-function getImageUrl(itemId: string): string {
-  return `https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/${itemIdDict[itemId]}.png`;
-}
 </script>
 
 <template>
@@ -31,7 +24,11 @@ function getImageUrl(itemId: string): string {
           :key="`${props.id}-${name}`"
           class="gacha-calculator-resource-single-content"
         >
-          <img alt="existing" class="gacha-calculator-gacha-item-icon" :src="getImageUrl(name)" />
+          <img
+            alt="existing"
+            class="gacha-calculator-gacha-item-icon"
+            :src="getGachaWalletIconUrl(name)"
+          />
           × {{ value }}
         </div>
         <div

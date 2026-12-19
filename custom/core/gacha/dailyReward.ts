@@ -288,12 +288,23 @@ for (const poolInfo of PoolInfoTable as PoolSchedule[]) {
   });
 }
 
+// 保留完整版本的奖励，避免一览页受计算器按剩余天数调整赠礼金额的影响。
+const dailyRewardDetails = dailyAllRewardTable.value
+  .filter((reward) => reward.module !== '标题')
+  .map((reward) => ({ ...reward, content: { ...reward.content } }));
+for (const { version, start, end } of VersionTable) {
+  for (const reward of createVersionDailyReward(start, end, version)) {
+    dailyRewardDetails.push({ ...reward, start, end });
+  }
+}
+
 export {
   calculatorDailyReward,
   createVersionDailyReward,
   creditShopReward,
   dailyAllRewardTable,
   dailyReward,
+  dailyRewardDetails,
   poolStartDate,
   updateFreeMonthlyPass,
   weekTaskReward,

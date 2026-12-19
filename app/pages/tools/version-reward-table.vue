@@ -38,17 +38,10 @@ function toggleVersion(version: string) {
 // 常驻奖励常亮开关（默认开启）
 const permanentAlwaysOn = ref(true);
 
-// 常驻奖励判定阈值：结束日期年份大于等于该值即视为常驻
-const PERMANENT_REWARD_END_YEAR = 2099;
-
-/**
- * 判断是否为常驻奖励（结束日期年份 >= 2099）
- * @param reward 奖励数据
- * @returns 常驻奖励返回 true
- */
 function isPermanentReward(reward: Reward): boolean {
-  const end = typeof reward.end === 'string' ? new Date(reward.end) : reward.end;
-  return end.getFullYear() >= PERMANENT_REWARD_END_YEAR;
+  // 仅对未标注奖励性质的旧数据沿用原先的截止年份规则。
+  if (reward.availability) return reward.availability !== 'timed';
+  return new Date(reward.end).getFullYear() >= 2099;
 }
 
 /**
@@ -117,7 +110,14 @@ function isRowActive(reward: Reward): boolean {
             <td>{{ reward.module }}</td>
             <td>{{ reward.version }}</td>
             <td class="col-date">{{ dateFormat(reward.start) }}</td>
-            <td class="col-date">{{ dateFormat(reward.end) }}</td>
+            <td class="col-date">
+              <template v-if="reward.availability === 'partial'"
+                >部分常驻，限时至 {{ dateFormat(reward.end) }}</template
+              >
+              <template v-else-if="reward.availability === 'rotating'">轮换常驻</template>
+              <template v-else-if="reward.availability === 'permanent'">常驻</template>
+              <template v-else>{{ dateFormat(reward.end) }}</template>
+            </td>
           </tr>
         </tbody>
       </table>

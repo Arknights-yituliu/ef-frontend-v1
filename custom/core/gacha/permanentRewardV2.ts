@@ -20,8 +20,11 @@ import PoolInfoTable from '@/custom/core/gacha/data/pool_info_table.json';
 const currentVersion = '雪凇幽梦';
 
 const permanentRewardTable = ref<Reward[]>([]);
+// 一览页需要逐条展示任务。计算器仍按版本和模块合并，两个列表不能叠加统计。
+const permanentRewardDetails: Reward[] = [];
 
-function mergeReward(rewards: Reward[]) {
+function mergeReward(rewards: Reward[], details = rewards) {
+  permanentRewardDetails.push(...details);
   for (const reward of rewards) {
     reward.start = new Date(reward.start);
     reward.end = new Date(reward.end);
@@ -41,27 +44,27 @@ mergeReward(valleyIVTableJson as Reward[]);
 
 const mergedValleyIVTasks = groupAndMergeTasksByVersionAndModule('四号谷地', valleyIVTaskTable);
 
-mergeReward(mergedValleyIVTasks as Reward[]);
+mergeReward(mergedValleyIVTasks, valleyIVTaskTable);
 
 mergeReward(wulingTableJson as Reward[]);
 
 const mergedWulingTasks = groupAndMergeTasksByVersionAndModule('武陵', wulingTaskTable);
 
-mergeReward(mergedWulingTasks as Reward[]);
+mergeReward(mergedWulingTasks, wulingTaskTable);
 
 const mergedEtchSpaceSalvageRewards = groupAndMergeTasksByVersionAndModule(
   '蚀像寻遗',
   etchSpaceSalvageRewardJson,
 );
 
-mergeReward(mergedEtchSpaceSalvageRewards as Reward[]);
+mergeReward(mergedEtchSpaceSalvageRewards, etchSpaceSalvageRewardJson);
 
 const factoryManualMergeRewards = groupAndMergeRewardsByVersion(
   '简制手册奖励',
   FactoryManualTableJson,
 );
 
-mergeReward(factoryManualMergeRewards as Reward[]);
+mergeReward(factoryManualMergeRewards, FactoryManualTableJson);
 
 mergeReward(IntelArchiveRewardJson as Reward[]);
 
@@ -69,6 +72,7 @@ for (const reward of operationalManualTrainingTableJson as Reward[]) {
   reward.start = new Date(reward.start);
   reward.end = new Date(reward.end);
   permanentRewardTable.value.push(reward);
+  permanentRewardDetails.push(reward);
 }
 
 const mergedOperatorTrainingTasks = groupAndMergeTasksByVersionAndModule(
@@ -76,14 +80,13 @@ const mergedOperatorTrainingTasks = groupAndMergeTasksByVersionAndModule(
   operationalManualTrainingTaskTable,
 );
 
-console.log(mergedOperatorTrainingTasks);
-
-mergeReward(mergedOperatorTrainingTasks as Reward[]);
+mergeReward(mergedOperatorTrainingTasks, operationalManualTrainingTaskTable);
 
 for (const reward of permanentOtherTableJson as Reward[]) {
   reward.start = new Date(reward.start);
   reward.end = new Date(reward.end);
   permanentRewardTable.value.push(reward);
+  permanentRewardDetails.push(reward);
 }
 
 const reward1: Reward = {
@@ -118,6 +121,7 @@ permanentRewardTable.value.sort((a: { start: string | Date }, b: { start: string
 
 function createNewPoolActivity() {
   permanentRewardTable.value.push(reward1);
+  permanentRewardDetails.push(reward1);
 
   for (const item of PoolInfoTable as PoolSchedule[]) {
     const startDate = new Date(item.poolStart);
@@ -149,6 +153,7 @@ function createNewPoolActivity() {
         },
       };
       permanentRewardTable.value.push(reward2);
+      permanentRewardDetails.push(reward2);
     }
   }
 }
@@ -175,6 +180,6 @@ const authorityLevelUpReward = ref<Reward>({
   },
 });
 
-export { authorityLevelUpReward, permanentRewardTable };
+export { authorityLevelUpReward, permanentRewardDetails, permanentRewardTable };
 
 export { default as authorityLevelUpRewardTable } from '@/custom/core/gacha/data/authority_level_up_reward_table.json';

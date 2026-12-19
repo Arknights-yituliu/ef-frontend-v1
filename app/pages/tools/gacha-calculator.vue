@@ -204,7 +204,7 @@ const GACHA_CALCULATOR_SCREENSHOT_STAGE_ATTR = 'data-gacha-screenshot-stage';
 const rightPanelScreenshotTargets = [
   { value: 'existing', label: '库存与寻访情报书' },
   { value: 'daily', label: '日常积累' },
-  { value: 'activity', label: '版本限时活动' },
+  { value: 'activity', label: '版本活动' },
   { value: 'permanent-re', label: '常驻奖励' },
   { value: 'recharge', label: '氪金资源' },
   { value: 'debug', label: 'debug' },
@@ -957,7 +957,7 @@ watch(
 );
 
 let activityRewardStatisticsResultDetail: RewardStatisticsResultDetail = {
-  name: '版本限时活动',
+  name: '版本活动',
   originiumRecharge: 0,
   diamond: 0,
   ticketgachaStandardSingle: 0,
@@ -967,7 +967,7 @@ let activityRewardStatisticsResultDetail: RewardStatisticsResultDetail = {
 
 function activityRewardStatistics(): void {
   const result: RewardStatisticsResultDetail = {
-    name: '版本限时活动',
+    name: '版本活动',
     originiumRecharge: 0,
     diamond: 0,
     ticketgachaStandardSingle: 0,
@@ -3692,7 +3692,7 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
         <v-expansion-panel data-gacha-screenshot-target="activity" value="activity">
           <v-expansion-panel-title class="gacha-calculator-card-title">
             <div>
-              版本限时活动
+              {{ t('page.tools.gachaCalculator.activity') }}
               {{ getSpecialAndLimitedPulls(gachaResourceStatisticsResult.totalPulls.activity) }}
               {{ t('page.tools.gachaCalculator.pulls') }}
             </div>
