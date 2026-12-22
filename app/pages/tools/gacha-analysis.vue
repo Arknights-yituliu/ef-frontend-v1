@@ -118,20 +118,6 @@
                 </div>
               </div>
             </div>
-
-            <div class="user-tags">
-              <div
-                v-for="(tag, index) in gachaTags"
-                :key="index"
-                class="gacha-tag"
-                :class="`gacha-tag--${tag.type}`"
-              >
-                {{ tag.name }}
-              </div>
-              <div v-if="gachaTags.length === 0" class="no-tags">
-                {{ '暂无特色抽卡记录' }}
-              </div>
-            </div>
           </div>
         </div>
 
@@ -203,6 +189,32 @@
             </div>
           </div>
         </div>
+
+        <section aria-labelledby="gacha-tag-title" class="gacha-tags">
+          <div class="gacha-tag-list">
+            <h3 id="gacha-tag-title" class="text-subtitle-2">抽卡标签</h3>
+            <button
+              v-for="tag in gachaTags"
+              :key="tag.id"
+              aria-controls="gacha-tag-detail"
+              :aria-pressed="activeTag?.id === tag.id"
+              class="gacha-tag"
+              :class="`gacha-tag--${tag.tone}`"
+              type="button"
+              @click="selectedTagId = tag.id"
+            >
+              <v-icon aria-hidden="true" :icon="tag.icon" size="16" />
+              <span>{{ tag.name }}</span>
+              <strong>{{ tag.value }}</strong>
+            </button>
+          </div>
+          <p id="gacha-tag-detail" aria-live="polite" class="gacha-tag-detail">
+            {{
+              activeTag?.detail ??
+              '暂无标签。集齐 5 名不同的六星干员，或在同一次十连中获得多个六星，即可解锁对应标签。'
+            }}
+          </p>
+        </section>
       </div>
 
       <div class="gacha-dashboard">
@@ -558,6 +570,7 @@ import { UcApiError } from '@/app/composables/useUserCenter';
 import debugGachaData from '@/custom/core/gacha-analysis-example.json';
 
 import { findPool, loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
+import { getGachaTags } from '@/custom/core/gacha-tags';
 
 const CountTo = defineAsyncComponent(() => import('vue3-count-to').then((m) => m.CountTo));
 let echartsInstance: any = null;
@@ -650,15 +663,7 @@ interface SixStarEntry {
   character: string;
   charId: string;
   count: number;
-  timestamp: string | number;
   fiveStars?: string[];
-}
-
-function safeTimestamp(ts: string | number): number {
-  if (typeof ts === 'number') return ts;
-  const num = Number(ts);
-  if (Number.isNaN(num)) return num;
-  return new Date(ts).getTime();
 }
 
 const DISPLAY_NAMES: Record<GachaCategory, string> = {
@@ -930,7 +935,7 @@ function normalizeRecord(item: any, isWeapon: boolean): GachaRecord {
     charName: isWeapon ? item.weaponName || item.charName : item.charName,
     charId: isWeapon ? item.weaponId || item.charId : item.charId,
     rarity: Number(item.rarity ?? 0),
-    gachaTs: item.gachaTs ?? Date.now(),
+    gachaTs: item.gachaTs ?? '',
     seqId: String(item.seqId ?? ''),
     lang: item.lang || 'zh-cn',
     poolType: item.poolType || '',
@@ -1038,7 +1043,6 @@ function processGachaData() {
             ...record,
             character: record.charName,
             count: 0,
-            timestamp: record.gachaTs,
           });
         } else if (record.rarity === 5) {
           state.freeFiveStars.push(record.charId);
@@ -1054,7 +1058,6 @@ function processGachaData() {
           ...record,
           character: record.charName,
           count: state.count,
-          timestamp: record.gachaTs,
           fiveStars: [...state.fiveStars],
         });
         state.count = 0;
@@ -1077,7 +1080,6 @@ function processGachaData() {
           character: '赠送',
           charId: 'free_bundle',
           count: state.freeCount,
-          timestamp: firstInPool?.gachaTs || Date.now(),
           seqId: (firstInPool?.seqId || '0') + '_bottom_free',
           fiveStars: state.freeFiveStars,
           freeRewards: state.freeRewards,
@@ -1097,7 +1099,6 @@ function processGachaData() {
             character: '已垫',
             charId: 'padded',
             count: state.count,
-            timestamp: last.gachaTs,
             seqId: last.seqId,
             fiveStars: [...state.fiveStars],
           });
@@ -1315,114 +1316,6 @@ const allCharFrequency = computed(() => {
     .slice(0, 5);
 });
 
-// ========== 特色抽卡 Tag 计算逻辑 ==========
-interface GachaTag {
-  name: string;
-  type: 'lucky' | 'normal' | 'unlucky';
-}
-
-// 计算特色抽卡标签
-const gachaTags = computed(() => {
-  const tags: GachaTag[] = [];
-  const realSixStars = realSixStarRecords.value;
-  const graduateAverage = poolSummary.value.limited.average ?? 0;
-  // 2. 添加平均出货数对应的等级标签
-  if (graduateAverage > 0) {
-    if (graduateAverage <= 40) {
-      tags.push({ name: '至尊欧皇', type: 'lucky' });
-    } else if (graduateAverage <= 65) {
-      tags.push({ name: '欧皇', type: 'lucky' });
-    } else if (graduateAverage <= 85) {
-      tags.push({ name: '路过的欧洲人', type: 'lucky' });
-    } else if (graduateAverage <= 105) {
-      tags.push({ name: '小非酋', type: 'unlucky' });
-    } else {
-      tags.push({ name: '血统纯正的非酋', type: 'unlucky' });
-    }
-  }
-
-  // 1. 统计十连内多金标签（十连双金/三金）
-  const sortedByTime = realSixStars
-    .filter((r) => !r.isFree)
-    .toSorted((a, b) => {
-      const tsA = safeTimestamp(a.timestamp);
-      const tsB = safeTimestamp(b.timestamp);
-      return tsA - tsB;
-    });
-
-  for (let i = 0; i < sortedByTime.length; i++) {
-    const current = sortedByTime[i]!;
-    let multiCount = 1; // 至少1个六星
-    let totalPullsInRange = current.count;
-
-    // 检查后续的六星是否在当前六星的10抽范围内
-    for (let j = i + 1; j < sortedByTime.length; j++) {
-      const next = sortedByTime[j]!;
-      if (next.poolId !== current.poolId) break;
-      totalPullsInRange += next.count;
-
-      if (totalPullsInRange <= 10) {
-        multiCount++;
-      } else {
-        break;
-      }
-    }
-
-    // 添加对应标签（只添加一次，避免重复）
-    if (multiCount === 2 && !tags.some((t) => t.name === '十连双金' || t.name === '十连三金')) {
-      tags.push({ name: '十连双金', type: 'lucky' });
-    } else if (multiCount >= 3 && !tags.some((t) => t.name === '十连三金')) {
-      tags.push({ name: '十连三金', type: 'lucky' });
-      // 有三金就移除已有的双金标签
-      const duplicateIndex = tags.findIndex((t) => t.name === '十连双金');
-      if (duplicateIndex !== -1) {
-        tags.splice(duplicateIndex, 1);
-      }
-    }
-  }
-
-  // 不同寻访类型分开统计连中，联合寻访不判定个人目标。
-  const streaks = new Map<GachaCategory, number>();
-  for (const record of realSixStars) {
-    const type = getPoolType(record);
-    if (type === 'joint' || type === 'permanent') continue;
-    const streak = isOnBanner(record) ? (streaks.get(type) ?? 0) + 1 : 0;
-    if (streak >= 3) {
-      tags.push({ name: '三连不歪', type: 'lucky' });
-      break;
-    }
-    streaks.set(type, streak);
-  }
-
-  // 3. 单抽出金
-  if (
-    realSixStars.some((r) => !r.isFree && r.count === 1) &&
-    !tags.some((t) => t.name === '单抽出金')
-  ) {
-    tags.push({ name: '单抽出金', type: 'lucky' });
-  }
-
-  // 4. 八十连保底
-  if (
-    realSixStars.some((r) => getPoolType(r) === 'limited' && r.count >= 80) &&
-    !tags.some((t) => t.name === '八十连保底')
-  ) {
-    tags.push({ name: '小保底吃满', type: 'unlucky' });
-  }
-
-  // 5. 全勤不歪
-  const limitedSixStars = realSixStars.filter((r) => getPoolType(r) === 'limited');
-  if (
-    limitedSixStars.length > 0 &&
-    limitedSixStars.every((r) => isOnBanner(r)) &&
-    !tags.some((t) => t.name === '全勤不歪')
-  ) {
-    tags.push({ name: '全勤不歪', type: 'lucky' });
-  }
-
-  return tags;
-});
-
 // 只有角色记录从序号 1 连续完整时，才能确认每个卡池的首次付费 UP。
 const bigPityRecords = computed(() => {
   const result = new Set<string>();
@@ -1449,7 +1342,20 @@ const bigPityRecords = computed(() => {
   return result;
 });
 
-// 1. 判断虚拟记录的辅助函数
+const selectedTagId = ref('');
+const gachaTags = computed(() =>
+  getGachaTags(
+    analysisCharacterRecords.value,
+    analysisWeaponRecords.value,
+    extraUpIds,
+    bigPityRecords.value,
+  ),
+);
+const activeTag = computed(
+  () => gachaTags.value.find((tag) => tag.id === selectedTagId.value) ?? gachaTags.value[0],
+);
+
+// 判断虚拟记录
 function isVirtualRecord(record: SixStarEntry) {
   return record.charId === 'padded' || record.charId === 'free_bundle';
 }

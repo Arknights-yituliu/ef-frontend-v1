@@ -145,6 +145,7 @@ ef-frontend-v1/
 │   │   ├── itemValue.ts          # 物品价值数据
 │   │   ├── gachaItem.ts          # 抽卡物品数据
 │   │   ├── gacha-pool-info.ts    # UP 匹配和新池查询
+│   │   ├── gacha-tags.ts         # 抽卡标签判定和记录说明
 │   │   ├── gachaPools.json       # 抽卡分析 UP 数据，由 yarn makedata 生成
 │   │   ├── homeCards.ts          # 首页卡片配置
 │   │   ├── packs.ts              # 礼包数据
@@ -201,6 +202,8 @@ ef-frontend-v1/
 │   │   ├── makeGachaPools.ts     # 生成抽卡分析 UP 数据
 │   ├── utils/                    # 公共工具函数（多语言、JSON 读取等）
 │   └── tsconfig.json             # 脚本 TypeScript 配置
+├── tests/                        # 回归测试
+│   └── gacha-tags.test.ts         # 抽卡标签判定用例
 ├── .github/                      # GitHub 配置
 │   ├── copilot-instructions.md   # Copilot 开发指引
 │   └── workflows/                # CI/CD 工作流
