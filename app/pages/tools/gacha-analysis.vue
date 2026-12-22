@@ -191,7 +191,7 @@
         </div>
 
         <ul v-if="gachaTags.length > 0" aria-label="抽卡标签" class="gacha-tags">
-          <li v-for="tag in gachaTags" :key="tag.id" class="gacha-tag">
+          <li v-for="tag in gachaTags" :key="tag.id" class="gacha-tag" :data-tag="tag.id">
             <span>{{ tag.name }}</span>
             <strong>{{ tag.value }}</strong>
           </li>
@@ -199,7 +199,13 @@
       </div>
 
       <div class="gacha-dashboard">
-        <div aria-label="选择卡池" class="pool-cards" role="group">
+        <div
+          aria-label="选择卡池"
+          class="pool-cards"
+          :data-pool="selectedPool"
+          role="group"
+          :style="{ '--pool-index': Object.keys(poolSummary).indexOf(selectedPool) }"
+        >
           <button
             v-for="(info, type) in poolSummary"
             :key="type"
