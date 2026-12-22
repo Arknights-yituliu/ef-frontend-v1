@@ -142,18 +142,12 @@
           <div class="mt-4">
             <div class="freq-header">
               <h3 class="text-subtitle-2 mb-0">抽取频次</h3>
-              <div aria-label="抽取频次" class="freq-toggle" role="group">
-                <button
-                  :aria-pressed="freqMode === 'all'"
-                  class="freq-toggle-label"
-                  type="button"
-                  @click="freqMode = 'all'"
-                >
+              <div aria-label="抽取频次" class="metric-switch" role="group">
+                <button :aria-pressed="freqMode === 'all'" type="button" @click="freqMode = 'all'">
                   全部
                 </button>
                 <button
                   :aria-pressed="freqMode === 'sixStar'"
-                  class="freq-toggle-label"
                   type="button"
                   @click="freqMode = 'sixStar'"
                 >
@@ -237,17 +231,23 @@
         </div>
 
         <!-- 卡池明细 -->
-        <div v-for="group in paginatedPoolGroup" :key="group.poolId" class="pool-detail mb-8">
-          <h2 class="text-h5 mb-3 pool-group-title">
+        <div v-for="group in paginatedPoolGroup" :key="group.poolId" class="pool-detail">
+          <div v-if="group.portraits.length > 0" aria-hidden="true" class="pool-art">
+            <img
+              v-for="id in group.portraits"
+              :key="id"
+              alt=""
+              decoding="async"
+              loading="lazy"
+              :src="getPortraitUrl(id)"
+              @error="failedPortraits.add(id)"
+            />
+          </div>
+          <h2 class="pool-group-title">
             <span class="pool-heading">{{ group.poolName }}</span>
-
-            <div class="pool-total-pulls">
-              <span class="pool-total-label">共计</span>
-              <span class="pool-total-value">
-                {{ group.total }}
-              </span>
-              <span class="pool-total-label">抽</span>
-            </div>
+            <span class="pool-total-pulls"
+              >共计 <b>{{ group.total }}</b> 抽</span
+            >
           </h2>
 
           <div class="custom-gacha-list">
@@ -260,7 +260,6 @@
                 v-for="record in group.records"
                 :key="`${group.poolId}-${record.seqId}`"
                 class="custom-gacha-item mb-2"
-                :class="{ 'on-banner': isOnBanner(record) }"
                 @click="toggleExpand(record.seqId)"
               >
                 <!-- 头像区域 -->
@@ -299,18 +298,18 @@
                 </div>
 
                 <!-- 条形图区域 -->
-                <div class="gacha-drawer-container" style="flex: 1">
+                <div class="gacha-drawer-container">
                   <div class="gacha-bar-container">
                     <span class="pull-count">{{
                       record.isFree ? '免费' : `${record.count} 抽`
                     }}</span>
-                    <div
-                      class="gacha-bar"
-                      :class="getBarType(record)"
-                      :style="{
-                        width: Math.min(getBarWidth(record.isFree ? 10 : record.count), 100) + '%',
-                      }"
-                    ></div>
+                    <div aria-hidden="true" class="gacha-track">
+                      <div
+                        class="gacha-bar"
+                        :class="getBarType(record)"
+                        :style="{ width: getBarWidth(record.isFree ? 10 : record.count) }"
+                      ></div>
+                    </div>
 
                     <div
                       v-if="!isVirtualRecord(record) && selectedPool === 'limited'"
@@ -387,7 +386,7 @@
       <section aria-labelledby="luck-title" class="luck-panel">
         <header class="luck-header">
           <h2 id="luck-title">限定寻访运气分布</h2>
-          <div v-if="sample.pulls" aria-label="运气统计指标" class="luck-switch" role="group">
+          <div v-if="sample.pulls" aria-label="运气统计指标" class="metric-switch" role="group">
             <button
               v-for="(label, key) in metricNames"
               :key="key"
@@ -513,7 +512,7 @@ import {
   luckPosition,
   sixStarRate,
 } from '@/custom/core/gacha-luck';
-import { loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
+import { findPool, loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
 
 import { getGachaTags } from '@/custom/core/gacha-tags';
 
@@ -1108,9 +1107,19 @@ const currentPoolGroup = computed(() => {
 const poolPage = ref(1);
 const poolPageSize = 5;
 const poolPageCount = computed(() => Math.ceil(currentPoolGroup.value.length / poolPageSize));
+const failedPortraits = reactive(new Set<string>());
+
+function getPortraitUrl(id: string) {
+  return `https://data.akedata.wiki/cdn-cgi/image/width=640,format=webp,quality=75/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/characterportrait/${encodeURIComponent(id)}.png`;
+}
+
 const paginatedPoolGroup = computed(() => {
   const start = (poolPage.value - 1) * poolPageSize;
-  return currentPoolGroup.value.slice(start, start + poolPageSize);
+  return currentPoolGroup.value.slice(start, start + poolPageSize).map((group) => {
+    const ids = findPool(group)?.upIds ?? extraUpIds.get(group.poolId) ?? [];
+    const portraits = ids.filter((id) => id.startsWith('chr_') && !failedPortraits.has(id));
+    return { ...group, portraits };
+  });
 });
 
 watch(poolPageCount, (count) => {
@@ -1321,32 +1330,15 @@ function getProbabilityInfo(current: SixStarEntry, _allInGroup: SixStarEntry[]) 
 // ========== UI 相关 ==========
 
 function getBarWidth(count: number) {
-  return (count / 80) * 95;
+  return `${Math.min((count / 80) * 100, 100)}%`;
 }
 
-// 返回用于样式的状态标识
-function getBarType(record: SixStarEntry): string {
-  if (isOnBanner(record)) {
-    return 'gacha-on-banner';
-  }
-  if (record.count <= 10) {
-    return 'gacha-lucky';
-  }
-  if (record.count > 10 && record.count <= 50) {
-    return 'gacha-normal';
-  }
-  if (record.count > 50) {
-    return 'gacha-unlucky';
-  }
-  if (isOffPool(record)) {
-    if (record.count > 70) {
-      return 'gacha-unlucky';
-    } else {
-      return 'gacha-normal';
-    }
-  }
-
-  return 'default';
+function getBarType(record: SixStarEntry) {
+  if (record.charId === 'padded') return 'gacha-padded';
+  if (record.charId === 'free_bundle' || record.isFree) return 'gacha-gift';
+  if (isOnBanner(record)) return 'gacha-on-banner';
+  if (record.count <= 10) return 'gacha-lucky';
+  return record.count <= 50 ? 'gacha-normal' : 'gacha-unlucky';
 }
 
 function isOnBanner(record: SixStarEntry): boolean {
