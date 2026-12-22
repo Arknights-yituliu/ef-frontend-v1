@@ -2,13 +2,12 @@
 .collect-form {
   max-width: 500px;
   width: 100%;
-  height: 100vh;
-  margin: 0 auto;
-  padding: 40px 24px;
-  box-sizing: border-box;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial,
-    sans-serif;
+  margin: clamp(24px, 7vh, 88px) auto;
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--theme-glass-bg);
+  border: 1px solid var(--theme-glass-border);
+  box-shadow: 0 6px 24px var(--theme-shadow-base);
 }
 
 /* 表单组容器 */
@@ -29,11 +28,11 @@
 .form-group textarea {
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid #e6e6e6;
+  border: 1px solid var(--theme-border);
   border-radius: 12px;
-  background-color: #f5f5f7;
+  background-color: var(--theme-bg-secondary);
   font-size: 16px;
-  color: #1d1d1f;
+  color: var(--theme-text-primary);
   box-sizing: border-box;
   transition: all 0.2s ease;
   outline: none;
@@ -47,7 +46,7 @@
 .form-group input:focus,
 .form-group textarea:focus {
   border-color: #0071e3;
-  background-color: #fff;
+  background-color: var(--theme-bg-primary);
   box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
 }
 
@@ -55,7 +54,7 @@
 .form-group textarea:disabled {
   opacity: 0.7;
   cursor: not-allowed;
-  background-color: #f8f8fa;
+  background-color: var(--theme-bg-tertiary);
 }
 
 .help-text {
@@ -181,43 +180,26 @@
   }
 }
 
-/* 抽卡概览页面 */
+/* 抽卡概览 */
 .gacha-overview {
-  padding: 16px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) 3fr;
   gap: 20px;
-  flex-wrap: wrap;
-}
-
-.section-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-.gacha-overview-left {
-  overflow: hidden;
-  display: flex;
   align-items: center;
+  padding: 20px;
   border-radius: 16px;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 0 0.75em var(--theme-shadow-base);
   background: var(--theme-glass-bg);
 }
 
 .gacha-overview-right {
-  flex: 1;
   min-width: 0;
 }
 
-/* 用户卡片样式 */
 .user-card {
-  padding: 20px;
-  width: 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
 }
 
 .user-avatar {
@@ -226,8 +208,8 @@
 }
 
 .avatar-img {
-  width: 100px;
-  height: 100px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--theme-border-secondary);
@@ -245,28 +227,13 @@
   color: var(--theme-text-primary);
 }
 
-.user-uid {
-  font-size: 0.7rem;
-  color: #6b7280;
-  margin: 0 0 8px 0;
-}
-
-.user-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #f0f0f0;
-  justify-content: center;
-}
-
 /* 抽卡标签样式 */
 .gacha-tag {
   padding: 4px 12px;
   border-radius: 5px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #fff;
+  color: #18232b;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: all 0.2s ease;
 }
@@ -282,20 +249,6 @@
 .gacha-tag:hover {
   transform: translateY(-1px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-.no-tags {
-  font-size: 0.85rem;
-  color: #9ca3af;
-  padding: 4px 12px;
-}
-
-.user-stats-basic {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid #f0f0f0;
 }
 
 .user-stats-basic .stat-item {
@@ -327,176 +280,103 @@
   color: #6b7280;
 }
 
-/* 卡池卡片样式 */
+/* 卡池概览同时作为明细切换按钮 */
 .pool-cards {
   display: grid;
-  padding: 16px;
-  max-width: 900px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  border-radius: 16px;
-  -webkit-backdrop-filter: blur(0.625em);
-  backdrop-filter: blur(0.625em);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.pool-card--limited {
+  --pool-color: #f1c40f;
+}
+
+.pool-card--rerun {
+  --pool-color: #fb8464;
+}
+
+.pool-card--joint {
+  --pool-color: #2dc4aa;
+}
+
+.pool-card--permanent {
+  --pool-color: #579df2;
+}
+
+.pool-card--weapon {
+  --pool-color: #ab88fb;
 }
 
 .pool-card {
-  border-radius: 12px;
-  padding: 16px 12px;
-  box-shadow: 0 0 0.5em var(--theme-shadow-base);
-  transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
-  height: 140px;
+  gap: 5px;
+  text-align: left;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--theme-text-primary);
+  border: 1px solid var(--theme-border);
+  border-top: 4px solid var(--pool-color);
+  background: var(--theme-glass-bg);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
 }
 
 .pool-card:hover {
-  transform: translateY(-1px);
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.12));
+  border-color: var(--pool-color);
 }
 
-.pool-card-header {
-  margin-bottom: 8px;
+.pool-card[aria-pressed='true'] {
+  border-color: var(--pool-color);
+  background: color-mix(in srgb, var(--pool-color) 16%, var(--theme-bg-secondary));
+  box-shadow: inset 0 0 0 1px var(--pool-color);
 }
 
 .pool-card-name {
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.pool-card[aria-pressed='true'] .pool-card-name::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  border: 5px solid transparent;
+  border-bottom: 0;
+  border-top-color: currentColor;
 }
 
 .pool-card-core {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin-bottom: 12px;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
 }
 
 .total-gacha-count {
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.core-label {
-  font-size: 0.85rem;
-  color: #6b7280;
-}
-
-.stats {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: auto;
+  font-size: 1.8rem;
+  line-height: 1.2;
 }
 
 .stat-item {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
-  line-height: 1.2;
+  flex-wrap: wrap;
+  gap: 2px;
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
-.label {
-  color: #6b7280;
-  font-weight: 400;
-}
-
-.value {
-  font-weight: 600;
-}
-
-.pool-card--limited {
-  border-left: 5px solid #fff132;
-}
-
-.pool-card--permanent {
-  border-left: 5px solid #3b95f6;
-}
-
-.pool-card--weapon {
-  border-left: 5px solid #8b5cf6;
+.pool-card .label {
+  color: var(--theme-text-secondary);
 }
 
 .gacha-dashboard {
-  margin-top: 10px;
   padding: 16px;
-  max-width: 1500px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
   border-radius: 16px;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  background: var(--theme-glass-bg);
-}
-
-/* 卡池选择器 — 滑动 pill */
-.pool-selector {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 80%;
-  max-width: 900px;
-  gap: 6px;
-  margin-bottom: 16px;
-  padding: 4px;
-  background: rgba(118, 118, 128, 0.1);
-  border-radius: 9999px;
-}
-
-.pool-selector__btn {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-width: 100px;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  font-weight: 500;
-  font-size: 0.9rem;
-  transition:
-    color 0.3s ease,
-    background 0.3s ease;
-  border: none;
-  background: transparent !important;
-  letter-spacing: 0.02em;
-}
-
-.pool-selector__btn:not(.pool-selector__btn--active):nth-child(1) {
-  color: #c9a800;
-}
-
-.pool-selector__btn:not(.pool-selector__btn--active):nth-child(2) {
-  color: #1565c0;
-}
-
-.pool-selector__btn:not(.pool-selector__btn--active):nth-child(3) {
-  color: #7b1fa2;
-}
-
-.pool-selector__btn:hover:not(.pool-selector__btn--active) {
-  filter: brightness(0.85);
-}
-
-.pool-selector__btn--active:nth-child(1) {
-  color: #000 !important;
-}
-
-.pool-selector__btn--active:nth-child(2) {
-  color: #fff !important;
-}
-
-.pool-selector__btn--active:nth-child(3) {
-  color: #fff !important;
-}
-
-.pool-slider {
-  position: absolute;
-  top: 4px;
-  height: calc(100% - 8px);
-  border-radius: 9999px;
-  z-index: 0;
-  transition:
-    left 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    background 0.35s ease;
+  background: color-mix(in srgb, var(--theme-glass-bg) 75%, transparent);
 }
 
 /* 自定义抽卡项目 */
@@ -561,16 +441,6 @@
   min-height: 28px;
 }
 
-.gacha-bar-container {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  height: 28px;
-  border-radius: 4px;
-  position: relative;
-  overflow: visible;
-}
-
 .gacha-drawer-container .mt-2 {
   margin-top: 4px !important;
 }
@@ -580,13 +450,6 @@
 }
 
 /* 抽卡进度条样式 */
-.pull-count {
-  flex-shrink: 0;
-  white-space: nowrap;
-  overflow: visible;
-  text-overflow: unset;
-}
-
 .gacha-bar {
   display: flex;
   height: 100%;
@@ -682,72 +545,100 @@
     linear-gradient(90deg, #3bc4e8, #68f0e8, #82ffae, #fef060, #fdb852, #f75e00);
 }
 
-/* 移动端响应式 */
-@media (max-width: 768px) {
+/* 依据侧栏展开后实际可用的内容宽度调整布局 */
+@container (max-width: 800px) {
   .gacha-overview {
-    padding: 8px;
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    padding: 14px;
     gap: 12px;
   }
 
-  .gacha-overview-left {
-    max-width: 100%;
-    width: 100%;
-  }
-
-  .user-card {
-    padding: 16px 12px;
+  .user-info {
     display: flex;
-    gap: 12px;
-    margin: 0 auto;
-    width: 100%;
-    max-width: 380px;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .user-info .user-stats-basic {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 16px;
   }
 
   .avatar-img {
-    width: 80px;
-    height: 80px;
+    width: 60px;
+    height: 60px;
   }
 
-  .user-name {
-    font-size: 1.1rem;
-  }
-
-  .user-stats-basic {
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
+  .gacha-dashboard {
+    padding: 10px;
   }
 
   .pool-cards {
     grid-template-columns: 1fr;
-  }
-
-  .user-tags {
     gap: 6px;
+    margin-bottom: 16px;
   }
 
+  .pool-card {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr 1fr 1fr;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 8px;
+    border-top-width: 1px;
+    border-left: 4px solid var(--pool-color);
+    border-radius: 6px;
+  }
+
+  .pool-card-name,
+  .total-gacha-count {
+    font-size: 0.9rem;
+  }
+
+  .pool-card-core {
+    margin: 0;
+  }
+
+  .pool-card .stat-item {
+    flex-direction: column;
+    text-align: right;
+    font-size: 0.75rem;
+  }
+}
+
+@container (max-width: 480px) {
   .gacha-tag {
-    padding: 3px 10px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+  }
+
+  .pool-card-name {
     font-size: 0.8rem;
   }
 
-  .pool-selector {
-    width: 100%;
+  .pool-card[aria-pressed='true'] .pool-card-name::after {
+    display: none;
+  }
+
+  .gacha-analysis .chart-container {
+    padding: 12px 4px;
+  }
+
+  .chart-container .title-section {
     flex-wrap: wrap;
-    gap: 6px;
-    border-radius: 9999px;
+    gap: 12px;
   }
 
-  .pool-selector__btn {
-    flex: 1 1 auto;
-    min-width: unset;
-    padding: 6px 10px;
-    font-size: 0.82rem;
+  .chart-container .title-section h2 {
+    font-size: 1.1rem;
   }
 
-  .gacha-bar-container {
-    height: 24px;
+  .custom-gacha-item .gacha-bar-container {
+    height: 26px;
   }
 
   .character-avatar {
@@ -925,8 +816,8 @@
 .title-section h2 {
   margin: 0;
   margin-top: 20px;
-  font-size: 24px;
-  color: #f1c40f;
+  font-size: 20px;
+  color: var(--theme-text-primary);
 }
 
 .toggle-group {
@@ -998,13 +889,13 @@
 }
 
 .stat-value.primary {
-  color: #f1c40f;
+  color: var(--theme-text-primary);
   font-size: 18px;
   opacity: 1;
 }
 
 .stat-value.highlight {
-  color: #f1c40f;
+  color: var(--theme-text-primary);
   font-size: 16px;
   opacity: 1;
 }
@@ -1052,7 +943,7 @@
 
 .gacha-table th {
   background: transparent;
-  color: #f1c40f;
+  color: var(--theme-text-primary);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -1104,28 +995,17 @@
   background: rgba(128, 128, 128, 0.5);
 }
 
-.empty-state {
-  height: 400px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  color: inherit;
-  opacity: 0.5;
-  background: transparent;
-  border: 2px dashed rgba(128, 128, 128, 0.3);
-  border-radius: 8px;
-}
-
 /* ============================================
    主题适配样式 - 支持明暗色模式切换
    ============================================ */
 
 /* 页面容器 */
 .gacha-analysis-page {
-  border-radius: 16px;
-  padding: 24px;
-  background-color: var(--theme-bg-primary);
+  container-type: inline-size;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: clamp(4px, 1.5vw, 24px);
+  background: transparent;
   color: var(--theme-text-primary);
 }
 
@@ -1246,21 +1126,29 @@
 
 /* 隐私提示 */
 .privacy-hint {
-  color: var(--theme-text-tertiary);
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  color: var(--theme-text-secondary);
   font-size: 0.75rem;
   line-height: 1.5;
   font-weight: 400;
   letter-spacing: 0.02em;
 }
 
-/* 抽卡分布芯片 */
-.pool-distribution-chip {
-  margin-right: 5px;
+/* 统计标签 */
+.pool-distribution-chip,
+.top-character-chip {
+  margin: 0 5px 4px 0;
+  color: var(--theme-text-primary);
 }
 
-/* 角色抽取频次芯片 */
+.pool-distribution-chip {
+  border-left: 3px solid #e5b924;
+}
+
 .top-character-chip {
-  margin-right: 5px;
+  border-left: 3px solid #2dc4aa;
 }
 
 /* 频次切换头部 */
@@ -1271,48 +1159,26 @@
   margin-bottom: 8px;
 }
 
-/* 频次切换器 — 滑动 pill segmented control */
+/* 频次切换器 */
 .freq-toggle {
-  position: relative;
   display: inline-flex;
-  background: rgba(118, 118, 128, 0.12);
-  border-radius: 9999px;
+  background: var(--theme-decorative-overlay);
+  border-radius: 999px;
   padding: 2px;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .freq-toggle-label {
-  position: relative;
-  z-index: 1;
   padding: 4px 12px;
-  border-radius: 9999px;
+  border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 500;
-  color: rgba(0, 0, 0, 0.6);
-  background: transparent;
-  transition: color 0.25s ease;
   line-height: 1.4;
+  color: var(--theme-text-secondary);
 }
 
-.freq-toggle-label.active {
-  color: #000;
-}
-
-.freq-slider {
-  position: absolute;
-  top: 2px;
-  height: calc(100% - 4px);
-  border-radius: 9999px;
-  background: #fff;
-  z-index: 0;
-  transition:
-    left 0.3s cubic-bezier(0.25, 0.8, 0.25, 1.2),
-    width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1.2);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.12),
-    0 1px 2px rgba(0, 0, 0, 0.08);
+.freq-toggle-label[aria-pressed='true'] {
+  color: var(--theme-text-primary);
+  background: var(--theme-bg-primary);
+  box-shadow: 0 1px 3px var(--theme-shadow-base);
 }
 
 /* 无数据提示 */
@@ -1322,21 +1188,12 @@
   padding: 4px 0;
 }
 
-.pool-selector-wrapper {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
 /* 空状态 */
 .empty-state {
-  width: 100%;
-  margin: 40px 0;
+  padding: 40px 0;
   text-align: center;
-  padding: 48px 0;
-  background: var(--theme-bg-secondary);
   border-radius: 8px;
+  border: 1px dashed var(--theme-border);
 }
 
 .empty-state-text {
@@ -1354,7 +1211,23 @@
   align-items: center;
 }
 
+.pool-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.pool-up-names {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--theme-text-secondary);
+}
+
 .pool-total-pulls {
+  flex-shrink: 0;
   font-size: 0.9rem;
   color: var(--theme-text-secondary);
   font-weight: normal;
@@ -1416,28 +1289,21 @@
   border: 1px solid var(--theme-border);
 }
 
-/* 抽卡条容器 */
+/* 抽数、柱条和概率各自占一列，避免短柱或深色主题下的文字重叠。 */
 .gacha-bar-container {
-  position: relative;
-  height: 32px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 3.75rem;
   align-items: center;
+  height: 32px;
 }
 
-/* 抽数显示 */
 .pull-count {
-  width: 60px;
-  text-align: right;
-  padding-right: 12px;
-  color: #000;
+  color: var(--theme-text-primary);
   font-weight: bold;
   font-size: 0.9rem;
 }
 
-/* 概率信息 */
 .probability-info {
-  position: absolute;
-  right: 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -1466,8 +1332,7 @@
 
 /* 虚拟记录标签 */
 .virtual-record-label {
-  position: absolute;
-  right: 10px;
+  text-align: right;
   font-size: 0.75rem;
   color: var(--theme-text-secondary);
   font-style: italic;
@@ -1626,6 +1491,7 @@
 
 /* 用户标签区域 */
 .user-tags {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1634,26 +1500,9 @@
   justify-content: center;
 }
 
-/* 卡池卡片背景适配 */
-.pool-cards {
-  background: var(--theme-glass-bg);
-}
-
-.pool-card {
-  background: var(--theme-bg-secondary);
-}
-
 /* 统计标签颜色 */
 .user-stats-basic .stat-label,
 .stat-label {
-  color: var(--theme-text-secondary);
-}
-
-.core-label {
-  color: var(--theme-text-secondary);
-}
-
-.pool-card .label {
   color: var(--theme-text-secondary);
 }
 

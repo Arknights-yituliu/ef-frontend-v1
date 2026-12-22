@@ -1,177 +1,400 @@
 {
+  "joint_1_2_2": {
+    "poolName": "辉光庆典",
+    "upIds": [
+      "chr_0016_laevat",
+      "chr_0013_aglina"
+    ],
+    "upNames": [
+      "莱万汀",
+      "洁尔佩塔"
+    ]
+  },
+  "rerun_chr_aglina": {
+    "poolName": "致每一个飘游之愿",
+    "upIds": [
+      "chr_0013_aglina"
+    ],
+    "upNames": [
+      "洁尔佩塔"
+    ]
+  },
+  "rerun_chr_tangtang": {
+    "poolName": "祖泉的新流",
+    "upIds": [
+      "chr_0027_tangtang"
+    ],
+    "upNames": [
+      "汤汤"
+    ]
+  },
+  "rerun_chr_wulfa": {
+    "poolName": "绯红瑰宝",
+    "upIds": [
+      "chr_0028_wulfa"
+    ],
+    "upNames": [
+      "洛茜"
+    ]
+  },
+  "rerun_chr_yvonne": {
+    "poolName": "绚丽异彩",
+    "upIds": [
+      "chr_0017_yvonne"
+    ],
+    "upNames": [
+      "伊冯"
+    ]
+  },
+  "rerun_wpn_aglina": {
+    "poolName": "飘行申领",
+    "upIds": [
+      "wpn_funnel_0011"
+    ],
+    "upNames": [
+      "使命必达"
+    ]
+  },
+  "rerun_wpn_tangtang": {
+    "poolName": "细枝申领",
+    "upIds": [
+      "wpn_pistol_0011"
+    ],
+    "upNames": [
+      "落草"
+    ]
+  },
+  "rerun_wpn_wulfa": {
+    "poolName": "赤獠申领",
+    "upIds": [
+      "wpn_sword_0022"
+    ],
+    "upNames": [
+      "狼之绯"
+    ]
+  },
+  "rerun_wpn_yvonne": {
+    "poolName": "点绘申领",
+    "upIds": [
+      "wpn_pistol_0010"
+    ],
+    "upNames": [
+      "艺术暴君"
+    ]
+  },
   "special_1_0_1": {
     "poolName": "熔火灼痕",
-    "upId": "chr_0016_laevat",
-    "upName": "莱万汀"
+    "upIds": [
+      "chr_0016_laevat"
+    ],
+    "upNames": [
+      "莱万汀"
+    ]
   },
   "special_1_0_2": {
     "poolName": "热烈色彩",
-    "upId": "chr_0017_yvonne",
-    "upName": "伊冯"
+    "upIds": [
+      "chr_0017_yvonne"
+    ],
+    "upNames": [
+      "伊冯"
+    ]
   },
   "special_1_0_3": {
     "poolName": "轻飘飘的信使",
-    "upId": "chr_0013_aglina",
-    "upName": "洁尔佩塔"
+    "upIds": [
+      "chr_0013_aglina"
+    ],
+    "upNames": [
+      "洁尔佩塔"
+    ]
   },
   "special_1_1_1": {
     "poolName": "河流的女儿",
-    "upId": "chr_0027_tangtang",
-    "upName": "汤汤"
+    "upIds": [
+      "chr_0027_tangtang"
+    ],
+    "upNames": [
+      "汤汤"
+    ]
   },
   "special_1_1_2": {
     "poolName": "狼珀",
-    "upId": "chr_0028_wulfa",
-    "upName": "洛茜"
+    "upIds": [
+      "chr_0028_wulfa"
+    ],
+    "upNames": [
+      "洛茜"
+    ]
   },
   "special_1_2_1": {
     "poolName": "春雷动，万物生",
-    "upId": "chr_0030_zhuangfy",
-    "upName": "庄方宜"
+    "upIds": [
+      "chr_0030_zhuangfy"
+    ],
+    "upNames": [
+      "庄方宜"
+    ]
   },
   "special_1_3_1": {
     "poolName": "拳出无悔",
-    "upId": "chr_0031_mifu",
-    "upName": "弭弗"
+    "upIds": [
+      "chr_0031_mifu"
+    ],
+    "upNames": [
+      "弭弗"
+    ]
   },
   "special_1_3_2": {
     "poolName": "逐罪者",
-    "upId": "chr_0033_camille",
-    "upName": "卡缪"
+    "upIds": [
+      "chr_0033_camille"
+    ],
+    "upNames": [
+      "卡缪"
+    ]
   },
   "special_1_4_1": {
     "poolName": "临渊望北",
-    "upId": "chr_0032_lizhiyan",
-    "upName": "诀"
+    "upIds": [
+      "chr_0032_lizhiyan"
+    ],
+    "upNames": [
+      "诀"
+    ]
   },
   "special_1_4_2": {
     "poolName": "晨星于此闪耀",
-    "upId": "chr_0035_liino",
-    "upName": "梨诺"
+    "upIds": [
+      "chr_0035_liino"
+    ],
+    "upNames": [
+      "梨诺"
+    ]
   },
   "special_1_5_1": {
     "poolName": "冬猎",
-    "upId": "chr_0034_typhoea",
-    "upName": "提弗洛斯"
+    "upIds": [
+      "chr_0034_typhoea"
+    ],
+    "upNames": [
+      "提弗洛斯"
+    ]
   },
   "special_1_6_1": {
     "poolName": "万物更新",
-    "upId": "chr_0036_jsspsi",
-    "upName": "祀"
+    "upIds": [
+      "chr_0036_jsspsi"
+    ],
+    "upNames": [
+      "祀"
+    ]
   },
   "special_1_6_2": {
     "poolName": "烟火邀星河",
-    "upId": "chr_0037_minghe",
-    "upName": "明河"
+    "upIds": [
+      "chr_0037_minghe"
+    ],
+    "upNames": [
+      "明河"
+    ]
   },
   "special_1_7_1": {
     "poolName": "锻砧、行囊与蜜糖",
-    "upId": "chr_0040_sweetpie",
-    "upName": "小刻"
+    "upIds": [
+      "chr_0040_sweetpie"
+    ],
+    "upNames": [
+      "小刻"
+    ]
   },
   "weaponbox_1_6_1": {
     "poolName": "篆玉申领",
-    "upId": "wpn_claym_0018",
-    "upName": "玉中身"
+    "upIds": [
+      "wpn_claym_0018"
+    ],
+    "upNames": [
+      "玉中身"
+    ]
   },
   "weaponbox_1_6_2": {
     "poolName": "月映申领",
-    "upId": "wpn_sword_0025",
-    "upName": "唤月"
+    "upIds": [
+      "wpn_sword_0025"
+    ],
+    "upNames": [
+      "唤月"
+    ]
   },
   "weaponbox_1_7_1": {
     "poolName": "恣游申领",
-    "upId": "wpn_lance_0017",
-    "upName": "甜美交易"
+    "upIds": [
+      "wpn_lance_0017"
+    ],
+    "upNames": [
+      "甜美交易"
+    ]
   },
   "weaponbox_constant_1": {
     "poolName": "坚冰申领",
-    "upId": "wpn_claym_0013",
-    "upName": "赫拉芬格"
+    "upIds": [
+      "wpn_claym_0013"
+    ],
+    "upNames": [
+      "赫拉芬格"
+    ]
   },
   "weaponbox_constant_2": {
     "poolName": "星声申领",
-    "upId": "wpn_funnel_0013",
-    "upName": "沧溟星梦"
+    "upIds": [
+      "wpn_funnel_0013"
+    ],
+    "upNames": [
+      "沧溟星梦"
+    ]
   },
   "weaponbox_constant_3": {
     "poolName": "远途申领",
-    "upId": "wpn_sword_0016",
-    "upName": "不知归"
+    "upIds": [
+      "wpn_sword_0016"
+    ],
+    "upNames": [
+      "不知归"
+    ]
   },
   "weaponbox_constant_4": {
     "poolName": "崇山申领",
-    "upId": "wpn_lance_0012",
-    "upName": "负山"
+    "upIds": [
+      "wpn_lance_0012"
+    ],
+    "upNames": [
+      "负山"
+    ]
   },
   "weaponbox_constant_5": {
     "poolName": "雷鸣申领",
-    "upId": "wpn_claym_0007",
-    "upName": "大雷斑"
+    "upIds": [
+      "wpn_claym_0007"
+    ],
+    "upNames": [
+      "大雷斑"
+    ]
   },
   "weponbox_1_0_1": {
     "poolName": "熔铸申领",
-    "upId": "wpn_sword_0006",
-    "upName": "熔铸火焰"
+    "upIds": [
+      "wpn_sword_0006"
+    ],
+    "upNames": [
+      "熔铸火焰"
+    ]
   },
   "weponbox_1_0_2": {
     "poolName": "绘涂申领",
-    "upId": "wpn_pistol_0010",
-    "upName": "艺术暴君"
+    "upIds": [
+      "wpn_pistol_0010"
+    ],
+    "upNames": [
+      "艺术暴君"
+    ]
   },
   "weponbox_1_0_3": {
     "poolName": "迅行申领",
-    "upId": "wpn_funnel_0011",
-    "upName": "使命必达"
+    "upIds": [
+      "wpn_funnel_0011"
+    ],
+    "upNames": [
+      "使命必达"
+    ]
   },
   "weponbox_1_1_1": {
     "poolName": "新芽申领",
-    "upId": "wpn_pistol_0011",
-    "upName": "落草"
+    "upIds": [
+      "wpn_pistol_0011"
+    ],
+    "upNames": [
+      "落草"
+    ]
   },
   "weponbox_1_1_2": {
     "poolName": "绯珀申领",
-    "upId": "wpn_sword_0022",
-    "upName": "狼之绯"
+    "upIds": [
+      "wpn_sword_0022"
+    ],
+    "upNames": [
+      "狼之绯"
+    ]
   },
   "weponbox_1_2_1": {
     "poolName": "行舟申领",
-    "upId": "wpn_funnel_0015",
-    "upName": "孤舟"
+    "upIds": [
+      "wpn_funnel_0015"
+    ],
+    "upNames": [
+      "孤舟"
+    ]
   },
   "weponbox_1_2_2": {
     "poolName": "熔灼申领",
-    "upId": "wpn_sword_0006",
-    "upName": "熔铸火焰"
+    "upIds": [
+      "wpn_sword_0006"
+    ],
+    "upNames": [
+      "熔铸火焰"
+    ]
   },
   "weponbox_1_2_3": {
     "poolName": "疾行申领",
-    "upId": "wpn_funnel_0011",
-    "upName": "使命必达"
+    "upIds": [
+      "wpn_funnel_0011"
+    ],
+    "upNames": [
+      "使命必达"
+    ]
   },
   "weponbox_1_3_1": {
     "poolName": "绛结申领",
-    "upId": "wpn_claym_0017",
-    "upName": "赤缨"
+    "upIds": [
+      "wpn_claym_0017"
+    ],
+    "upNames": [
+      "赤缨"
+    ]
   },
   "weponbox_1_3_2": {
     "poolName": "染赤申领",
-    "upId": "wpn_lance_0015",
-    "upName": "镀红祝福"
+    "upIds": [
+      "wpn_lance_0015"
+    ],
+    "upNames": [
+      "镀红祝福"
+    ]
   },
   "weponbox_1_4_1": {
     "poolName": "军列申领",
-    "upId": "wpn_funnel_0016",
-    "upName": "四二式·肃阵"
+    "upIds": [
+      "wpn_funnel_0016"
+    ],
+    "upNames": [
+      "四二式·肃阵"
+    ]
   },
   "weponbox_1_4_2": {
     "poolName": "明曜申领",
-    "upId": "wpn_lance_0014",
-    "upName": "曜夜的首演"
+    "upIds": [
+      "wpn_lance_0014"
+    ],
+    "upNames": [
+      "曜夜的首演"
+    ]
   },
   "weponbox_1_5_1": {
     "poolName": "幽寒申领",
-    "upId": "wpn_funnel_0019",
-    "upName": "寒夜幽影"
+    "upIds": [
+      "wpn_funnel_0019"
+    ],
+    "upNames": [
+      "寒夜幽影"
+    ]
   }
 }

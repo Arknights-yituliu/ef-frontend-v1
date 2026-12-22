@@ -144,8 +144,8 @@ ef-frontend-v1/
 │   │   ├── items.ts              # 物品数据
 │   │   ├── itemValue.ts          # 物品价值数据
 │   │   ├── gachaItem.ts          # 抽卡物品数据
-│   │   ├── gacha-pool-info.ts    # 单 UP 匹配和新池查询
-│   │   ├── gachaPools.json       # 抽卡分析单 UP 数据，由 yarn makedata 生成
+│   │   ├── gacha-pool-info.ts    # UP 匹配和新池查询
+│   │   ├── gachaPools.json       # 抽卡分析 UP 数据，由 yarn makedata 生成
 │   │   ├── homeCards.ts          # 首页卡片配置
 │   │   ├── packs.ts              # 礼包数据
 │   │   ├── shops.ts              # 商店数据（读取 shops.json 并做类型转换）
@@ -175,7 +175,7 @@ ef-frontend-v1/
 │   │   └── userCenter.ts         # UserCenter 接口类型
 │   └── utils/                    # 工具函数（Nuxt 自动识别）
 │       ├── gameData/             # 游戏数据工具
-│       │   ├── gacha.ts          # 抽卡分析单 UP 数据提取
+│       │   ├── gacha.ts          # 卡池分类和 UP 数据提取
 │       │   ├── item.ts           # 物品数据工具
 │       │   ├── manifest.ts       # 解包数据版本清单解析
 │       │   └── pack.ts           # 礼包数据工具
@@ -198,7 +198,7 @@ ef-frontend-v1/
 │   │   ├── gachaCharPoolTable.ts # 角色池表类型
 │   │   ├── gachaWeaponPoolTable.ts # 武器池表类型
 │   ├── tasks/                    # 数据处理任务
-│   │   ├── makeGachaPools.ts     # 生成抽卡分析单 UP 数据
+│   │   ├── makeGachaPools.ts     # 生成抽卡分析 UP 数据
 │   ├── utils/                    # 公共工具函数（多语言、JSON 读取等）
 │   └── tsconfig.json             # 脚本 TypeScript 配置
 ├── .github/                      # GitHub 配置
