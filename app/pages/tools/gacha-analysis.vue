@@ -190,31 +190,12 @@
           </div>
         </div>
 
-        <section aria-labelledby="gacha-tag-title" class="gacha-tags">
-          <div class="gacha-tag-list">
-            <h3 id="gacha-tag-title" class="text-subtitle-2">抽卡标签</h3>
-            <button
-              v-for="tag in gachaTags"
-              :key="tag.id"
-              aria-controls="gacha-tag-detail"
-              :aria-pressed="activeTag?.id === tag.id"
-              class="gacha-tag"
-              :class="`gacha-tag--${tag.tone}`"
-              type="button"
-              @click="selectedTagId = tag.id"
-            >
-              <v-icon aria-hidden="true" :icon="tag.icon" size="16" />
-              <span>{{ tag.name }}</span>
-              <strong>{{ tag.value }}</strong>
-            </button>
-          </div>
-          <p id="gacha-tag-detail" aria-live="polite" class="gacha-tag-detail">
-            {{
-              activeTag?.detail ??
-              '暂无标签。集齐 5 名不同的六星干员，或在同一次十连中获得多个六星，即可解锁对应标签。'
-            }}
-          </p>
-        </section>
+        <ul v-if="gachaTags.length > 0" aria-label="抽卡标签" class="gacha-tags">
+          <li v-for="tag in gachaTags" :key="tag.id" class="gacha-tag">
+            <span>{{ tag.name }}</span>
+            <strong>{{ tag.value }}</strong>
+          </li>
+        </ul>
       </div>
 
       <div class="gacha-dashboard">
@@ -224,26 +205,23 @@
             :key="type"
             :aria-pressed="selectedPool === type"
             class="pool-card"
-            :class="`pool-card--${type}`"
             type="button"
             @click="selectedPool = type"
           >
             <span class="pool-card-name">{{ DISPLAY_NAMES[type] }}</span>
-            <span class="pool-card-core">
-              <strong class="total-gacha-count">{{ info.total }}</strong> 抽
+            <span class="pool-card-core"
+              ><strong>{{ info.total }}</strong> 抽</span
+            >
+            <span class="pool-stat">
+              <span>{{ type === 'permanent' ? '六星' : 'UP / 六星' }}</span>
+              <b
+                ><template v-if="type !== 'permanent'">{{ info.upCount }} / </template
+                >{{ info.totalCount }}</b
+              >
             </span>
-            <span class="stat-item">
-              <span class="label">{{ type === 'permanent' ? '六星' : 'UP / 六星' }}</span>
-              <strong>
-                <template v-if="type !== 'permanent'">{{ info.upCount }} / </template>
-                {{ info.totalCount }}
-              </strong>
-            </span>
-            <span class="stat-item">
-              <span class="label">{{ type === 'limited' ? '毕业平均' : '六星平均' }}</span>
-              <strong>{{
-                info.average == null ? '—' : numberRound(info.average, 1) + ' 抽'
-              }}</strong>
+            <span class="pool-stat">
+              <span>{{ type === 'limited' ? '毕业平均' : '六星平均' }}</span>
+              <b>{{ info.average == null ? '—' : numberRound(info.average, 1) + ' 抽' }}</b>
             </span>
           </button>
         </div>
@@ -252,7 +230,7 @@
         </div>
 
         <!-- 卡池明细 -->
-        <div v-for="group in paginatedPoolGroup" :key="group.poolId" class="mb-8">
+        <div v-for="group in paginatedPoolGroup" :key="group.poolId" class="pool-detail mb-8">
           <h2 class="text-h5 mb-3 pool-group-title">
             <span class="pool-heading">
               {{ group.poolName }}
@@ -404,133 +382,89 @@
         />
       </div>
 
-      <div class="chart-container">
-        <!-- 顶部控制栏 -->
-        <div class="header-panel">
-          <div class="title-section">
-            <h2>限定寻访 · 六星出货概率</h2>
-            <!-- 切换按钮 -->
-            <div class="toggle-group">
-              <button
-                class="toggle-btn"
-                :class="{ active: viewType === 'chart' }"
-                @click="viewType = 'chart'"
-              >
-                曲线图
-              </button>
-              <button
-                class="toggle-btn"
-                :class="{ active: viewType === 'table' }"
-                @click="viewType = 'table'"
-              >
-                数据表
-              </button>
+      <section aria-labelledby="luck-title" class="luck-panel">
+        <header class="luck-header">
+          <h2 id="luck-title">限定寻访运气分布</h2>
+          <div v-if="sample.pulls" aria-label="运气统计指标" class="luck-switch" role="group">
+            <button
+              v-for="(label, key) in metricNames"
+              :key="key"
+              :aria-pressed="luckMetric === key"
+              type="button"
+              @click="luckMetric = key"
+            >
+              {{ label }}
+            </button>
+          </div>
+        </header>
+        <p v-if="!sample.pulls" class="luck-note">有非赠送的限定寻访记录后，即可查看运气分布。</p>
+        <p v-else-if="!luck" class="luck-note">
+          有 {{ sample.unknown }} 个六星暂时无法判断是否为 UP，可切换到「全部六星」查看。
+        </p>
+        <template v-else>
+          <div class="luck-summary">
+            <div class="luck-score">
+              <strong>{{ luck.label }}</strong>
+              <span>运气分位 {{ numberRound(luck.percentile, 1) }}%</span>
             </div>
+            <p>
+              {{ sample.pulls }} 抽获得 <b>{{ luck.actual }}</b> 个{{
+                luckMetric === 'up' ? ' UP' : '六星'
+              }}，理论平均 {{ numberRound(luck.average, luck.average < 0.1 ? 3 : 2) }} 个。
+            </p>
           </div>
-
-          <div class="header-panel-content">
-            <ClientOnly>
-              <div class="gacha-stats">
-                <!-- 概率峰值 -->
-                <div class="gacha-stat-row">
-                  <span class="stat-label">概率峰值:</span>
-                  <span class="stat-value highlight">
-                    第
-                    <CountTo
-                      class="count-text"
-                      :decimals="0"
-                      :duration="1500"
-                      :end-val="animatedPeakInfo.n"
-                      :start-val="0"
-                    />
-                    抽 (
-                    <CountTo
-                      class="count-text"
-                      :decimals="2"
-                      :duration="1500"
-                      :end-val="animatedPeakInfo.chance"
-                      :start-val="0"
-                    />
-                    %)
-                  </span>
-                </div>
-
-                <!-- 数学期望 -->
-                <div class="gacha-stat-row">
-                  <span class="stat-label">数学期望 (平均出货):</span>
-                  <span class="stat-value primary">
-                    <CountTo
-                      class="count-text"
-                      :decimals="2"
-                      :duration="1500"
-                      :end-val="expectationResult.average"
-                      :start-val="0"
-                    />
-                    抽
-                  </span>
-                </div>
-
-                <!-- 综合出率 -->
-                <div class="gacha-stat-row">
-                  <span class="stat-label">综合出率:</span>
-                  <span class="stat-value">
-                    <CountTo
-                      class="count-text"
-                      :decimals="2"
-                      :duration="1500"
-                      :end-val="expectationResult.overallRate"
-                      :start-val="0"
-                    />%
-                  </span>
-                </div>
-              </div>
-            </ClientOnly>
+          <div
+            ref="chartRef"
+            :aria-label="`${metricNames[luckMetric]}数量概率分布，实际获得 ${luck.actual} 个，分位 ${numberRound(luck.percentile, 1)}%`"
+            class="luck-chart"
+            role="img"
+          ></div>
+          <div class="luck-breakdown">
+            <span
+              >比你少 <b>{{ numberRound(luck.lower * 100, 1) }}%</b></span
+            >
+            <span
+              >与你相同 <b>{{ numberRound(luck.tied * 100, 1) }}%</b></span
+            >
+            <span
+              >比你多
+              <b>{{ numberRound(Math.max(0, 1 - luck.lower - luck.tied) * 100, 1) }}%</b></span
+            >
           </div>
-        </div>
-
-        <!-- 视图内容区域 -->
-        <div class="content-area">
-          <!-- 1. 曲线图视图 -->
-          <div v-show="viewType === 'chart'" ref="chartRef" class="echarts-canvas"></div>
-
-          <!-- 2. 数据表视图 -->
-          <div v-show="viewType === 'table'" class="data-table-wrapper">
-            <table class="gacha-table">
+          <p v-if="sample.incomplete" class="luck-warning">记录有缺失，仅按已导入的抽数估算。</p>
+          <p v-if="sample.pulls < 80" class="luck-warning">样本不足 80 抽，结果容易波动。</p>
+          <p class="luck-note">
+            按各期相同抽数计算理论分布，排除赠送。分位越高越欧，同分按一半计入，不代表全服排名。
+          </p>
+          <details class="luck-method">
+            <summary>计算方式与概率表</summary>
+            <p>
+              从零垫抽开始，六星基础概率为 0.8%，第 66 抽起每抽增加 5 个百分点，第 80 抽必出。六星有
+              50% 的概率为 UP，若当期前 119 抽未出 UP，第 120 抽必出 UP。六星垫抽跨期继承，首次 UP
+              保底按期重置。
+            </p>
+            <p>分位低于 5% 为非酋，5% 起为偏非，25% 起为中等，75% 起为偏欧，95% 起为欧皇。</p>
+            <table>
               <thead>
                 <tr>
-                  <th>抽数 (n)</th>
-                  <th>当前面板概率</th>
-                  <th>恰好在此抽出金概率 P(n)</th>
-                  <th>累积未中概率</th>
-                  <th>期望贡献 (n × P)</th>
+                  <th>{{ metricNames[luckMetric] }}数量</th>
+                  <th>理论概率</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
-                  v-for="row in expectationResult.detailList"
-                  :key="row.n"
-                  :class="{
-                    'highlight-row':
-                      row.n === Math.round(expectationResult.average) || row.n === 80,
-                  }"
+                  v-for="row in luck.rows"
+                  :key="row.count"
+                  :class="{ 'luck-actual': row.count === luck.actual }"
                 >
-                  <td>
-                    <strong>{{ row.n }}</strong>
-                    <span v-if="row.n === Math.round(expectationResult.average)" class="badge"
-                      >期望附近</span
-                    >
-                    <span v-if="row.n === 80" class="badge">小保底</span>
-                  </td>
-                  <td>{{ numberRound(row.rate * 100, 2) }}%</td>
-                  <td class="prob-cell">{{ numberRound(row.exactChance * 100, 4) }}%</td>
-                  <td class="dim-text">{{ numberRound(row.cumulativeFail * 100, 4) }}%</td>
-                  <td>{{ numberRound(row.contribution, 6) }}</td>
+                  <td>{{ row.count }} <span v-if="row.count === luck.actual">（你）</span></td>
+                  <td>{{ formatChance(row.chance) }}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
+          </details>
+        </template>
+      </section>
 
       <div v-if="USE_DEBUG_DATA" class="debug-data-section">
         <h2 class="debug-data-title">6星出货记录</h2>
@@ -565,16 +499,23 @@
 import type { EChartsOption } from 'echarts';
 import { type GachaCategory, getPoolType } from '#shared/utils/gameData/gacha';
 import { numberRound } from '#shared/utils/numberUtil';
-import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { UcApiError } from '@/app/composables/useUserCenter';
 import debugGachaData from '@/custom/core/gacha-analysis-example.json';
 
+import {
+  isAnalysisRecord,
+  limitedSample,
+  luckDistribution,
+  type LuckMetric,
+  luckPosition,
+  sixStarRate,
+} from '@/custom/core/gacha-luck';
 import { findPool, loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
+
 import { getGachaTags } from '@/custom/core/gacha-tags';
 
-const CountTo = defineAsyncComponent(() => import('vue3-count-to').then((m) => m.CountTo));
-let echartsInstance: any = null;
-
+const { theme } = useTheme();
 const { t } = useI18n();
 /** UserCenter 会话状态与寻访记录接口 */
 const {
@@ -617,10 +558,6 @@ const freqMode = ref<'all' | 'sixStar'>('all');
 
 const characterRecords = ref<GachaRecord[]>([]);
 const weaponRecords = ref<GachaRecord[]>([]);
-
-function isAnalysisRecord(record: GachaRecord) {
-  return record.rarity !== 0 && !!record.charName?.trim() && record.charName !== '寻访情报书';
-}
 
 const analysisCharacterRecords = computed(() =>
   characterRecords.value.filter((record) => isAnalysisRecord(record)),
@@ -1342,7 +1279,6 @@ const bigPityRecords = computed(() => {
   return result;
 });
 
-const selectedTagId = ref('');
 const gachaTags = computed(() =>
   getGachaTags(
     analysisCharacterRecords.value,
@@ -1351,10 +1287,6 @@ const gachaTags = computed(() =>
     bigPityRecords.value,
   ),
 );
-const activeTag = computed(
-  () => gachaTags.value.find((tag) => tag.id === selectedTagId.value) ?? gachaTags.value[0],
-);
-
 // 判断虚拟记录
 function isVirtualRecord(record: SixStarEntry) {
   return record.charId === 'padded' || record.charId === 'free_bundle';
@@ -1367,31 +1299,11 @@ function getProbabilityInfo(current: SixStarEntry, _allInGroup: SixStarEntry[]) 
 
   const pullCount = current.count; // 当前出金时显示的垫抽数 (1-80)
 
-  // --- 第一步：计算“前 N-1 抽都没出金”的累积概率 ---
   let probabilityOfNotPullingBefore = 1;
-
   for (let i = 1; i < pullCount; i++) {
-    let rateAtI = 0.008; // 基础 0.8%
-    if (i >= 80) {
-      rateAtI = 1;
-    } else if (i > 65) {
-      rateAtI = 0.008 + (i - 65) * 0.05;
-    }
-    probabilityOfNotPullingBefore *= 1 - Math.min(rateAtI, 1);
+    probabilityOfNotPullingBefore *= 1 - sixStarRate(i);
   }
-
-  // --- 第二步：计算“第 N 抽刚好出金”的即时概率 ---
-  let rateAtCurrent = 0.008;
-  if (pullCount >= 80) {
-    rateAtCurrent = 1;
-  } else if (pullCount > 65) {
-    rateAtCurrent = 0.008 + (pullCount - 65) * 0.05;
-  }
-  rateAtCurrent = Math.min(rateAtCurrent, 1);
-
-  // --- 第三步：组合最终概率 ---
-  // P = (前N-1抽没出) * (这一抽中了) * (50% 歪或不歪)
-  const chanceOfExactPull = probabilityOfNotPullingBefore * rateAtCurrent * 0.5;
+  const chanceOfExactPull = probabilityOfNotPullingBefore * sixStarRate(pullCount) * 0.5;
 
   if (bigPityRecords.value.has(current.seqId)) {
     return { label: '大保底', subLabel: '', isBig: true };
@@ -1545,195 +1457,134 @@ const displayUid = computed(() => {
   return firstRecord?.uid || '未知';
 });
 
+const metricNames = { up: 'UP 干员', six: '全部六星' };
+const luckMetric = ref<LuckMetric>('up');
+const sample = computed(() => limitedSample(characterRecords.value, extraUpIds));
+const luck = computed(() => {
+  const { sizes, pulls, unknown } = sample.value;
+  const metric = luckMetric.value;
+  if (!pulls || (metric === 'up' && unknown)) return null;
+  const actual = sample.value[metric];
+  const probabilities = luckDistribution(sizes, metric);
+  const position = luckPosition(probabilities, actual);
+  // 隐去概率极低的长尾，始终保留玩家所在位置。分位和均值仍用完整分布计算。
+  const start = Math.max(
+    0,
+    Math.min(
+      actual,
+      probabilities.findIndex((p) => p >= 0.0001),
+    ) - 1,
+  );
+  const end = Math.min(
+    pulls,
+    Math.max(
+      actual,
+      probabilities.findLastIndex((p) => p >= 0.0001),
+    ) + 1,
+  );
+  const rows = Array.from({ length: end - start + 1 }, (_, i) => ({
+    count: i + start,
+    chance: (probabilities[i + start] ?? 0) * 100,
+  }));
+  return { ...position, actual, rows };
+});
+
 const chartRef = ref<HTMLElement | null>(null);
-let myChart: any = null;
-const viewType = ref<'chart' | 'table'>('chart'); // 默认显示图表
-
-// ================= 核心算法：计算分布与期望 =================
-const probabilityData = computed(() => {
-  const xAxis: number[] = [];
-  const probValues: number[] = [];
-
-  let pNotPullingBefore = 1;
-  const BASE_RATE = 0.008;
-  const SOFT_PITY_START = 65;
-  const RATE_INCREMENT = 0.05;
-  const HARD_PITY = 80;
-
-  for (let n = 1; n <= HARD_PITY; n++) {
-    xAxis.push(n);
-
-    let rateAtN = BASE_RATE;
-
-    if (n > SOFT_PITY_START && n < HARD_PITY) {
-      rateAtN = BASE_RATE + (n - SOFT_PITY_START) * RATE_INCREMENT;
-    }
-
-    if (n === HARD_PITY) {
-      rateAtN = 1;
-    } else {
-      rateAtN = Math.min(rateAtN, 1);
-    }
-
-    const exactChance = pNotPullingBefore * rateAtN;
-
-    probValues.push(exactChance * 100);
-
-    pNotPullingBefore *= 1 - rateAtN;
-
-    if (rateAtN >= 1 || pNotPullingBefore < 1e-9) {
-      break;
-    }
-  }
-
-  return { xAxis, probValues };
-});
-
-// 计算峰值
-const peakInfo = computed(() => {
-  const { probValues } = probabilityData.value;
-  if (probValues.length === 0) return { n: 0, chance: 0 };
-  const maxVal = Math.max(...probValues);
-  const index = probValues.indexOf(maxVal);
-  return { n: index + 1, chance: maxVal };
-});
-
-const animatedPeakInfo = computed(() => peakInfo.value);
-
-const expectationResult = computed(() => {
-  let expectedValue = 0;
-  const detailList: Array<{
-    n: number;
-    rate: number;
-    exactChance: number;
-    cumulativeFail: number;
-    contribution: number;
-  }> = [];
-
-  let pNotPullingBefore = 1;
-  const BASE_RATE = 0.008;
-  const SOFT_PITY_START = 65;
-  const RATE_INCREMENT = 0.05;
-  const HARD_PITY = 80;
-
-  for (let n = 1; n <= HARD_PITY; n++) {
-    let rateAtN = BASE_RATE;
-
-    if (n > SOFT_PITY_START && n < HARD_PITY) {
-      rateAtN = BASE_RATE + (n - SOFT_PITY_START) * RATE_INCREMENT;
-    }
-
-    if (n === HARD_PITY) {
-      rateAtN = 1;
-    } else {
-      rateAtN = Math.min(rateAtN, 1);
-    }
-
-    const exactChance = pNotPullingBefore * rateAtN;
-    const contribution = n * exactChance;
-
-    expectedValue += contribution;
-
-    if (n <= 80 || exactChance > 0.0001) {
-      detailList.push({
-        n,
-        rate: rateAtN,
-        exactChance,
-        cumulativeFail: pNotPullingBefore * (1 - rateAtN),
-        contribution,
-      });
-    }
-
-    pNotPullingBefore *= 1 - rateAtN;
-
-    if (rateAtN >= 1 || pNotPullingBefore < 1e-9) {
-      break;
-    }
-  }
-
-  // 期望值
-  const overallRate = expectedValue > 0 ? (1 / expectedValue) * 100 : 0;
-
-  return {
-    average: expectedValue,
-    overallRate,
-    detailList,
-  };
-});
-
-// 导入后才会挂载图表，切回导入页时同步释放。
+let chart: ReturnType<(typeof import('echarts'))['init']> | undefined;
 watch(
   chartRef,
   async (element, _, onCleanup) => {
     if (!element) return;
     let disposed = false;
-    const observer = new ResizeObserver(() => myChart?.resize());
+    const observer = new ResizeObserver(() => chart?.resize());
     onCleanup(() => {
       disposed = true;
       observer.disconnect();
-      myChart?.dispose();
-      myChart = null;
+      chart?.dispose();
+      chart = undefined;
     });
-    echartsInstance ??= await import('echarts');
+    const echarts = await import('echarts');
     if (disposed) return;
-    myChart = echartsInstance.init(element);
+    chart = echarts.init(element);
     observer.observe(element);
     renderChart();
   },
   { flush: 'post' },
 );
+watch([luck, theme], renderChart, { flush: 'post' });
+
+function formatChance(percent: number) {
+  return percent > 0 && percent < 0.01 ? '<0.01%' : `${numberRound(percent, 2)}%`;
+}
 
 function renderChart() {
-  if (!myChart || !echartsInstance) return;
-  const data = probabilityData.value;
-
-  const option: EChartsOption = {
+  const data = luck.value;
+  if (!chart || !data) return;
+  const dark = theme.value === 'dark';
+  const ink = dark ? '#e5e5e5' : '#303030';
+  const accent = dark ? '#ffe44b' : '#b87500';
+  const actualIndex = data.rows.findIndex((row) => row.count === data.actual);
+  const options: EChartsOption = {
+    animation: false,
+    grid: { left: 8, right: 34, top: 46, bottom: 34, containLabel: true },
     tooltip: {
       trigger: 'axis',
-      backgroundColor: 'rgba(0,0,0,0.8)',
-      borderColor: '#444',
-      textStyle: { color: '#fff' },
-      formatter: (params: any) => {
-        const n = params[0].name;
-        const val = params[0].data as number;
-        return `<b>第 ${n} 抽</b><br/>出金概率: <b>${numberRound(val, 4)}%</b>`;
+      confine: true,
+      formatter: (params) => {
+        const point = Array.isArray(params) ? params[0] : params;
+        if (!point) return '';
+        return `${point.name} 个 · 概率 ${formatChance(Number(point.value))}`;
       },
     },
-    grid: { left: '3%', right: '4%', bottom: '10%', containLabel: true },
     xAxis: {
       type: 'category',
-      name: '抽数',
-      data: data.xAxis,
-      axisLine: { lineStyle: { color: '#666' } },
-      axisLabel: { color: '#aaa' },
+      boundaryGap: false,
+      data: data.rows.map((r) => String(r.count)),
+      name: `${metricNames[luckMetric.value]}数量（个）`,
+      nameLocation: 'middle',
+      nameGap: 26,
+      nameTextStyle: { color: ink },
+      axisLine: { lineStyle: { color: ink } },
+      axisLabel: { color: ink },
     },
     yAxis: {
       type: 'value',
-      name: '概率 (%)',
-      splitLine: { lineStyle: { color: '#333' } },
-      axisLabel: { color: '#aaa' },
+      axisLabel: { formatter: '{value}%', color: ink },
+      splitLine: { lineStyle: { color: ink, opacity: 0.12, type: 'dashed' } },
     },
     series: [
       {
-        name: '出金概率',
         type: 'line',
-        data: data.probValues,
+        data: data.rows.map((r) => r.chance),
         smooth: true,
-        symbol: 'circle',
-        symbolSize: 4,
-        lineStyle: { color: '#f1c40f', width: 3 },
-        itemStyle: { color: '#f1c40f' },
-        areaStyle: {
-          color: new (echartsInstance as any).graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(241, 196, 15, 0.3)' },
-            { offset: 1, color: 'transparent' },
-          ]),
+        showSymbol: false,
+        lineStyle: { color: ink, width: 2 },
+        areaStyle: { color: ink, opacity: 0.07 },
+        itemStyle: { color: accent },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { color: accent, width: 2, type: 'solid' },
+          label: {
+            formatter: `你 · ${data.actual} 个`,
+            color: ink,
+            fontWeight: 'bold',
+            fontSize: 13,
+            distance: 10,
+          },
+          data: [{ xAxis: actualIndex }],
+        },
+        markPoint: {
+          symbol: 'circle',
+          symbolSize: 12,
+          label: { show: false },
+          itemStyle: { color: accent, borderColor: ink, borderWidth: 2 },
+          data: [{ name: '你', coord: [actualIndex, data.tied * 100] }],
         },
       },
     ],
   };
-
-  myChart.setOption(option, true);
+  chart.setOption(options, true);
 }
 </script>
 
