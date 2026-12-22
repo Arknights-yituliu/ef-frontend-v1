@@ -232,52 +232,49 @@
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 8px 18px;
   list-style: none;
   border-top: 1px solid var(--theme-border);
   padding: 12px 0 0;
 }
 
 .gacha-tag {
-  --tag-color: #8856e6;
+  --tag-color: #9689b0;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--tag-color) 26%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--tag-color) 15%, var(--theme-bg-primary));
-  color: color-mix(in srgb, var(--tag-color) 42%, var(--theme-text-primary));
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
+  gap: 6px;
   white-space: nowrap;
 }
 
 .gacha-tag[data-tag='weapon-batch'] {
-  --tag-color: #f59b12;
+  --tag-color: #b59964;
 }
 
 .gacha-tag[data-tag='character-batch'] {
-  --tag-color: #de518e;
+  --tag-color: #b48b9c;
 }
 
 .gacha-tag[data-tag='single'] {
-  --tag-color: #3987ed;
+  --tag-color: #7895b4;
 }
 
 .gacha-tag[data-tag='gift'] {
-  --tag-color: #00b097;
+  --tag-color: #729f90;
 }
 
 .gacha-tag[data-tag='pity'] {
-  --tag-color: #ee6054;
+  --tag-color: #bb8882;
 }
 
-.gacha-tag strong {
-  padding-left: 12px;
-  border-left: 1px solid color-mix(in srgb, var(--tag-color) 38%, transparent);
-  font-size: 13px;
+.gacha-tag-name {
+  border-left: 3px solid var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  color: var(--theme-text-primary);
+}
+
+.gacha-tag-count {
+  color: var(--theme-text-secondary);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -316,66 +313,78 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-bottom: 26px;
-  border-block: 1px solid var(--theme-border);
-  background: var(--theme-glass-bg);
+  padding: 5px;
+  border-radius: 18px;
+  background: var(--theme-decorative-overlay-light);
 }
 
 .pool-cards[data-pool='limited'] {
-  --pool-color: #f39124;
+  --pool-color: #ce8d36;
 }
 
 .pool-cards[data-pool='rerun'] {
-  --pool-color: #9766e9;
+  --pool-color: #977bc8;
 }
 
 .pool-cards[data-pool='joint'] {
-  --pool-color: #e7528d;
+  --pool-color: #cd738f;
 }
 
 .pool-cards[data-pool='permanent'] {
-  --pool-color: #408bea;
+  --pool-color: #578fd3;
 }
 
 .pool-cards[data-pool='weapon'] {
-  --pool-color: #14ad97;
+  --pool-color: #419e90;
 }
 
-/* 指示线以第一个网格为基准，窄屏下沿行移动。 */
-.pool-cards::after {
-  content: '';
+/* 圆角底板和指示线共用一个网格，切换时同步移动。 */
+.pool-indicator {
   position: absolute;
   grid-area: 1 / 1 / 2 / 2;
   inset: 0;
   pointer-events: none;
-  border-bottom: 4px solid var(--pool-color);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--theme-bg-secondary) 92%, white);
+  box-shadow: 0 1px 5px var(--theme-glass-shadow);
   transform: translateX(calc(var(--pool-index) * 100%));
 }
 
+.pool-indicator::after {
+  content: '';
+  position: absolute;
+  inset: auto 20% 0;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--pool-color);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .pool-cards::after {
-    transition:
-      transform 420ms cubic-bezier(0.45, 0, 0.18, 1),
-      border-color 320ms ease-in-out;
+  .pool-indicator {
+    transition: transform 420ms cubic-bezier(0.45, 0, 0.18, 1);
+  }
+  .pool-indicator::after {
+    transition: background-color 320ms ease-in-out;
   }
 }
 
 .pool-card {
   position: relative;
+  z-index: 1;
+  border-radius: 13px;
   display: grid;
   align-content: start;
   gap: 4px;
-  padding: 14px clamp(10px, 1.2vw, 22px);
+  padding: 14px clamp(10px, 1.2vw, 22px) 18px;
   text-align: left;
   color: var(--theme-text-primary);
   font-variant-numeric: tabular-nums;
 }
 
-.pool-card + .pool-card {
-  border-left: 1px solid var(--theme-border);
-}
-
-.pool-card:hover {
-  background: var(--theme-decorative-overlay);
+@media (hover: hover) {
+  .pool-card[aria-pressed='false']:hover {
+    background: var(--theme-decorative-overlay-light);
+  }
 }
 
 .pool-card:focus-visible,
@@ -420,6 +429,7 @@
 }
 
 .gacha-dashboard {
+  border-radius: 18px 18px 0 0;
   padding: 0 0 14px;
   background: color-mix(in srgb, var(--theme-glass-bg) 65%, transparent);
 }
@@ -628,20 +638,20 @@
     margin-bottom: 16px;
   }
 
-  .pool-cards::after {
-    border-bottom-width: 3px;
+  .pool-indicator {
     transform: translateY(calc(var(--pool-index) * 100%));
+  }
+
+  .pool-indicator::after {
+    height: 3px;
+    inset-inline: 12px auto;
+    width: 64px;
   }
 
   .pool-card {
     grid-template-columns: 1.25fr 1fr 1fr 1fr;
     align-items: center;
     padding: 8px 12px;
-  }
-
-  .pool-card + .pool-card {
-    border-left: none;
-    border-top: 1px solid var(--theme-border);
   }
 
   .pool-card-core {
@@ -662,17 +672,11 @@
 
 @container (max-width: 480px) {
   .gacha-tags {
-    gap: 6px;
+    gap: 6px 12px;
   }
-  .gacha-tag {
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    font-size: 13px;
-  }
-  .gacha-tag strong {
-    padding-left: 8px;
-    font-size: 12px;
+  .pool-indicator::after {
+    left: 9px;
+    width: 52px;
   }
   .pool-card {
     padding: 7px 9px;
@@ -1200,18 +1204,8 @@
 }
 
 .pool-heading {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 12px;
   font-size: 1.15rem;
   font-weight: 700;
-}
-
-.pool-up-names {
-  font-weight: 500;
-  font-size: 0.85rem;
-  color: var(--theme-text-secondary);
 }
 
 .pool-total-pulls {

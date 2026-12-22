@@ -192,8 +192,8 @@
 
         <ul v-if="gachaTags.length > 0" aria-label="抽卡标签" class="gacha-tags">
           <li v-for="tag in gachaTags" :key="tag.id" class="gacha-tag" :data-tag="tag.id">
-            <span>{{ tag.name }}</span>
-            <strong>{{ tag.value }}</strong>
+            <v-chip class="gacha-tag-name" label size="small" variant="flat">{{ tag.name }}</v-chip>
+            <span class="gacha-tag-count">× {{ tag.times }}</span>
           </li>
         </ul>
       </div>
@@ -230,6 +230,7 @@
               <b>{{ info.average == null ? '—' : numberRound(info.average, 1) + ' 抽' }}</b>
             </span>
           </button>
+          <span aria-hidden="true" class="pool-indicator"></span>
         </div>
         <div v-if="currentPoolGroup.length === 0" class="empty-state">
           <div class="empty-state-text">暂无{{ DISPLAY_NAMES[selectedPool] }}记录</div>
@@ -238,12 +239,7 @@
         <!-- 卡池明细 -->
         <div v-for="group in paginatedPoolGroup" :key="group.poolId" class="pool-detail mb-8">
           <h2 class="text-h5 mb-3 pool-group-title">
-            <span class="pool-heading">
-              {{ group.poolName }}
-              <span v-if="group.upNames?.length" class="pool-up-names"
-                >UP {{ group.upNames.join('、') }}</span
-              >
-            </span>
+            <span class="pool-heading">{{ group.poolName }}</span>
 
             <div class="pool-total-pulls">
               <span class="pool-total-label">共计</span>
@@ -517,7 +513,7 @@ import {
   luckPosition,
   sixStarRate,
 } from '@/custom/core/gacha-luck';
-import { findPool, loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
+import { loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
 
 import { getGachaTags } from '@/custom/core/gacha-tags';
 
@@ -1091,7 +1087,6 @@ const currentPoolGroup = computed(() => {
     {
       poolId: string;
       poolName: string;
-      upNames?: string[];
       total: number;
       records: SixStarEntry[];
     }
@@ -1101,7 +1096,7 @@ const currentPoolGroup = computed(() => {
     const { poolId, poolName } = record;
     let group = groups.get(poolId);
     if (!group) {
-      group = { poolId, poolName, upNames: findPool(record)?.upNames, total: 0, records: [] };
+      group = { poolId, poolName, total: 0, records: [] };
       groups.set(poolId, group);
     }
     group.records.push(record);

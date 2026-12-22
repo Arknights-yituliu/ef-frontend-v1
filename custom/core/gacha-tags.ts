@@ -16,7 +16,7 @@ interface Pull {
 interface GachaTag {
   id: string;
   name: string;
-  value: string;
+  times: number;
 }
 
 function timestamp(value: string | number) {
@@ -82,7 +82,7 @@ function batchTags(records: readonly Pull[], weapon: boolean): GachaTag[] {
     tags.push({
       id: weapon ? 'weapon-batch' : 'character-batch',
       name: `${weapon ? '武库' : '十连'}${count}金`,
-      value: `${times} 次`,
+      times,
     });
   }
   return tags;
@@ -96,7 +96,7 @@ function streakTags(
   extraUpIds: ReadonlyMap<string, string[]>,
 ): GachaTag[] {
   const current = new Map<GachaCategory, number>();
-  const best = new Map<keyof typeof streakNames, number>();
+  const best = new Map<keyof typeof streakNames, { count: number; times: number }>();
   for (const [i, r] of records.entries()) {
     if (i && !adjacent(records[i - 1]!, r)) current.clear();
     if (r.rarity !== 6 || r.isFree) continue;
@@ -104,12 +104,16 @@ function streakTags(
     if (type === 'permanent' || type === 'joint') continue;
     const count = matchGachaUp(r, extraUpIds) ? (current.get(type) ?? 0) + 1 : 0;
     current.set(type, count);
-    if (count >= 3 && count > (best.get(type) ?? 0)) best.set(type, count);
+    if (count < 3) continue;
+    // 只计独立的最长连胜段。连胜延长时，原先较短的纪录作废。
+    const record = best.get(type);
+    if (!record || count > record.count) best.set(type, { count, times: 1 });
+    else if (count === record.count) record.times++;
   }
-  return [...best].map(([type, count]) => ({
+  return [...best].map(([type, { count, times }]) => ({
     id: `streak-${type}`,
-    name: `${count}连不歪`,
-    value: streakNames[type],
+    name: `${streakNames[type]} ${count}连不歪`,
+    times,
   }));
 }
 
@@ -127,10 +131,10 @@ export function getGachaTags(
     ...streakTags(weapons, extraUpIds),
   ];
   const singles = countFirstPulls(characters);
-  if (singles) tags.push({ id: 'single', name: '单抽出金', value: `${singles} 次` });
+  if (singles) tags.push({ id: 'single', name: '单抽出金', times: singles });
   const gifts = characters.filter((r) => r.rarity === 6 && r.isFree).length;
-  if (gifts) tags.push({ id: 'gift', name: '免费六星', value: `${gifts} 次` });
+  if (gifts) tags.push({ id: 'gift', name: '免费六星', times: gifts });
   if (bigPityRecords.size > 0)
-    tags.push({ id: 'pity', name: '吃满大保底', value: `${bigPityRecords.size} 次` });
+    tags.push({ id: 'pity', name: '吃满大保底', times: bigPityRecords.size });
   return tags;
 }
