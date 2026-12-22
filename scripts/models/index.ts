@@ -18,6 +18,8 @@ export type { CharWpnRecommend, CharWpnRecommendTable } from './charWpnRecommend
 export type { TranslationKey } from './common';
 export type { ForesightCharGrowth, ForesightCharGrowthTable } from './foresightCharGrowthTable';
 export type { ForesightWeapon, ForesightWeaponTable } from './foresightWeaponTable';
+export type { GachaCharPool, GachaCharPoolTable } from './gachaCharPoolTable';
+export type { GachaWeaponPool, GachaWeaponPoolTable } from './gachaWeaponPoolTable';
 export type { GemTable, Gem as GemTerm } from './gemTable';
 export type { GemTagIdTable } from './gemTagIdTable';
 export type {

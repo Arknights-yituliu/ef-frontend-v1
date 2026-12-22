@@ -5,12 +5,11 @@
 <!--"vuetifyIcon": "mdi-chart-bar"-->
 <!--},-->
 
-<!-- 当卡池更新时请到/custom/core/gacha-pool-info.ts增加新卡池信息 -->
 <template>
   <div class="gacha-analysis-page">
     <!-- 数据收集 -->
     <div v-if="viewMode === 'collect'" class="collect-form">
-      <header class="page-title">导入抽卡记录</header>
+      <h1 class="analysis-toolbar-title mb-4">导入抽卡记录</h1>
 
       <div class="import-method-tabs">
         <button
@@ -39,7 +38,7 @@
         />
         <p class="help-text">
           <a href="https://web-api.hypergryph.com/account/info/hg" target="_blank">
-            点击此处获取查询链接（需登陆鹰角通行证）
+            点击此处获取查询链接（需登录鹰角通行证）
           </a>
         </p>
         <p class="help-text">
@@ -83,98 +82,58 @@
       <div class="analysis-toolbar">
         <h1 class="analysis-toolbar-title">抽卡分析</h1>
 
-        <div class="analysis-toolbar-actions">
-          <button class="btn update-btn" @click="goToUpdate">更新数据</button>
-
-          <button class="btn export-btn" @click="exportDataToJson">导出数据</button>
-
-          <button class="btn clear-btn" @click="confirmClearCache">删除记录</button>
+        <div aria-label="抽卡记录操作" class="analysis-toolbar-actions" role="group">
+          <button class="update-btn" type="button" @click="goToUpdate">
+            <v-icon aria-hidden="true" icon="mdi-refresh" size="17" />更新数据
+          </button>
+          <button class="export-btn" type="button" @click="exportDataToJson">
+            <v-icon aria-hidden="true" icon="mdi-download-outline" size="17" />导出数据
+          </button>
+          <button class="clear-btn" type="button" @click="confirmClearCache">
+            <v-icon aria-hidden="true" icon="mdi-trash-can-outline" size="17" />删除记录
+          </button>
         </div>
       </div>
 
-      <div class="gacha-overview mb-8">
+      <div class="gacha-overview mb-5">
         <div class="gacha-overview-left">
           <div class="user-card">
             <div class="user-avatar">
               <img
+                v-if="playerAvatar"
+                :key="playerAvatar"
                 alt="用户头像"
                 class="avatar-img"
-                src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/charicon/icon_chr_0003_endminf.png"
+                referrerpolicy="no-referrer"
+                :src="playerAvatar"
+                @error="failedAvatars.add(playerAvatar)"
               />
+              <span v-else aria-hidden="true" class="avatar-img avatar-initial">{{
+                Array.from(playerName)[0]
+              }}</span>
             </div>
 
             <div class="user-info">
               <div>
-                <h3 class="user-name">{{ userNickName || '管理员' }}</h3>
+                <h3 class="user-name">{{ playerName }}</h3>
                 <p class="user-uid">UID: {{ displayUid }}</p>
               </div>
               <div class="user-stats-basic">
                 <div class="stat-item">
-                  <span class="stat-label">{{ '总抽数' }}：</span>
+                  <span class="stat-label">干员总抽数</span>
                   <span class="stat-value">{{ totalAllPulls }}</span>
                 </div>
                 <div class="stat-item">
-                  <span class="stat-label">{{ '总六星数' }}：</span>
+                  <span class="stat-label">六星干员数</span>
                   <span class="stat-value">{{ totalSixStarCount }}</span>
                 </div>
-              </div>
-            </div>
-
-            <div class="user-tags">
-              <div
-                v-for="(tag, index) in gachaTags"
-                :key="index"
-                class="gacha-tag"
-                :class="`gacha-tag--${tag.type}`"
-              >
-                {{ tag.name }}
-              </div>
-              <div v-if="gachaTags.length === 0" class="no-tags">
-                {{ '暂无特色抽卡记录' }}
               </div>
             </div>
           </div>
         </div>
 
         <div class="gacha-overview-right">
-          <div class="pool-cards">
-            <div
-              v-for="(info, type) in poolSummary"
-              :key="type"
-              class="pool-card"
-              :class="`pool-card--${type}`"
-            >
-              <div class="pool-card-header">
-                <span class="pool-card-name">{{ getDisplayName(type) }}</span>
-              </div>
-
-              <div class="pool-card-core">
-                <span class="total-gacha-count">{{ info.total }}</span>
-                <span class="core-label">{{ '抽' }}</span>
-              </div>
-
-              <div class="stats">
-                <div v-if="type !== 'limited' && type !== 'weapon'" class="stat-item">
-                  <span class="label">{{ '六星' }}：</span>
-                  <span class="value">{{ info.totalCount }}</span>
-                </div>
-                <div v-if="type === 'limited' || type === 'weapon'" class="stat-item">
-                  <span class="label">{{ '不歪/六星' }}：</span>
-                  <span class="value">{{ info.nonPityCount }} / {{ info.totalCount }}</span>
-                </div>
-                <div v-if="type !== 'limited'" class="stat-item">
-                  <span class="label">{{ '平均出货数' }}：</span>
-                  <span class="value">{{ numberRound(info.average, 1) }}</span>
-                </div>
-                <div v-if="type === 'limited'" class="stat-item">
-                  <span class="label">{{ '毕业平均' }}：</span>
-                  <span class="value">{{ numberRound(info.graduateAverage, 1) }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-4">
+          <div>
             <h3 class="text-subtitle-2 mb-2">{{ '卡池抽数排行' }}</h3>
             <div class="d-flex flex-wrap">
               <v-chip
@@ -183,9 +142,11 @@
                   .slice(0, 3)"
                 :key="pool"
                 class="pool-distribution-chip"
-                :color="getPoolColor(pool)"
+                :data-pool="item.type"
                 label
                 size="small"
+                :style="{ '--chip-color': item.color }"
+                variant="flat"
               >
                 {{ pool }}: {{ item.count }} ({{ Math.round(item.ratio * 100) }}%)
               </v-chip>
@@ -195,105 +156,103 @@
           <div class="mt-4">
             <div class="freq-header">
               <h3 class="text-subtitle-2 mb-0">抽取频次</h3>
-              <div
-                ref="freqToggleRef"
-                class="freq-toggle"
-                @click="freqMode = freqMode === 'all' ? 'sixStar' : 'all'"
-              >
-                <span class="freq-toggle-label" :class="{ active: freqMode === 'all' }">全部</span>
-                <span class="freq-toggle-label" :class="{ active: freqMode === 'sixStar' }"
-                  >六星</span
+              <div aria-label="抽取频次" class="metric-switch" role="group">
+                <button :aria-pressed="freqMode === 'all'" type="button" @click="freqMode = 'all'">
+                  全部
+                </button>
+                <button
+                  :aria-pressed="freqMode === 'sixStar'"
+                  type="button"
+                  @click="freqMode = 'sixStar'"
                 >
-                <div class="freq-slider" :style="freqSliderStyle"></div>
+                  六星
+                </button>
               </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
-              <template v-if="freqMode === 'all'">
-                <v-chip
-                  v-for="(char, index) in allCharFrequency"
-                  :key="char.name"
-                  class="top-character-chip"
-                  :color="index === 0 ? 'purple' : index === 1 ? 'indigo' : 'teal'"
-                  label
-                  size="small"
-                >
-                  {{ char.name }} ×{{ char.count }}
-                </v-chip>
-                <span v-if="allCharFrequency.length === 0" class="no-data-hint">暂无角色记录</span>
-              </template>
-              <template v-else>
-                <v-chip
-                  v-for="(char, index) in topCharacters"
-                  :key="char.name"
-                  class="top-character-chip"
-                  :color="index === 0 ? 'purple' : index === 1 ? 'indigo' : 'teal'"
-                  label
-                  size="small"
-                >
-                  {{ char.name }} ×{{ char.times }}
-                </v-chip>
-                <span v-if="topCharacters.length === 0" class="no-data-hint">暂无六星记录</span>
-              </template>
+              <v-chip
+                v-for="char in characterFrequency"
+                :key="char.name"
+                class="top-character-chip"
+                label
+                size="small"
+                :style="{ '--chip-color': char.color }"
+                variant="flat"
+              >
+                {{ char.name }} ×{{ char.count }}
+              </v-chip>
+              <span v-if="characterFrequency.length === 0" class="no-data-hint">{{
+                freqMode === 'all' ? '暂无角色记录' : '暂无六星记录'
+              }}</span>
             </div>
           </div>
         </div>
+
+        <ul v-if="gachaTags.length > 0" aria-label="抽卡标签" class="gacha-tags">
+          <li v-for="tag in gachaTags" :key="tag.id" class="gacha-tag" :data-tag="tag.id">
+            <v-chip class="gacha-tag-name" label size="small" variant="flat">{{ tag.name }}</v-chip>
+            <span class="gacha-tag-count">× {{ tag.times }}</span>
+          </li>
+        </ul>
       </div>
 
       <div class="gacha-dashboard">
-        <!-- 1. 卡池选择器 -->
-        <div class="pool-selector-wrapper">
-          <div ref="poolSelectorRef" class="pool-selector">
-            <v-btn
-              class="pool-selector__btn"
-              :class="{ 'pool-selector__btn--active': selectedPool === 'limited' }"
-              elevation="0"
-              :ripple="false"
-              variant="flat"
-              @click="selectPool('limited')"
+        <div
+          aria-label="选择卡池"
+          class="pool-cards"
+          :data-pool="selectedPool"
+          role="group"
+          :style="{ '--pool-index': Object.keys(poolSummary).indexOf(selectedPool) }"
+        >
+          <button
+            v-for="(info, type) in poolSummary"
+            :key="type"
+            :aria-pressed="selectedPool === type"
+            class="pool-card"
+            type="button"
+            @click="selectedPool = type"
+          >
+            <span class="pool-card-name">{{ DISPLAY_NAMES[type] }}</span>
+            <span class="pool-card-core"
+              ><strong>{{ info.total }}</strong> 抽</span
             >
-              限定寻访
-            </v-btn>
-            <v-btn
-              class="pool-selector__btn"
-              :class="{ 'pool-selector__btn--active': selectedPool === 'permanent' }"
-              elevation="0"
-              :ripple="false"
-              variant="flat"
-              @click="selectPool('permanent')"
-            >
-              常驻寻访
-            </v-btn>
-            <v-btn
-              class="pool-selector__btn"
-              :class="{ 'pool-selector__btn--active': selectedPool === 'weapon' }"
-              elevation="0"
-              :ripple="false"
-              variant="flat"
-              @click="selectPool('weapon')"
-            >
-              武库申领
-            </v-btn>
-            <div class="pool-slider" :style="poolSliderStyle"></div>
+            <span class="pool-stat">
+              <span>{{ type === 'permanent' ? '六星' : 'UP / 六星' }}</span>
+              <b
+                ><template v-if="type !== 'permanent'">{{ info.upCount }} / </template
+                >{{ info.totalCount }}</b
+              >
+            </span>
+            <span class="pool-stat">
+              <span>{{ type === 'limited' ? '毕业平均' : '六星平均' }}</span>
+              <b>{{ info.average == null ? '—' : numberRound(info.average, 1) + ' 抽' }}</b>
+            </span>
+          </button>
+          <span aria-hidden="true" class="pool-indicator"></span>
+        </div>
+        <div v-if="currentPoolGroup.length === 0" class="empty-state">
+          <div class="empty-state-text">暂无{{ DISPLAY_NAMES[selectedPool] }}记录</div>
+        </div>
+
+        <!-- 卡池明细 -->
+        <div v-for="group in paginatedPoolGroup" :key="group.poolId" class="pool-detail">
+          <div v-if="group.portraits.length > 0" aria-hidden="true" class="pool-art">
+            <img
+              v-for="id in group.portraits"
+              :key="id"
+              alt=""
+              decoding="async"
+              loading="lazy"
+              :src="getPortraitUrl(id)"
+              :style="{ '--face-y': portraitFocus[id] }"
+              @error="failedPortraits.add(id)"
+            />
           </div>
-        </div>
-
-        <!-- 2. 空状态提示 -->
-        <div v-if="!currentPoolGroup || currentPoolGroup.length === 0" class="empty-state">
-          <div class="empty-state-text">暂无该卡池的抽卡数据</div>
-        </div>
-
-        <!-- 3. 数据列表渲染 -->
-        <div v-for="group in paginatedPoolGroup" :key="group.poolId" class="mb-8">
-          <h2 class="text-h5 mb-3 pool-group-title">
-            <span>{{ group.poolName }}</span>
-
-            <div class="pool-total-pulls">
-              <span class="pool-total-label">共计</span>
-              <span class="pool-total-value">
-                {{ getPoolTotalPulls(group.records) }}
-              </span>
-              <span class="pool-total-label">抽</span>
-            </div>
+          <h2 class="pool-group-title">
+            <span class="pool-heading">{{ group.poolName }}</span>
+            <span class="pool-total-pulls"
+              >共计 <b>{{ group.total }}</b> 抽</span
+            >
           </h2>
 
           <div class="custom-gacha-list">
@@ -306,7 +265,6 @@
                 v-for="record in group.records"
                 :key="`${group.poolId}-${record.seqId}`"
                 class="custom-gacha-item mb-2"
-                :class="{ 'on-banner': isOnBanner(record) }"
                 @click="toggleExpand(record.seqId)"
               >
                 <!-- 头像区域 -->
@@ -318,7 +276,7 @@
                     :alt="record.character"
                     class="character-avatar-img"
                     :class="{ 'avatar-error': imageLoadFailed[record.seqId] }"
-                    :src="getAvatarUrl(record.charId, getPoolType(record.poolId) === 'weapon')"
+                    :src="getAvatarUrl(record.charId, getPoolType(record) === 'weapon')"
                     @error="() => handleAvatarError(record.seqId)"
                     @load="
                       () => {
@@ -345,22 +303,21 @@
                 </div>
 
                 <!-- 条形图区域 -->
-                <div class="gacha-drawer-container" style="flex: 1">
+                <div class="gacha-drawer-container">
                   <div class="gacha-bar-container">
-                    <div
-                      class="gacha-bar"
-                      :class="getBarType(record)"
-                      :style="{
-                        width: Math.min(getBarWidth(record.isFree ? 10 : record.count), 100) + '%',
-                      }"
-                    >
-                      <div class="pull-count">
-                        {{ record.isFree ? '免费' : `${record.count} 抽` }}
-                      </div>
+                    <span class="pull-count">{{
+                      record.isFree ? '免费' : `${record.count} 抽`
+                    }}</span>
+                    <div aria-hidden="true" class="gacha-track">
+                      <div
+                        class="gacha-bar"
+                        :class="getBarType(record)"
+                        :style="{ width: getBarWidth(record.isFree ? 10 : record.count) }"
+                      ></div>
                     </div>
 
                     <div
-                      v-if="!isVirtualRecord(record.character) && selectedPool === 'limited'"
+                      v-if="!isVirtualRecord(record) && selectedPool === 'limited'"
                       class="probability-info"
                     >
                       <template v-if="getProbabilityInfo(record, group.records)">
@@ -379,12 +336,10 @@
                       </template>
                     </div>
 
-                    <span v-if="record.character === '已垫'" class="virtual-record-label"
-                      >垫抽</span
-                    >
-                    <span v-if="record.character === '赠送十连'" class="virtual-record-label"
-                      >赠送十连</span
-                    >
+                    <span v-if="record.charId === 'padded'" class="virtual-record-label">垫抽</span>
+                    <span v-if="record.charId === 'free_bundle'" class="virtual-record-label">{{
+                      record.count === 10 ? '赠送十连' : '赠送'
+                    }}</span>
                   </div>
 
                   <div
@@ -405,7 +360,7 @@
                         <img
                           :alt="item.name"
                           class="five-star-img"
-                          :src="getAvatarUrl(item.name, getPoolType(record.poolId) === 'weapon')"
+                          :src="getAvatarUrl(item.name, getPoolType(record) === 'weapon')"
                           @error="handleImageError"
                         />
                         <span v-if="item.count > 1" class="five-star-count">
@@ -415,10 +370,7 @@
                     </div>
                   </div>
 
-                  <div
-                    v-if="!isVirtualRecord(record.character) && expandedSeqId !== record.seqId"
-                    class="record-character"
-                  >
+                  <div v-if="!isVirtualRecord(record)" class="record-character">
                     {{ record.character }}
                     <span v-if="isOnBanner(record)" class="record-tag record-tag--up">(UP)</span>
                     <span v-if="isOffPool(record)" class="record-tag record-tag--off">(歪)</span>
@@ -436,133 +388,89 @@
         />
       </div>
 
-      <div class="chart-container">
-        <!-- 顶部控制栏 -->
-        <div class="header-panel">
-          <div class="title-section">
-            <h2>六星出货的几何分布</h2>
-            <!-- 切换按钮 -->
-            <div class="toggle-group">
-              <button
-                class="toggle-btn"
-                :class="{ active: viewType === 'chart' }"
-                @click="viewType = 'chart'"
-              >
-                曲线图
-              </button>
-              <button
-                class="toggle-btn"
-                :class="{ active: viewType === 'table' }"
-                @click="viewType = 'table'"
-              >
-                数据表
-              </button>
+      <section aria-labelledby="luck-title" class="luck-panel">
+        <header class="luck-header">
+          <h2 id="luck-title">限定寻访运气分布</h2>
+          <div v-if="sample.pulls" aria-label="运气统计指标" class="metric-switch" role="group">
+            <button
+              v-for="(label, key) in metricNames"
+              :key="key"
+              :aria-pressed="luckMetric === key"
+              type="button"
+              @click="luckMetric = key"
+            >
+              {{ label }}
+            </button>
+          </div>
+        </header>
+        <p v-if="!sample.pulls" class="luck-note">有非赠送的限定寻访记录后，即可查看运气分布。</p>
+        <p v-else-if="!luck" class="luck-note">
+          有 {{ sample.unknown }} 个六星暂时无法判断是否为 UP，可切换到「全部六星」查看。
+        </p>
+        <template v-else>
+          <div class="luck-summary">
+            <div class="luck-score">
+              <strong>{{ luck.label }}</strong>
+              <span>运气分位 {{ numberRound(luck.percentile, 1) }}%</span>
             </div>
+            <p>
+              {{ sample.pulls }} 抽获得 <b>{{ luck.actual }}</b> 个{{
+                luckMetric === 'up' ? ' UP' : '六星'
+              }}，理论平均 {{ numberRound(luck.average, luck.average < 0.1 ? 3 : 2) }} 个。
+            </p>
           </div>
-
-          <div class="header-panel-content">
-            <ClientOnly>
-              <div class="gacha-stats">
-                <!-- 概率峰值 -->
-                <div class="gacha-stat-row">
-                  <span class="stat-label">概率峰值:</span>
-                  <span class="stat-value highlight">
-                    第
-                    <CountTo
-                      class="count-text"
-                      :decimals="0"
-                      :duration="1500"
-                      :end-val="animatedPeakInfo.n"
-                      :start-val="0"
-                    />
-                    抽 (
-                    <CountTo
-                      class="count-text"
-                      :decimals="2"
-                      :duration="1500"
-                      :end-val="animatedPeakInfo.chance"
-                      :start-val="0"
-                    />
-                    %)
-                  </span>
-                </div>
-
-                <!-- 数学期望 -->
-                <div class="gacha-stat-row">
-                  <span class="stat-label">数学期望 (平均出货):</span>
-                  <span class="stat-value primary">
-                    <CountTo
-                      class="count-text"
-                      :decimals="2"
-                      :duration="1500"
-                      :end-val="expectationResult.average"
-                      :start-val="0"
-                    />
-                    抽
-                  </span>
-                </div>
-
-                <!-- 综合出率 -->
-                <div class="gacha-stat-row">
-                  <span class="stat-label">综合出率:</span>
-                  <span class="stat-value">
-                    <CountTo
-                      class="count-text"
-                      :decimals="2"
-                      :duration="1500"
-                      :end-val="expectationResult.overallRate"
-                      :start-val="0"
-                    />%
-                  </span>
-                </div>
-              </div>
-            </ClientOnly>
+          <div
+            ref="chartRef"
+            :aria-label="`${metricNames[luckMetric]}数量概率分布，实际获得 ${luck.actual} 个，分位 ${numberRound(luck.percentile, 1)}%`"
+            class="luck-chart"
+            role="img"
+          ></div>
+          <div class="luck-breakdown">
+            <span
+              >比你少 <b>{{ numberRound(luck.lower * 100, 1) }}%</b></span
+            >
+            <span
+              >与你相同 <b>{{ numberRound(luck.tied * 100, 1) }}%</b></span
+            >
+            <span
+              >比你多
+              <b>{{ numberRound(Math.max(0, 1 - luck.lower - luck.tied) * 100, 1) }}%</b></span
+            >
           </div>
-        </div>
-
-        <!-- 视图内容区域 -->
-        <div class="content-area">
-          <!-- 1. 曲线图视图 -->
-          <div v-show="viewType === 'chart'" ref="chartRef" class="echarts-canvas"></div>
-
-          <!-- 2. 数据表视图 -->
-          <div v-show="viewType === 'table'" class="data-table-wrapper">
-            <table class="gacha-table">
+          <p v-if="sample.incomplete" class="luck-warning">记录有缺失，仅按已导入的抽数估算。</p>
+          <p v-if="sample.pulls < 80" class="luck-warning">样本不足 80 抽，结果容易波动。</p>
+          <p class="luck-note">
+            按各期相同抽数计算理论分布，排除赠送。分位越高越欧，同分按一半计入，不代表全服排名。
+          </p>
+          <details class="luck-method">
+            <summary>计算方式与概率表</summary>
+            <p>
+              从零垫抽开始，六星基础概率为 0.8%，第 66 抽起每抽增加 5 个百分点，第 80 抽必出。六星有
+              50% 的概率为 UP，若当期前 119 抽未出 UP，第 120 抽必出 UP。六星垫抽跨期继承，首次 UP
+              保底按期重置。
+            </p>
+            <p>分位低于 5% 为非酋，5% 起为偏非，25% 起为中等，75% 起为偏欧，95% 起为欧皇。</p>
+            <table>
               <thead>
                 <tr>
-                  <th>抽数 (n)</th>
-                  <th>当前面板概率</th>
-                  <th>恰好在此抽出金概率 P(n)</th>
-                  <th>累积未中概率</th>
-                  <th>期望贡献 (n × P)</th>
+                  <th>{{ metricNames[luckMetric] }}数量</th>
+                  <th>理论概率</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
-                  v-for="row in expectationResult.detailList"
-                  :key="row.n"
-                  :class="{
-                    'highlight-row':
-                      row.n === Math.round(expectationResult.average) || row.n === 80,
-                  }"
+                  v-for="row in luck.rows"
+                  :key="row.count"
+                  :class="{ 'luck-actual': row.count === luck.actual }"
                 >
-                  <td>
-                    <strong>{{ row.n }}</strong>
-                    <span v-if="row.n === Math.round(expectationResult.average)" class="badge"
-                      >期望附近</span
-                    >
-                    <span v-if="row.n === 80" class="badge">小保底</span>
-                  </td>
-                  <td>{{ numberRound(row.rate * 100, 2) }}%</td>
-                  <td class="prob-cell">{{ numberRound(row.exactChance * 100, 4) }}%</td>
-                  <td class="dim-text">{{ numberRound(row.cumulativeFail * 100, 4) }}%</td>
-                  <td>{{ numberRound(row.contribution, 6) }}</td>
+                  <td>{{ row.count }} <span v-if="row.count === luck.actual">（你）</span></td>
+                  <td>{{ formatChance(row.chance) }}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
+          </details>
+        </template>
+      </section>
 
       <div v-if="USE_DEBUG_DATA" class="debug-data-section">
         <h2 class="debug-data-title">6星出货记录</h2>
@@ -594,21 +502,39 @@
 </template>
 
 <script setup lang="ts">
+import type { SklandEndfieldCardDetail } from '#shared/types/skland';
 import type { EChartsOption } from 'echarts';
+import { type GachaCategory, getPoolType } from '#shared/utils/gameData/gacha';
 import { numberRound } from '#shared/utils/numberUtil';
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { UcApiError } from '@/app/composables/useUserCenter';
 import debugGachaData from '@/custom/core/gacha-analysis-example.json';
 
-import { gachaPools } from '@/custom/core/gacha-pool-info';
+import {
+  isAnalysisRecord,
+  limitedSample,
+  luckDistribution,
+  type LuckMetric,
+  luckPosition,
+  sixStarRate,
+} from '@/custom/core/gacha-luck';
+import {
+  findPool,
+  getCharacterColor,
+  loadMissingGachaPools,
+  matchGachaUp,
+} from '@/custom/core/gacha-pool-info';
 
-const CountTo = defineAsyncComponent(() => import('vue3-count-to').then((m) => m.CountTo));
-let echartsInstance: any = null;
+import { getGachaTags } from '@/custom/core/gacha-tags';
 
+const { theme } = useTheme();
 const { t } = useI18n();
 /** UserCenter 会话状态与寻访记录接口 */
 const {
   isLoggedIn,
+  token,
+  listEfAccounts,
+  fetchEfPlayerData,
   openLoginDialog,
   createEfPoolRecordTask,
   checkEfPoolRecordTask,
@@ -626,7 +552,7 @@ usePageSeo({
 const USE_DEBUG_DATA = false;
 
 const viewMode = ref<'collect' | 'analyze'>('collect');
-const userNickName = ref('');
+const importedName = ref('');
 
 const inputCredential = ref('');
 const isSubmitting = ref(false);
@@ -637,9 +563,7 @@ const sixStarRecordsWithCount = computed(() => {
   );
 });
 const realSixStarRecords = computed(() => {
-  return sixStarRecordsWithCount.value.filter(
-    (r) => r.charId !== 'padded' && r.charId !== 'free_bundle',
-  );
+  return sixStarRecordsWithCount.value.filter((r) => !isVirtualRecord(r));
 });
 
 const importMethod = ref('online');
@@ -649,10 +573,6 @@ const freqMode = ref<'all' | 'sixStar'>('all');
 
 const characterRecords = ref<GachaRecord[]>([]);
 const weaponRecords = ref<GachaRecord[]>([]);
-
-function isAnalysisRecord(record: GachaRecord) {
-  return record.rarity !== 0 && !!record.charName?.trim() && record.charName !== '寻访情报书';
-}
 
 const analysisCharacterRecords = computed(() =>
   characterRecords.value.filter((record) => isAnalysisRecord(record)),
@@ -686,64 +606,28 @@ interface GachaRecord {
 }
 
 interface SixStarEntry {
+  poolType?: string;
+  isFree?: boolean;
+  freeRewards?: string[];
   poolName: string;
   poolId: string;
   seqId: string;
   character: string;
   charId: string;
   count: number;
-  timestamp: string | number;
   fiveStars?: string[];
 }
 
-function safeTimestamp(ts: string | number): number {
-  if (typeof ts === 'number') return ts;
-  const num = Number(ts);
-  if (Number.isNaN(num)) return num;
-  return new Date(ts).getTime();
-}
-
-function getPoolType(poolId: string): 'limited' | 'permanent' | 'weapon' {
-  if (poolId.includes('weapon') || poolId.includes('wepon')) {
-    return 'weapon';
-  }
-
-  if (poolId.startsWith('special') || poolId.startsWith('activity')) {
-    return 'limited';
-  }
-
-  return 'permanent';
-}
-
-const DISPLAY_NAMES: Record<'limited' | 'permanent' | 'weapon', string> = {
-  limited: '限定',
-  permanent: '常驻',
+const DISPLAY_NAMES: Record<GachaCategory, string> = {
+  limited: '限定寻访',
+  rerun: '重构寻访',
+  joint: '联合寻访',
+  permanent: '常驻寻访',
   weapon: '武库申领',
 };
 
-function getDisplayName(key: 'limited' | 'permanent' | 'weapon'): string {
-  return DISPLAY_NAMES[key];
-}
-
-const poolColorMap: Record<string, string> = {
-  基础寻访: 'deep-purple',
-  启程寻访: 'cyan',
-  特许寻访: 'amber',
-};
-function getPoolColor(poolName: string): string {
-  return poolColorMap[poolName] || 'amber darken-3';
-}
-
-const upCharMap = new Map<string, string>();
-const upCharNameMap = new Map<string, string | null>();
-for (const pool of gachaPools) {
-  upCharMap.set(pool.poolId, pool.upCharName);
-  upCharNameMap.set(pool.poolName, upCharNameMap.has(pool.poolName) ? null : pool.upCharName);
-}
-
-function getUpChar(record: { poolName: string; poolId: string }): string | undefined {
-  return upCharNameMap.get(record.poolName) ?? upCharMap.get(record.poolId);
-}
+const extraUpIds = reactive(new Map<string, string[]>());
+const extraColors = reactive(new Map<string, string>());
 
 // ========== 通过链接获取 ==========
 
@@ -816,14 +700,13 @@ async function submitAndVerify() {
 
     // Step 2: 轮询任务状态
     let roleId = '';
+    let taskName = '';
     for (let i = 0; i < 30; i++) {
       await new Promise((res) => setTimeout(res, 2000));
       try {
         const taskResult = await checkEfPoolRecordTask(taskId);
         roleId = taskResult.roleId;
-        if (taskResult.nickName) {
-          userNickName.value = taskResult.nickName;
-        }
+        taskName = taskResult.nickName?.trim() ?? '';
         break;
       } catch (error) {
         // 10003 表示任务尚未完成，继续轮询；其余错误直接中止
@@ -846,7 +729,7 @@ async function submitAndVerify() {
 
     // Step 4: 加载并合并缓存 (针对不同类型分别去重合并)
     const cachedData = loadCachedRecords(roleId);
-    // 注意：这里的 cachedData 结构应修改为 { chars: GachaRecord[], weps: GachaRecord[] }
+    importedName.value = taskName || cachedData.nickName || '';
 
     characterRecords.value = mergeAndSortRecords(cachedData.chars || [], newCharRecords);
     weaponRecords.value = mergeAndSortRecords(cachedData.weps || [], newWepRecords);
@@ -902,6 +785,7 @@ async function processLocalFile(file: File) {
 
     // 4. 合并与去重
     const cached = loadCachedRecords(roleId);
+    importedName.value = cached.nickName ?? '';
 
     characterRecords.value = mergeAndSortRecords(cached.chars, newCharRecords);
     weaponRecords.value = mergeAndSortRecords(cached.weps, newWepRecords);
@@ -950,8 +834,11 @@ function handleMainAction() {
   }
 }
 
-function loadCachedRecords(roleId: string): { chars: GachaRecord[]; weps: GachaRecord[] } {
-  const CACHE_KEY = 'endfield_gacha_records_v2';
+function loadCachedRecords(roleId: string): {
+  chars: GachaRecord[];
+  weps: GachaRecord[];
+  nickName?: string;
+} {
   const localData = localStorage.getItem(CACHE_KEY);
   if (!localData) return { chars: [], weps: [] };
 
@@ -960,6 +847,7 @@ function loadCachedRecords(roleId: string): { chars: GachaRecord[]; weps: GachaR
     const userData = parsed[roleId] || {};
     // 确保返回的是分流后的对象结构
     return {
+      nickName: typeof userData.nickName === 'string' ? userData.nickName : undefined,
       chars: Array.isArray(userData.chars) ? userData.chars : [],
       weps: Array.isArray(userData.weps) ? userData.weps : [],
     };
@@ -970,14 +858,13 @@ function loadCachedRecords(roleId: string): { chars: GachaRecord[]; weps: GachaR
 
 // 保存记录到 localStorage
 function saveRecordsToCache(roleId: string, data: { chars: GachaRecord[]; weps: GachaRecord[] }) {
-  const CACHE_KEY = 'endfield_gacha_records_v2';
-  const LAST_ROLE_ID_KEY = 'endfield_last_role_id';
   try {
     const localData = localStorage.getItem(CACHE_KEY);
     const allData = localData ? JSON.parse(localData) : {};
 
     // 存入分流后的结构
     allData[roleId] = {
+      nickName: importedName.value,
       chars: data.chars,
       weps: data.weps,
       updateTs: Date.now(),
@@ -1004,7 +891,7 @@ function normalizeRecord(item: any, isWeapon: boolean): GachaRecord {
     charName: isWeapon ? item.weaponName || item.charName : item.charName,
     charId: isWeapon ? item.weaponId || item.charId : item.charId,
     rarity: Number(item.rarity ?? 0),
-    gachaTs: item.gachaTs ?? Date.now(),
+    gachaTs: item.gachaTs ?? '',
     seqId: String(item.seqId ?? ''),
     lang: item.lang || 'zh-cn',
     poolType: item.poolType || '',
@@ -1040,6 +927,7 @@ onMounted(() => {
     const cached = loadCachedRecords(lastRoleId);
     // 只有当存在任意记录时才进入分析页
     if (cached.chars.length > 0 || cached.weps.length > 0) {
+      importedName.value = cached.nickName ?? '';
       characterRecords.value = cached.chars;
       weaponRecords.value = cached.weps;
 
@@ -1062,6 +950,7 @@ function confirmClearCache() {
     localStorage.removeItem(CACHE_KEY);
     localStorage.removeItem(LAST_ROLE_ID_KEY);
 
+    importedName.value = '';
     characterRecords.value = [];
     weaponRecords.value = [];
     characterSixStarResults.value = [];
@@ -1112,7 +1001,6 @@ function processGachaData() {
             ...record,
             character: record.charName,
             count: 0,
-            timestamp: record.gachaTs,
           });
         } else if (record.rarity === 5) {
           state.freeFiveStars.push(record.charId);
@@ -1128,7 +1016,6 @@ function processGachaData() {
           ...record,
           character: record.charName,
           count: state.count,
-          timestamp: record.gachaTs,
           fiveStars: [...state.fiveStars],
         });
         state.count = 0;
@@ -1146,11 +1033,11 @@ function processGachaData() {
 
         resultWithPadded.push({
           poolId,
+          poolType: firstInPool?.poolType,
           poolName: firstInPool?.poolName || '未知卡池',
-          character: '赠送十连',
+          character: '赠送',
           charId: 'free_bundle',
           count: state.freeCount,
-          timestamp: firstInPool?.gachaTs || Date.now(),
           seqId: (firstInPool?.seqId || '0') + '_bottom_free',
           fiveStars: state.freeFiveStars,
           freeRewards: state.freeRewards,
@@ -1166,10 +1053,10 @@ function processGachaData() {
           resultWithPadded.push({
             poolId,
             poolName: last.poolName,
+            poolType: last.poolType,
             character: '已垫',
             charId: 'padded',
             count: state.count,
-            timestamp: last.gachaTs,
             seqId: last.seqId,
             fiveStars: [...state.fiveStars],
           });
@@ -1203,77 +1090,67 @@ function processGachaData() {
 
 // 判断是否歪了
 function isOffPool(record: SixStarEntry): boolean {
-  if (record.character === '已垫' || record.character === '赠送十连') {
+  // 联合寻访只标注表内 UP，记录中没有玩家自选目标。
+  if (isVirtualRecord(record) || getPoolType(record) === 'joint') {
     return false;
   }
-  const upChar = getUpChar(record);
-  if (!upChar) {
-    return false;
-  }
-  return record.character !== upChar;
+  return matchGachaUp(record, extraUpIds) === false;
 }
 
-// 在 <script setup> 中
-const groupedByPool = computed(() => {
-  const map = new Map<string, { poolId: string; poolName: string; records: SixStarEntry[] }>();
+const selectedPool = ref<GachaCategory>('limited');
 
-  // 遍历所有六星记录（含“已垫”）
-  for (const record of sixStarRecordsWithCount.value) {
-    if (!map.has(record.poolId)) {
-      map.set(record.poolId, {
-        poolId: record.poolId,
-        poolName: record.poolName,
-        records: [],
-      });
-    }
-    map.get(record.poolId)!.records.push(record);
-  }
-
-  // 转为数组，并按你想要的顺序排序（比如：限定 > 常驻 > 武器）
-  const orderMap: Record<string, number> = {
-    limited: 0,
-    permanent: 1,
-    weapon: 2,
-    default: 999,
-  };
-
-  return Array.from(map.values()).toSorted((a, b) => {
-    const aOrder = orderMap[a.poolId] ?? orderMap['default'];
-    const bOrder = orderMap[b.poolId] ?? orderMap['default'];
-    return aOrder! - bOrder!;
-  });
-});
-// 当前选中的卡池分组
+// 六星、赠送和垫抽节点已按序号倒序排列，保留各池最近一抽的顺序。
 const currentPoolGroup = computed(() => {
-  return groupedByPool.value.filter((group) => {
-    const { poolId } = group;
-    const sel = selectedPool.value;
-
-    if (sel === 'permanent') {
-      // 常驻池：standard, beginner 等
-      return poolId === 'standard' || poolId === 'beginner';
+  const groups = new Map<
+    string,
+    {
+      poolId: string;
+      poolName: string;
+      total: number;
+      records: SixStarEntry[];
     }
-
-    if (sel === 'limited') {
-      // 限定池：special_, activity_ 等
-      return poolId.startsWith('special_') || poolId.startsWith('activity_');
+  >();
+  for (const record of sixStarRecordsWithCount.value) {
+    if (getPoolType(record) !== selectedPool.value) continue;
+    const { poolId, poolName } = record;
+    let group = groups.get(poolId);
+    if (!group) {
+      group = { poolId, poolName, total: 0, records: [] };
+      groups.set(poolId, group);
     }
-
-    if (sel === 'weapon') {
-      return poolId.includes('weapon') || poolId.includes('wepon');
-    }
-
-    // 默认不显示
-    return false;
-  });
+    group.records.push(record);
+    group.total += record.count;
+  }
+  return [...groups.values()];
 });
 
 const poolPage = ref(1);
 const poolPageSize = 5;
 const poolPageCount = computed(() => Math.ceil(currentPoolGroup.value.length / poolPageSize));
+const failedPortraits = reactive(new Set<string>());
+
+// 以原图中面部中心的纵坐标定位，同一干员的不同卡池共用。新立绘默认取 35%。
+const portraitFocus: Record<string, string> = {
+  chr_0037_minghe: '24%',
+  chr_0032_lizhiyan: '29%',
+  chr_0033_camille: '32%',
+  chr_0016_laevat: '32%',
+  chr_0040_sweetpie: '31%',
+  chr_0036_jsspsi: '32%',
+  chr_0017_yvonne: '41%',
+};
+
+function getPortraitUrl(id: string) {
+  return `https://data.akedata.wiki/cdn-cgi/image/width=640,format=webp,quality=75/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/characterportrait/${encodeURIComponent(id)}.png`;
+}
+
 const paginatedPoolGroup = computed(() => {
   const start = (poolPage.value - 1) * poolPageSize;
-  return currentPoolGroup.value.slice(start, start + poolPageSize);
+  return currentPoolGroup.value.slice(start, start + poolPageSize).map((group) => {
+    const ids = findPool(group)?.upIds ?? extraUpIds.get(group.poolId) ?? [];
+    const portraits = ids.filter((id) => id.startsWith('chr_') && !failedPortraits.has(id));
+    return { ...group, portraits };
+  });
 });
 
 watch(poolPageCount, (count) => {
@@ -1282,16 +1159,10 @@ watch(poolPageCount, (count) => {
 
 // ========== 计算相关 ==========
 
-const totalAllPulls = computed(() => {
-  const { limited, permanent } = poolSummary.value;
-  return limited.total + permanent.total;
-});
-
-// 总六星数（不含已垫）
-const totalSixStarCount = computed(() => {
-  const { limited, permanent } = poolSummary.value;
-  return limited.totalCount + permanent.totalCount;
-});
+const totalAllPulls = computed(() => analysisCharacterRecords.value.length);
+const totalSixStarCount = computed(
+  () => analysisCharacterRecords.value.filter((r) => r.rarity === 6).length,
+);
 
 // 五星计数
 function countFiveStars(fiveStars: string[]): { name: string; count: number }[] {
@@ -1306,93 +1177,60 @@ function countFiveStars(fiveStars: string[]): { name: string; count: number }[] 
   return Object.entries(counter).map(([name, count]) => ({ name, count }));
 }
 
+function emptyPoolStats() {
+  return { total: 0, totalCount: 0, upCount: 0, average: null as number | null };
+}
+
 const poolSummary = computed(() => {
-  interface PoolStats {
-    total: number;
-    totalCount: number;
-    nonPityCount: number;
-    average: number;
-    graduateAverage: number;
-  }
+  const summary = {
+    limited: emptyPoolStats(),
+    rerun: emptyPoolStats(),
+    joint: emptyPoolStats(),
+    permanent: emptyPoolStats(),
+    weapon: emptyPoolStats(),
+  } satisfies Record<GachaCategory, ReturnType<typeof emptyPoolStats>>;
 
-  const summary: Record<'limited' | 'permanent' | 'weapon', PoolStats> = {
-    limited: { total: 0, totalCount: 0, nonPityCount: 0, average: 0, graduateAverage: 0 },
-    permanent: { total: 0, totalCount: 0, nonPityCount: 0, average: 0, graduateAverage: 0 },
-    weapon: { total: 0, totalCount: 0, nonPityCount: 0, average: 0, graduateAverage: 0 },
-  };
-
-  // 辅助累加器：记录从上一个 UP 至今，或者从卡池开始至今投入的“有效抽数”
-  const runningPullsSinceLastUp: Record<'limited' | 'permanent' | 'weapon', number> = {
-    limited: 0,
-    permanent: 0,
-    weapon: 0,
-  };
-  // 累计为了抽到 UP 角色总共花掉的抽数
-  const totalPullsForUp: Record<'limited' | 'permanent' | 'weapon', number> = {
-    limited: 0,
-    permanent: 0,
-    weapon: 0,
-  };
-
-  // 按时间正序遍历
-  const chronologicalRecords = [...sixStarRecordsWithCount.value].toReversed();
-
-  for (const record of chronologicalRecords) {
-    const type = getPoolType(record.poolId);
-    if (!(type in summary)) continue;
-
-    // 1. 累计水位：排除“免费获取”虚拟节点
-    const isFreeBundle = record.charId === 'free_bundle';
-    const currentCount = record.count || 0;
-
-    if (!isFreeBundle) {
-      runningPullsSinceLastUp[type] += currentCount;
-    }
-
-    // 更新总展示抽数（含免费）
-    summary[type].total += currentCount;
-
-    // 2. 真实出货逻辑
-    const isRealSixStar = record.charId !== 'padded' && !isFreeBundle;
-
-    if (isRealSixStar) {
-      summary[type].totalCount += 1;
-
-      // 如果是 UP 角色
-      if (isOnBanner(record)) {
-        summary[type].nonPityCount += 1;
-        if (record.isFree) continue;
-
-        // 将这一段路程的所有抽数（含之前歪掉的）加入“UP总投入”
-        totalPullsForUp[type] += runningPullsSinceLastUp[type];
-
-        // 重置“距上一个UP”的计数器，开始下一轮统计
-        runningPullsSinceLastUp[type] = 0;
+  // 毕业平均沿用限定池口径。其他池仅展示实际平均每个六星所需抽数。
+  let paidPulls = 0;
+  let pullsAtLastUp = 0;
+  let paidUpCount = 0;
+  for (const record of sixStarRecordsWithCount.value.toReversed()) {
+    const type = getPoolType(record);
+    const stats = summary[type];
+    // 免费六星的 count 为 0，抽数已汇总在赠送节点中。
+    stats.total += record.count;
+    if (record.charId === 'free_bundle') continue;
+    if (type === 'limited') paidPulls += record.count;
+    if (record.charId === 'padded') continue;
+    stats.totalCount++;
+    if (isOnBanner(record)) {
+      stats.upCount++;
+      if (type === 'limited' && !record.isFree) {
+        paidUpCount++;
+        pullsAtLastUp = paidPulls;
       }
     }
   }
 
-  // 3. 计算结果
-  for (const key of ['limited', 'permanent', 'weapon'] as const) {
-    const s = summary[key];
-    // 六星平均出货（所有六星）
-    s.average = s.totalCount > 0 ? s.total / s.totalCount : 0;
-    // UP平均出货：总投入 / UP个数
-    const paidUpCount = chronologicalRecords.filter(
-      (record) => getPoolType(record.poolId) === key && !record.isFree && isOnBanner(record),
-    ).length;
-    s.graduateAverage = paidUpCount > 0 ? totalPullsForUp[key] / paidUpCount : 0;
+  for (const stats of Object.values(summary)) {
+    if (stats.totalCount) stats.average = stats.total / stats.totalCount;
   }
-
+  summary.limited.average = paidUpCount ? pullsAtLastUp / paidUpCount : null;
   return summary;
 });
 
 // 卡池分布
 const poolDistribution = computed(() => {
-  const map: Record<string, { count: number; ratio: number }> = {};
+  const map: Record<string, { count: number; ratio: number; type: GachaCategory; color?: string }> =
+    {};
   for (const r of [...analysisCharacterRecords.value, ...analysisWeaponRecords.value]) {
     if (!map[r.poolName]) {
-      map[r.poolName] = { count: 0, ratio: 0 };
+      map[r.poolName] = {
+        count: 0,
+        ratio: 0,
+        type: getPoolType(r),
+        color: findPool(r)?.color ?? extraColors.get(r.poolId),
+      };
     }
     map[r.poolName]!.count++;
   }
@@ -1407,22 +1245,6 @@ const poolDistribution = computed(() => {
   return map;
 });
 
-const topCharacters = computed(() => {
-  const freq: Record<string, number> = {};
-
-  for (const r of realSixStarRecords.value) {
-    const type = getPoolType(r.poolId);
-    if (type === 'weapon') continue;
-
-    freq[r.character] = (freq[r.character] || 0) + 1;
-  }
-
-  return Object.entries(freq)
-    .map(([name, times]) => ({ name, times }))
-    .toSorted((a, b) => b.times - a.times)
-    .slice(0, 3);
-});
-
 // 角色 ID → 名称映射（从原始记录构建，用于五星角色名解析）
 const charIdToName = computed(() => {
   const map = new Map<string, string>();
@@ -1434,145 +1256,32 @@ const charIdToName = computed(() => {
   return map;
 });
 
-// 全部角色抽取频次（六星 + 五星合并，top5）
-const allCharFrequency = computed(() => {
-  const freq: Record<string, number> = {};
-  const nameMap = charIdToName.value;
+// 两种排行共用干员配色。保留六星优先的同频次顺序。
+const characterFrequency = computed(() => {
+  const freq = new Map<string, { name: string; count: number; color?: string }>();
+  function addCharacter(id: string, name: string) {
+    const entry = freq.get(name);
+    if (entry) {
+      entry.count++;
+    } else {
+      freq.set(name, { name, count: 1, color: getCharacterColor(id, name) ?? extraColors.get(id) });
+    }
+  }
 
-  // 六星角色
   for (const r of realSixStarRecords.value) {
-    const type = getPoolType(r.poolId);
-    if (type === 'weapon') continue;
-    freq[r.character] = (freq[r.character] || 0) + 1;
+    if (getPoolType(r) !== 'weapon') addCharacter(r.charId, r.character);
   }
 
-  // 五星角色（将 charId 解析为角色名；与六星部分一致，跳过武器池）
-  for (const r of sixStarRecordsWithCount.value) {
-    if (!r.fiveStars || r.fiveStars.length === 0) continue;
-    if (getPoolType(r.poolId) === 'weapon') continue;
-    for (const charId of r.fiveStars) {
-      const displayName = nameMap.get(charId) || charId;
-      freq[displayName] = (freq[displayName] || 0) + 1;
+  if (freqMode.value === 'all') {
+    for (const r of sixStarRecordsWithCount.value) {
+      if (!r.fiveStars?.length || getPoolType(r) === 'weapon') continue;
+      for (const id of r.fiveStars) addCharacter(id, charIdToName.value.get(id) || id);
     }
   }
 
-  return Object.entries(freq)
-    .map(([name, count]) => ({ name, count }))
+  return [...freq.values()]
     .toSorted((a, b) => b.count - a.count)
-    .slice(0, 5);
-});
-
-// 计算每个卡池的总抽数
-function getPoolTotalPulls(records: SixStarEntry[]): number {
-  const poolId = records[0]?.poolId;
-  return [...analysisCharacterRecords.value, ...analysisWeaponRecords.value].filter(
-    (r) => r.poolId === poolId,
-  ).length;
-}
-
-// ========== 特色抽卡 Tag 计算逻辑 ==========
-interface GachaTag {
-  name: string;
-  type: 'lucky' | 'normal' | 'unlucky';
-}
-
-// 计算特色抽卡标签
-const gachaTags = computed(() => {
-  const tags: GachaTag[] = [];
-  const realSixStars = realSixStarRecords.value;
-  const graduateAverage = poolSummary.value.limited.graduateAverage;
-  // 2. 添加平均出货数对应的等级标签
-  if (graduateAverage > 0) {
-    if (graduateAverage <= 40) {
-      tags.push({ name: '至尊欧皇', type: 'lucky' });
-    } else if (graduateAverage <= 65) {
-      tags.push({ name: '欧皇', type: 'lucky' });
-    } else if (graduateAverage <= 85) {
-      tags.push({ name: '路过的欧洲人', type: 'lucky' });
-    } else if (graduateAverage <= 105) {
-      tags.push({ name: '小非酋', type: 'unlucky' });
-    } else {
-      tags.push({ name: '血统纯正的非酋', type: 'unlucky' });
-    }
-  }
-
-  // 1. 统计十连内多金标签（十连双金/三金）
-  const sortedByTime = realSixStars
-    .filter((r) => !r.isFree)
-    .toSorted((a, b) => {
-      const tsA = safeTimestamp(a.timestamp);
-      const tsB = safeTimestamp(b.timestamp);
-      return tsA - tsB;
-    });
-
-  for (let i = 0; i < sortedByTime.length; i++) {
-    const current = sortedByTime[i];
-    let multiCount = 1; // 至少1个六星
-    let totalPullsInRange = current!.count;
-
-    // 检查后续的六星是否在当前六星的10抽范围内
-    for (let j = i + 1; j < sortedByTime.length; j++) {
-      const next = sortedByTime[j];
-      totalPullsInRange += next!.count;
-
-      if (totalPullsInRange <= 10) {
-        multiCount++;
-      } else {
-        break;
-      }
-    }
-
-    // 添加对应标签（只添加一次，避免重复）
-    if (multiCount === 2 && !tags.some((t) => t.name === '十连双金')) {
-      tags.push({ name: '十连双金', type: 'lucky' });
-    } else if (multiCount >= 3 && !tags.some((t) => t.name === '十连三金')) {
-      tags.push({ name: '十连三金', type: 'lucky' });
-      // 有三金就移除已有的双金标签
-      const duplicateIndex = tags.findIndex((t) => t.name === '十连双金');
-      if (duplicateIndex !== -1) {
-        tags.splice(duplicateIndex, 1);
-      }
-    }
-  }
-
-  // 2. 三连不歪
-  let consecutiveOnBanner = 0;
-  for (const record of realSixStars) {
-    if (isOnBanner(record)) {
-      consecutiveOnBanner++;
-      if (consecutiveOnBanner >= 3 && !tags.some((t) => t.name === '三连不歪')) {
-        tags.push({ name: '三连不歪', type: 'lucky' });
-        break;
-      }
-    } else {
-      consecutiveOnBanner = 0;
-    }
-  }
-
-  // 3. 单抽出金
-  if (
-    realSixStars.some((r) => !r.isFree && r.count === 1) &&
-    !tags.some((t) => t.name === '单抽出金')
-  ) {
-    tags.push({ name: '单抽出金', type: 'lucky' });
-  }
-
-  // 4. 八十连保底
-  if (realSixStars.some((r) => r.count >= 80) && !tags.some((t) => t.name === '八十连保底')) {
-    tags.push({ name: '小保底吃满', type: 'unlucky' });
-  }
-
-  // 5. 全勤不歪
-  const limitedSixStars = realSixStars.filter((r) => getPoolType(r.poolId) === 'limited');
-  if (
-    limitedSixStars.length > 0 &&
-    limitedSixStars.every((r) => isOnBanner(r)) &&
-    !tags.some((t) => t.name === '全勤不歪')
-  ) {
-    tags.push({ name: '全勤不歪', type: 'lucky' });
-  }
-
-  return tags;
+    .slice(0, freqMode.value === 'all' ? 5 : 3);
 });
 
 // 只有角色记录从序号 1 连续完整时，才能确认每个卡池的首次付费 UP。
@@ -1586,13 +1295,13 @@ const bigPityRecords = computed(() => {
   for (const [index, record] of records.entries()) {
     if (record.seqId !== String(index + 1)) break;
     if (!isAnalysisRecord(record)) continue;
-    if (getPoolType(record.poolId) !== 'limited' || record.isFree) continue;
+    if (getPoolType(record) !== 'limited' || record.isFree) continue;
 
-    const upChar = getUpChar(record);
-    if (!upChar) continue;
+    const isUp = matchGachaUp(record, extraUpIds);
+    if (isUp === undefined) continue;
     const state = states.get(record.poolId) || { paidCount: 0, paidUp: false };
     state.paidCount++;
-    if (record.rarity === 6 && record.charName === upChar) {
+    if (record.rarity === 6 && isUp) {
       if (!state.paidUp && state.paidCount === 120) result.add(record.seqId);
       state.paidUp = true;
     }
@@ -1601,41 +1310,31 @@ const bigPityRecords = computed(() => {
   return result;
 });
 
-// 1. 判断虚拟记录的辅助函数
-const isVirtualRecord = (name: string) => name === '已垫' || name === '赠送十连';
+const gachaTags = computed(() =>
+  getGachaTags(
+    analysisCharacterRecords.value,
+    analysisWeaponRecords.value,
+    extraUpIds,
+    bigPityRecords.value,
+  ),
+);
+// 判断虚拟记录
+function isVirtualRecord(record: SixStarEntry) {
+  return record.charId === 'padded' || record.charId === 'free_bundle';
+}
 /**
  * 核心逻辑：获取显示所需的“恰好在这一抽才出金”的全局概率
  */
 function getProbabilityInfo(current: SixStarEntry, _allInGroup: SixStarEntry[]) {
-  if (isVirtualRecord(current.character) || current.isFree) return null;
+  if (isVirtualRecord(current) || current.isFree) return null;
 
   const pullCount = current.count; // 当前出金时显示的垫抽数 (1-80)
 
-  // --- 第一步：计算“前 N-1 抽都没出金”的累积概率 ---
   let probabilityOfNotPullingBefore = 1;
-
   for (let i = 1; i < pullCount; i++) {
-    let rateAtI = 0.008; // 基础 0.8%
-    if (i >= 80) {
-      rateAtI = 1;
-    } else if (i > 65) {
-      rateAtI = 0.008 + (i - 65) * 0.05;
-    }
-    probabilityOfNotPullingBefore *= 1 - Math.min(rateAtI, 1);
+    probabilityOfNotPullingBefore *= 1 - sixStarRate(i);
   }
-
-  // --- 第二步：计算“第 N 抽刚好出金”的即时概率 ---
-  let rateAtCurrent = 0.008;
-  if (pullCount >= 80) {
-    rateAtCurrent = 1;
-  } else if (pullCount > 65) {
-    rateAtCurrent = 0.008 + (pullCount - 65) * 0.05;
-  }
-  rateAtCurrent = Math.min(rateAtCurrent, 1);
-
-  // --- 第三步：组合最终概率 ---
-  // P = (前N-1抽没出) * (这一抽中了) * (50% 歪或不歪)
-  const chanceOfExactPull = probabilityOfNotPullingBefore * rateAtCurrent * 0.5;
+  const chanceOfExactPull = probabilityOfNotPullingBefore * sixStarRate(pullCount) * 0.5;
 
   if (bigPityRecords.value.has(current.seqId)) {
     return { label: '大保底', subLabel: '', isBig: true };
@@ -1652,106 +1351,34 @@ function getProbabilityInfo(current: SixStarEntry, _allInGroup: SixStarEntry[]) 
 // ========== UI 相关 ==========
 
 function getBarWidth(count: number) {
-  return (count / 80) * 95;
+  return `${Math.min((count / 80) * 100, 100)}%`;
 }
 
-// 返回用于样式的状态标识
-function getBarType(record: SixStarEntry): string {
-  const upChar = getUpChar(record);
-  const isOnBanner = !!upChar && record.character === upChar;
-  const isOffPool = !!upChar && record.character !== upChar;
-
-  if (isOnBanner) {
-    return 'gacha-on-banner';
-  }
-  if (record.count <= 10) {
-    return 'gacha-lucky';
-  }
-  if (record.count > 10 && record.count <= 50) {
-    return 'gacha-normal';
-  }
-  if (record.count > 50) {
-    return 'gacha-unlucky';
-  }
-  if (isOffPool) {
-    if (record.count > 70) {
-      return 'gacha-unlucky';
-    } else {
-      return 'gacha-normal';
-    }
-  }
-
-  return 'default';
+function getBarType(record: SixStarEntry) {
+  if (record.charId === 'padded') return 'gacha-padded';
+  if (record.charId === 'free_bundle' || record.isFree) return 'gacha-gift';
+  if (isOnBanner(record)) return 'gacha-on-banner';
+  if (record.count <= 10) return 'gacha-lucky';
+  return record.count <= 50 ? 'gacha-normal' : 'gacha-unlucky';
 }
 
 function isOnBanner(record: SixStarEntry): boolean {
-  const upChar = getUpChar(record);
-  return !!upChar && record.character === upChar;
+  return !isVirtualRecord(record) && matchGachaUp(record, extraUpIds) === true;
 }
 
-const selectedPool = ref<'limited' | 'permanent' | 'weapon'>('limited');
-function selectPool(pool: 'limited' | 'permanent' | 'weapon') {
-  selectedPool.value = pool;
-}
-
-// 频次切换器滑动指示器
-const freqToggleRef = ref<HTMLElement | null>(null);
-const freqSliderStyle = ref<Record<string, string>>({ left: '0px', width: '0px', opacity: '0' });
-
-function updateFreqSlider() {
-  if (!freqToggleRef.value) return;
-  const activeBtn = freqToggleRef.value.querySelector(
-    '.freq-toggle-label.active',
-  ) as HTMLElement | null;
-  if (!activeBtn) return;
-  const parentRect = freqToggleRef.value.getBoundingClientRect();
-  const btnRect = activeBtn.getBoundingClientRect();
-  freqSliderStyle.value = {
-    left: `${btnRect.left - parentRect.left}px`,
-    width: `${btnRect.width}px`,
-    opacity: '1',
-  };
-}
-
-watch(freqMode, () => nextTick(updateFreqSlider));
 watch(selectedPool, () => {
   poolPage.value = 1;
-  nextTick(updatePoolSlider);
+  expandedSeqId.value = null;
 });
 watch(viewMode, (mode) => {
   if (mode === 'analyze') {
-    nextTick(() => {
-      updateFreqSlider();
-      updatePoolSlider();
-    });
+    void loadMissingGachaPools(
+      [...analysisCharacterRecords.value, ...analysisWeaponRecords.value],
+      extraUpIds,
+      extraColors,
+    ).catch((error) => console.warn('新卡池信息加载失败，继续使用内置卡池表', error));
   }
 });
-
-// 卡池选择器滑动指示器
-const POOL_COLORS: Record<string, string> = {
-  limited: '#fff132',
-  permanent: '#1e88e5',
-  weapon: '#8e24aa',
-};
-
-const poolSelectorRef = ref<HTMLElement | null>(null);
-const poolSliderStyle = ref<Record<string, string>>({ left: '0px', width: '0px', opacity: '0' });
-
-function updatePoolSlider() {
-  if (!poolSelectorRef.value) return;
-  const activeBtn = poolSelectorRef.value.querySelector(
-    '.pool-selector__btn--active',
-  ) as HTMLElement | null;
-  if (!activeBtn) return;
-  const parentRect = poolSelectorRef.value.getBoundingClientRect();
-  const btnRect = activeBtn.getBoundingClientRect();
-  poolSliderStyle.value = {
-    left: `${btnRect.left - parentRect.left}px`,
-    width: `${btnRect.width}px`,
-    opacity: '1',
-    background: POOL_COLORS[selectedPool.value] || '#fff',
-  };
-}
 
 const expandedSeqId = ref<string | null>(null);
 
@@ -1839,229 +1466,185 @@ function triggerDownload(blob: Blob) {
   URL.revokeObjectURL(url);
 }
 
-// 获取用户uid
-const displayUid = computed(() => {
-  const firstRecord = characterRecords.value[0] || weaponRecords.value[0];
-  return firstRecord?.uid || '未知';
+// 资料只匹配当前游戏角色。站点用户和游戏角色的 UID 不通用。
+const firstRecord = computed(() => characterRecords.value[0] ?? weaponRecords.value[0]);
+const displayUid = computed(() => String(firstRecord.value?.uid || '未知'));
+const serverId = computed(() => String(firstRecord.value?.serverId || ''));
+const cloudName = ref('');
+const cloudAvatar = ref('');
+const failedAvatars = reactive(new Set<string>());
+const defaultAvatar = getAvatarUrl('chr_0003_endminf', false);
+const playerName = computed(() => importedName.value || cloudName.value || '管理员');
+const playerAvatar = computed(() => {
+  if (cloudAvatar.value && !failedAvatars.has(cloudAvatar.value)) return cloudAvatar.value;
+  return failedAvatars.has(defaultAvatar) ? '' : defaultAvatar;
+});
+
+watch(
+  [viewMode, token, displayUid, serverId],
+  async ([mode, session, roleId, server], _, onCleanup) => {
+    cloudName.value = '';
+    cloudAvatar.value = '';
+    failedAvatars.clear();
+    if (mode !== 'analyze' || !session || !firstRecord.value || roleId === 'unknown') return;
+
+    let stale = false;
+    onCleanup(() => {
+      stale = true;
+    });
+    try {
+      const accounts = await listEfAccounts();
+      if (stale) return;
+      // 旧备份没有服务器字段时，只接受唯一匹配的角色。
+      const matches = accounts.filter(
+        (account) => account.roleId === roleId && (!server || account.serverId === server),
+      );
+      const account = matches[0];
+      if (matches.length !== 1 || !account) return;
+      cloudName.value = account.nickName?.trim() ?? '';
+      if (!account.serverId || account.playerDataImported === false) return;
+      const result = await fetchEfPlayerData(roleId, account.serverId);
+      if (stale || !result) return;
+      const { base } = result.playerData as SklandEndfieldCardDetail;
+      if (!base || (base.roleId && String(base.roleId) !== roleId)) return;
+      cloudName.value = base.name?.trim() || cloudName.value;
+      const avatar = base.avatarUrl?.trim();
+      if (avatar?.startsWith('https://')) cloudAvatar.value = avatar;
+    } catch {
+      // 档案缺失、网络错误或会话失效时，保留导入昵称和默认头像。
+    }
+  },
+);
+
+const metricNames = { up: 'UP 干员', six: '全部六星' };
+const luckMetric = ref<LuckMetric>('up');
+const sample = computed(() => limitedSample(characterRecords.value, extraUpIds));
+const luck = computed(() => {
+  const { sizes, pulls, unknown } = sample.value;
+  const metric = luckMetric.value;
+  if (!pulls || (metric === 'up' && unknown)) return null;
+  const actual = sample.value[metric];
+  const probabilities = luckDistribution(sizes, metric);
+  const position = luckPosition(probabilities, actual);
+  // 隐去概率极低的长尾，始终保留玩家所在位置。分位和均值仍用完整分布计算。
+  const start = Math.max(
+    0,
+    Math.min(
+      actual,
+      probabilities.findIndex((p) => p >= 0.0001),
+    ) - 1,
+  );
+  const end = Math.min(
+    pulls,
+    Math.max(
+      actual,
+      probabilities.findLastIndex((p) => p >= 0.0001),
+    ) + 1,
+  );
+  const rows = Array.from({ length: end - start + 1 }, (_, i) => ({
+    count: i + start,
+    chance: (probabilities[i + start] ?? 0) * 100,
+  }));
+  return { ...position, actual, rows };
 });
 
 const chartRef = ref<HTMLElement | null>(null);
-let myChart: any = null;
-const viewType = ref<'chart' | 'table'>('chart'); // 默认显示图表
-
-// ================= 核心算法：计算分布与期望 =================
-const probabilityData = computed(() => {
-  const xAxis: number[] = [];
-  const probValues: number[] = [];
-
-  let pNotPullingBefore = 1;
-  const BASE_RATE = 0.008;
-  const SOFT_PITY_START = 65;
-  const RATE_INCREMENT = 0.05;
-  const HARD_PITY = 80;
-
-  for (let n = 1; n <= HARD_PITY; n++) {
-    xAxis.push(n);
-
-    let rateAtN = BASE_RATE;
-
-    if (n > SOFT_PITY_START && n < HARD_PITY) {
-      rateAtN = BASE_RATE + (n - SOFT_PITY_START) * RATE_INCREMENT;
-    }
-
-    if (n === HARD_PITY) {
-      rateAtN = 1;
-    } else {
-      rateAtN = Math.min(rateAtN, 1);
-    }
-
-    const exactChance = pNotPullingBefore * rateAtN;
-
-    probValues.push(exactChance * 100);
-
-    pNotPullingBefore *= 1 - rateAtN;
-
-    if (rateAtN >= 1 || pNotPullingBefore < 1e-9) {
-      break;
-    }
-  }
-
-  return { xAxis, probValues };
-});
-
-// 计算峰值
-const peakInfo = computed(() => {
-  const { probValues } = probabilityData.value;
-  if (probValues.length === 0) return { n: 0, chance: 0 };
-  const maxVal = Math.max(...probValues);
-  const index = probValues.indexOf(maxVal);
-  return { n: index + 1, chance: maxVal };
-});
-
-const animatedPeakInfo = computed(() => peakInfo.value);
-
-const expectationResult = computed(() => {
-  let expectedValue = 0;
-  const detailList: Array<{
-    n: number;
-    rate: number;
-    exactChance: number;
-    cumulativeFail: number;
-    contribution: number;
-  }> = [];
-
-  let pNotPullingBefore = 1;
-  const BASE_RATE = 0.008;
-  const SOFT_PITY_START = 65;
-  const RATE_INCREMENT = 0.05;
-  const HARD_PITY = 80;
-
-  for (let n = 1; n <= HARD_PITY; n++) {
-    let rateAtN = BASE_RATE;
-
-    if (n > SOFT_PITY_START && n < HARD_PITY) {
-      rateAtN = BASE_RATE + (n - SOFT_PITY_START) * RATE_INCREMENT;
-    }
-
-    if (n === HARD_PITY) {
-      rateAtN = 1;
-    } else {
-      rateAtN = Math.min(rateAtN, 1);
-    }
-
-    const exactChance = pNotPullingBefore * rateAtN;
-    const contribution = n * exactChance;
-
-    expectedValue += contribution;
-
-    if (n <= 80 || exactChance > 0.0001) {
-      detailList.push({
-        n,
-        rate: rateAtN,
-        exactChance,
-        cumulativeFail: pNotPullingBefore * (1 - rateAtN),
-        contribution,
-      });
-    }
-
-    pNotPullingBefore *= 1 - rateAtN;
-
-    if (rateAtN >= 1 || pNotPullingBefore < 1e-9) {
-      break;
-    }
-  }
-
-  // 期望值
-  const overallRate = expectedValue > 0 ? (1 / expectedValue) * 100 : 0;
-
-  return {
-    average: expectedValue,
-    overallRate,
-    detailList,
-  };
-});
-
-// ================= 图表渲染逻辑 =================
-onMounted(async () => {
-  await nextTick();
-  initChartLogic();
-});
-
-// 监听视图切换，如果是从 table 切回 chart，需要 resize
-watch(viewType, (newVal) => {
-  if (newVal === 'chart') {
-    nextTick(() => {
-      if (myChart) myChart.resize();
-      else initChartLogic();
+let chart: ReturnType<(typeof import('echarts'))['init']> | undefined;
+watch(
+  chartRef,
+  async (element, _, onCleanup) => {
+    if (!element) return;
+    let disposed = false;
+    const observer = new ResizeObserver(() => chart?.resize());
+    onCleanup(() => {
+      disposed = true;
+      observer.disconnect();
+      chart?.dispose();
+      chart = undefined;
     });
-  }
-});
+    const echarts = await import('echarts');
+    if (disposed) return;
+    chart = echarts.init(element);
+    observer.observe(element);
+    renderChart();
+  },
+  { flush: 'post' },
+);
+watch([luck, theme], renderChart, { flush: 'post' });
 
-async function initChartLogic() {
-  if (!chartRef.value || myChart) return;
-  if (chartRef.value.offsetHeight === 0) {
-    setTimeout(initChartLogic, 100);
-    return;
-  }
-
-  if (!echartsInstance) {
-    echartsInstance = await import('echarts');
-  }
-
-  myChart = echartsInstance.init(chartRef.value);
-
-  const handleResize = () => myChart?.resize();
-  window.addEventListener('resize', handleResize);
-
-  renderChart();
-
-  watch(probabilityData, () => renderChart(), { deep: true });
-
-  (myChart as any)._resizeHandler = handleResize;
+function formatChance(percent: number) {
+  return percent > 0 && percent < 0.01 ? '<0.01%' : `${numberRound(percent, 2)}%`;
 }
 
 function renderChart() {
-  if (!myChart || !echartsInstance) return;
-  const data = probabilityData.value;
-
-  const option: EChartsOption = {
+  const data = luck.value;
+  if (!chart || !data) return;
+  const dark = theme.value === 'dark';
+  const ink = dark ? '#e5e5e5' : '#303030';
+  const accent = dark ? '#ffe44b' : '#b87500';
+  const actualIndex = data.rows.findIndex((row) => row.count === data.actual);
+  const options: EChartsOption = {
+    animation: false,
+    grid: { left: 8, right: 34, top: 46, bottom: 34, containLabel: true },
     tooltip: {
       trigger: 'axis',
-      backgroundColor: 'rgba(0,0,0,0.8)',
-      borderColor: '#444',
-      textStyle: { color: '#fff' },
-      formatter: (params: any) => {
-        const n = params[0].name;
-        const val = params[0].data as number;
-        return `<b>第 ${n} 抽</b><br/>出金概率: <b>${numberRound(val, 4)}%</b>`;
+      confine: true,
+      formatter: (params) => {
+        const point = Array.isArray(params) ? params[0] : params;
+        if (!point) return '';
+        return `${point.name} 个 · 概率 ${formatChance(Number(point.value))}`;
       },
     },
-    grid: { left: '3%', right: '4%', bottom: '10%', containLabel: true },
     xAxis: {
       type: 'category',
-      name: '抽数',
-      data: data.xAxis,
-      axisLine: { lineStyle: { color: '#666' } },
-      axisLabel: { color: '#aaa' },
+      boundaryGap: false,
+      data: data.rows.map((r) => String(r.count)),
+      name: `${metricNames[luckMetric.value]}数量（个）`,
+      nameLocation: 'middle',
+      nameGap: 26,
+      nameTextStyle: { color: ink },
+      axisLine: { lineStyle: { color: ink } },
+      axisLabel: { color: ink },
     },
     yAxis: {
       type: 'value',
-      name: '概率 (%)',
-      splitLine: { lineStyle: { color: '#333' } },
-      axisLabel: { color: '#aaa' },
+      axisLabel: { formatter: '{value}%', color: ink },
+      splitLine: { lineStyle: { color: ink, opacity: 0.12, type: 'dashed' } },
     },
     series: [
       {
-        name: '出金概率',
         type: 'line',
-        data: data.probValues,
+        data: data.rows.map((r) => r.chance),
         smooth: true,
-        symbol: 'circle',
-        symbolSize: 4,
-        lineStyle: { color: '#f1c40f', width: 3 },
-        itemStyle: { color: '#f1c40f' },
-        areaStyle: {
-          color: new (echartsInstance as any).graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(241, 196, 15, 0.3)' },
-            { offset: 1, color: 'transparent' },
-          ]),
+        showSymbol: false,
+        lineStyle: { color: ink, width: 2 },
+        areaStyle: { color: ink, opacity: 0.07 },
+        itemStyle: { color: accent },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { color: accent, width: 2, type: 'solid' },
+          label: {
+            formatter: `你 · ${data.actual} 个`,
+            color: ink,
+            fontWeight: 'bold',
+            fontSize: 13,
+            distance: 10,
+          },
+          data: [{ xAxis: actualIndex }],
+        },
+        markPoint: {
+          symbol: 'circle',
+          symbolSize: 12,
+          label: { show: false },
+          itemStyle: { color: accent, borderColor: ink, borderWidth: 2 },
+          data: [{ name: '你', coord: [actualIndex, data.tied * 100] }],
         },
       },
     ],
   };
-
-  myChart.setOption(option, true);
+  chart.setOption(options, true);
 }
-
-onUnmounted(() => {
-  if (myChart && (myChart as any)._resizeHandler) {
-    window.removeEventListener('resize', (myChart as any)._resizeHandler);
-  }
-  if (myChart) {
-    myChart.dispose();
-    myChart = null;
-  }
-});
 </script>
 
 <style scoped>

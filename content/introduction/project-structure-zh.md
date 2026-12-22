@@ -143,7 +143,10 @@ ef-frontend-v1/
 │   │   ├── items.ts              # 物品数据
 │   │   ├── itemValue.ts          # 物品价值数据
 │   │   ├── gachaItem.ts          # 抽卡物品数据
-│   │   ├── gacha-pool-info.ts    # 卡池排期信息
+│   │   ├── gacha-luck.ts         # 限定寻访样本和理论运气分布
+│   │   ├── gacha-pool-info.ts    # UP 匹配和新池查询
+│   │   ├── gacha-tags.ts         # 抽卡标签判定
+│   │   ├── gachaPools.json       # 抽卡分析 UP 数据，由 yarn makedata 生成
 │   │   ├── homeCards.ts          # 首页卡片配置
 │   │   ├── packs.ts              # 礼包数据
 │   │   ├── shops.ts              # 商店数据（读取 shops.json 并做类型转换）
@@ -173,7 +176,9 @@ ef-frontend-v1/
 │   │   └── userCenter.ts         # UserCenter 接口类型
 │   └── utils/                    # 工具函数（Nuxt 自动识别）
 │       ├── gameData/             # 游戏数据工具
+│       │   ├── gacha.ts          # 卡池分类和 UP 数据提取
 │       │   ├── item.ts           # 物品数据工具
+│       │   ├── manifest.ts       # 解包数据版本清单解析
 │       │   └── pack.ts           # 礼包数据工具
 │       ├── autoFontSizing.ts     # 按容器宽度自适应字号
 │       ├── combinatoricUtil.ts   # 组合数学工具函数
@@ -191,9 +196,15 @@ ef-frontend-v1/
 │   ├── makeAllData.ts            # 全量数据生成脚本
 │   ├── derived/                  # 由解包表派生的集合/索引
 │   ├── models/                   # 数据模型定义
+│   │   ├── gachaCharPoolTable.ts # 角色池表类型
+│   │   ├── gachaWeaponPoolTable.ts # 武器池表类型
 │   ├── tasks/                    # 数据处理任务
+│   │   ├── makeGachaPools.ts     # 生成抽卡分析 UP 数据
 │   ├── utils/                    # 公共工具函数（多语言、JSON 读取等）
 │   └── tsconfig.json             # 脚本 TypeScript 配置
+├── tests/                        # 回归测试
+│   ├── gacha-luck.test.ts         # 限定寻访概率与分位用例
+│   └── gacha-tags.test.ts         # 抽卡标签判定用例
 ├── .github/                      # GitHub 配置
 │   ├── copilot-instructions.md   # Copilot 开发指引
 │   └── workflows/                # CI/CD 工作流
@@ -420,7 +431,7 @@ i18n/
 - **`shared/utils/`** - 工具函数目录
   - 存放常用操作的工具函数
   - 该目录会被 Nuxt 自动识别，可在无需手动导入的情况下在 pages 和 components 目录下直接使用
-  - 文件：`autoFontSizing.ts`、`combinatoricUtil.ts`、`dateUtil.ts`、`gacha-calculator.ts`、`gameData/item.ts`、`gameData/pack.ts`、`i18nUtil.ts`、`numberUtil.ts`、`trialOfSwordmancy.ts`、`trialOfSwordmancyDeck.ts`、`trialOfSwordmancyPageState.ts`
+  - 文件：`autoFontSizing.ts`、`combinatoricUtil.ts`、`dateUtil.ts`、`gacha-calculator.ts`、`gameData/gacha.ts`、`gameData/item.ts`、`gameData/manifest.ts`、`gameData/pack.ts`、`i18nUtil.ts`、`numberUtil.ts`、`trialOfSwordmancy.ts`、`trialOfSwordmancyDeck.ts`、`trialOfSwordmancyPageState.ts`
 
 ---
 

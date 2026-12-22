@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
+import { defaultManifestUrl } from '../../shared/utils/gameData/manifest';
 
 // 从环境变量加载配置，避免硬编码路径
 dotenv.config();
 
 /** 版本清单地址，用于解析最新数据版本 */
-export const manifestUrl: string =
-  process.env.ENDFIELD_DATA_MANIFEST_URL ?? 'https://data.akedata.wiki/manifest.json';
+export const manifestUrl: string = process.env.ENDFIELD_DATA_MANIFEST_URL ?? defaultManifestUrl;
 
 /** 下载数据的缓存根目录，按版本号分子目录 */
 export const cachedDataRoot: string = path.resolve(process.cwd(), '.cache/endfield-data');

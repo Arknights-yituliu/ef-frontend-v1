@@ -4,6 +4,7 @@
  * 执行方式: yarn makedata
  */
 import fs from 'node:fs';
+import { makeGachaPools } from './tasks/makeGachaPools';
 import { makeItems } from './tasks/makeItems';
 import { makePackGroups, makePacks, makePackShops } from './tasks/makePacks';
 import { makeRecoverApItems } from './tasks/makeRecoverApItems';
@@ -12,6 +13,11 @@ import { makeTrialOfSwordmancyLevelTable } from './tasks/makeTrialOfSwordmancyLe
 import { makeTrialOfSwordmancyPools } from './tasks/makeTrialOfSwordmancyPools';
 import { makeEnergyAlluviums, makeWeaponLocalizations, makeWeapons } from './tasks/makeWeapons';
 import { makeWeaponToChars } from './tasks/makeWeaponToChars';
+
+// ---------- gacha pools ----------
+const gachaPools = makeGachaPools();
+fs.writeFileSync('custom/core/gachaPools.json', JSON.stringify(gachaPools, null, 2) + '\n', 'utf8');
+console.log(`✓ custom/core/gachaPools.json (${Object.keys(gachaPools).length} pools)`);
 
 // ---------- items ----------
 fs.writeFileSync('custom/core/items.json', JSON.stringify(makeItems(), null, 2), 'utf8');

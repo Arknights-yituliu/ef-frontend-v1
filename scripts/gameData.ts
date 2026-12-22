@@ -10,6 +10,8 @@ import type {
   CharWpnRecommendTable,
   ForesightCharGrowthTable,
   ForesightWeaponTable,
+  GachaCharPoolTable,
+  GachaWeaponPoolTable,
   GemTable,
   GemTagIdTable,
   GiftpackCashShopGoodsDataTable,
@@ -72,6 +74,12 @@ export const foresightCharGrowthTable: ForesightCharGrowthTable = readJSONWithBi
 );
 export const foresightWeaponTable: ForesightWeaponTable = readJSONWithBigInt(
   'TableCfg/ForesightWeaponTable.json',
+);
+export const gachaCharPoolTable: GachaCharPoolTable = readJSONWithBigInt(
+  'TableCfg/GachaCharPoolTable.json',
+);
+export const gachaWeaponPoolTable: GachaWeaponPoolTable = readJSONWithBigInt(
+  'TableCfg/GachaWeaponPoolTable.json',
 );
 export const gemTable: GemTable = readJSONWithBigInt('TableCfg/GemTable.json');
 export const gemTagIdTable: GemTagIdTable = readJSONWithBigInt('TableCfg/GemTagIdTable.json');
