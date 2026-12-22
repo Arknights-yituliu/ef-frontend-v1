@@ -82,12 +82,16 @@
       <div class="analysis-toolbar">
         <h1 class="analysis-toolbar-title">抽卡分析</h1>
 
-        <div class="analysis-toolbar-actions">
-          <button class="btn update-btn" @click="goToUpdate">更新数据</button>
-
-          <button class="btn export-btn" @click="exportDataToJson">导出数据</button>
-
-          <button class="btn clear-btn" @click="confirmClearCache">删除记录</button>
+        <div aria-label="抽卡记录操作" class="analysis-toolbar-actions" role="group">
+          <button class="update-btn" type="button" @click="goToUpdate">
+            <v-icon aria-hidden="true" icon="mdi-refresh" size="17" />更新数据
+          </button>
+          <button class="export-btn" type="button" @click="exportDataToJson">
+            <v-icon aria-hidden="true" icon="mdi-download-outline" size="17" />导出数据
+          </button>
+          <button class="clear-btn" type="button" @click="confirmClearCache">
+            <v-icon aria-hidden="true" icon="mdi-trash-can-outline" size="17" />删除记录
+          </button>
         </div>
       </div>
 
@@ -96,15 +100,22 @@
           <div class="user-card">
             <div class="user-avatar">
               <img
+                v-if="playerAvatar"
+                :key="playerAvatar"
                 alt="用户头像"
                 class="avatar-img"
-                src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/charicon/icon_chr_0003_endminf.png"
+                referrerpolicy="no-referrer"
+                :src="playerAvatar"
+                @error="failedAvatars.add(playerAvatar)"
               />
+              <span v-else aria-hidden="true" class="avatar-img avatar-initial">{{
+                Array.from(playerName)[0]
+              }}</span>
             </div>
 
             <div class="user-info">
               <div>
-                <h3 class="user-name">{{ userNickName || '管理员' }}</h3>
+                <h3 class="user-name">{{ playerName }}</h3>
                 <p class="user-uid">UID: {{ displayUid }}</p>
               </div>
               <div class="user-stats-basic">
@@ -240,6 +251,7 @@
               decoding="async"
               loading="lazy"
               :src="getPortraitUrl(id)"
+              :style="{ '--face-y': portraitFocus[id] }"
               @error="failedPortraits.add(id)"
             />
           </div>
@@ -497,6 +509,7 @@
 </template>
 
 <script setup lang="ts">
+import type { SklandEndfieldCardDetail } from '#shared/types/skland';
 import type { EChartsOption } from 'echarts';
 import { type GachaCategory, getPoolType } from '#shared/utils/gameData/gacha';
 import { numberRound } from '#shared/utils/numberUtil';
@@ -521,6 +534,9 @@ const { t } = useI18n();
 /** UserCenter 会话状态与寻访记录接口 */
 const {
   isLoggedIn,
+  token,
+  listEfAccounts,
+  fetchEfPlayerData,
   openLoginDialog,
   createEfPoolRecordTask,
   checkEfPoolRecordTask,
@@ -538,7 +554,7 @@ usePageSeo({
 const USE_DEBUG_DATA = false;
 
 const viewMode = ref<'collect' | 'analyze'>('collect');
-const userNickName = ref('');
+const importedName = ref('');
 
 const inputCredential = ref('');
 const isSubmitting = ref(false);
@@ -685,14 +701,13 @@ async function submitAndVerify() {
 
     // Step 2: 轮询任务状态
     let roleId = '';
+    let taskName = '';
     for (let i = 0; i < 30; i++) {
       await new Promise((res) => setTimeout(res, 2000));
       try {
         const taskResult = await checkEfPoolRecordTask(taskId);
         roleId = taskResult.roleId;
-        if (taskResult.nickName) {
-          userNickName.value = taskResult.nickName;
-        }
+        taskName = taskResult.nickName?.trim() ?? '';
         break;
       } catch (error) {
         // 10003 表示任务尚未完成，继续轮询；其余错误直接中止
@@ -715,7 +730,7 @@ async function submitAndVerify() {
 
     // Step 4: 加载并合并缓存 (针对不同类型分别去重合并)
     const cachedData = loadCachedRecords(roleId);
-    // 注意：这里的 cachedData 结构应修改为 { chars: GachaRecord[], weps: GachaRecord[] }
+    importedName.value = taskName || cachedData.nickName || '';
 
     characterRecords.value = mergeAndSortRecords(cachedData.chars || [], newCharRecords);
     weaponRecords.value = mergeAndSortRecords(cachedData.weps || [], newWepRecords);
@@ -771,6 +786,7 @@ async function processLocalFile(file: File) {
 
     // 4. 合并与去重
     const cached = loadCachedRecords(roleId);
+    importedName.value = cached.nickName ?? '';
 
     characterRecords.value = mergeAndSortRecords(cached.chars, newCharRecords);
     weaponRecords.value = mergeAndSortRecords(cached.weps, newWepRecords);
@@ -819,8 +835,11 @@ function handleMainAction() {
   }
 }
 
-function loadCachedRecords(roleId: string): { chars: GachaRecord[]; weps: GachaRecord[] } {
-  const CACHE_KEY = 'endfield_gacha_records_v2';
+function loadCachedRecords(roleId: string): {
+  chars: GachaRecord[];
+  weps: GachaRecord[];
+  nickName?: string;
+} {
   const localData = localStorage.getItem(CACHE_KEY);
   if (!localData) return { chars: [], weps: [] };
 
@@ -829,6 +848,7 @@ function loadCachedRecords(roleId: string): { chars: GachaRecord[]; weps: GachaR
     const userData = parsed[roleId] || {};
     // 确保返回的是分流后的对象结构
     return {
+      nickName: typeof userData.nickName === 'string' ? userData.nickName : undefined,
       chars: Array.isArray(userData.chars) ? userData.chars : [],
       weps: Array.isArray(userData.weps) ? userData.weps : [],
     };
@@ -839,14 +859,13 @@ function loadCachedRecords(roleId: string): { chars: GachaRecord[]; weps: GachaR
 
 // 保存记录到 localStorage
 function saveRecordsToCache(roleId: string, data: { chars: GachaRecord[]; weps: GachaRecord[] }) {
-  const CACHE_KEY = 'endfield_gacha_records_v2';
-  const LAST_ROLE_ID_KEY = 'endfield_last_role_id';
   try {
     const localData = localStorage.getItem(CACHE_KEY);
     const allData = localData ? JSON.parse(localData) : {};
 
     // 存入分流后的结构
     allData[roleId] = {
+      nickName: importedName.value,
       chars: data.chars,
       weps: data.weps,
       updateTs: Date.now(),
@@ -909,6 +928,7 @@ onMounted(() => {
     const cached = loadCachedRecords(lastRoleId);
     // 只有当存在任意记录时才进入分析页
     if (cached.chars.length > 0 || cached.weps.length > 0) {
+      importedName.value = cached.nickName ?? '';
       characterRecords.value = cached.chars;
       weaponRecords.value = cached.weps;
 
@@ -931,6 +951,7 @@ function confirmClearCache() {
     localStorage.removeItem(CACHE_KEY);
     localStorage.removeItem(LAST_ROLE_ID_KEY);
 
+    importedName.value = '';
     characterRecords.value = [];
     weaponRecords.value = [];
     characterSixStarResults.value = [];
@@ -1108,6 +1129,17 @@ const poolPage = ref(1);
 const poolPageSize = 5;
 const poolPageCount = computed(() => Math.ceil(currentPoolGroup.value.length / poolPageSize));
 const failedPortraits = reactive(new Set<string>());
+
+// 以原图中面部中心的纵坐标定位，同一干员的不同卡池共用。新立绘默认取 35%。
+const portraitFocus: Record<string, string> = {
+  chr_0037_minghe: '24%',
+  chr_0032_lizhiyan: '29%',
+  chr_0033_camille: '32%',
+  chr_0016_laevat: '32%',
+  chr_0040_sweetpie: '31%',
+  chr_0036_jsspsi: '32%',
+  chr_0017_yvonne: '41%',
+};
 
 function getPortraitUrl(id: string) {
   return `https://data.akedata.wiki/cdn-cgi/image/width=640,format=webp,quality=75/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/characterportrait/${encodeURIComponent(id)}.png`;
@@ -1444,11 +1476,55 @@ function triggerDownload(blob: Blob) {
   URL.revokeObjectURL(url);
 }
 
-// 获取用户uid
-const displayUid = computed(() => {
-  const firstRecord = characterRecords.value[0] || weaponRecords.value[0];
-  return firstRecord?.uid || '未知';
+// 资料只匹配当前游戏角色。站点用户和游戏角色的 UID 不通用。
+const firstRecord = computed(() => characterRecords.value[0] ?? weaponRecords.value[0]);
+const displayUid = computed(() => String(firstRecord.value?.uid || '未知'));
+const serverId = computed(() => String(firstRecord.value?.serverId || ''));
+const cloudName = ref('');
+const cloudAvatar = ref('');
+const failedAvatars = reactive(new Set<string>());
+const defaultAvatar = getAvatarUrl('chr_0003_endminf', false);
+const playerName = computed(() => importedName.value || cloudName.value || '管理员');
+const playerAvatar = computed(() => {
+  if (cloudAvatar.value && !failedAvatars.has(cloudAvatar.value)) return cloudAvatar.value;
+  return failedAvatars.has(defaultAvatar) ? '' : defaultAvatar;
 });
+
+watch(
+  [viewMode, token, displayUid, serverId],
+  async ([mode, session, roleId, server], _, onCleanup) => {
+    cloudName.value = '';
+    cloudAvatar.value = '';
+    failedAvatars.clear();
+    if (mode !== 'analyze' || !session || !firstRecord.value || roleId === 'unknown') return;
+
+    let stale = false;
+    onCleanup(() => {
+      stale = true;
+    });
+    try {
+      const accounts = await listEfAccounts();
+      if (stale) return;
+      // 旧备份没有服务器字段时，只接受唯一匹配的角色。
+      const matches = accounts.filter(
+        (account) => account.roleId === roleId && (!server || account.serverId === server),
+      );
+      const account = matches[0];
+      if (matches.length !== 1 || !account) return;
+      cloudName.value = account.nickName?.trim() ?? '';
+      if (!account.serverId || account.playerDataImported === false) return;
+      const result = await fetchEfPlayerData(roleId, account.serverId);
+      if (stale || !result) return;
+      const { base } = result.playerData as SklandEndfieldCardDetail;
+      if (!base || (base.roleId && String(base.roleId) !== roleId)) return;
+      cloudName.value = base.name?.trim() || cloudName.value;
+      const avatar = base.avatarUrl?.trim();
+      if (avatar?.startsWith('https://')) cloudAvatar.value = avatar;
+    } catch {
+      // 档案缺失、网络错误或会话失效时，保留导入昵称和默认头像。
+    }
+  },
+);
 
 const metricNames = { up: 'UP 干员', six: '全部六星' };
 const luckMetric = ref<LuckMetric>('up');
