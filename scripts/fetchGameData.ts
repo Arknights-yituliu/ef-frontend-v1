@@ -5,6 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveGameDataVersion } from '../shared/utils/gameData/manifest';
 import { cachedDataRoot, currentVersionFile, localDataDir, manifestUrl } from './utils/env';
 import { usedLanguages } from './utils/i18n';
 
@@ -21,6 +22,8 @@ const tableFiles = [
   'CharWpnRecommendTable.json',
   'ForesightCharGrowthTable.json',
   'ForesightWeaponTable.json',
+  'GachaCharPoolTable.json',
+  'GachaWeaponPoolTable.json',
   'GemTable.json',
   'GemTagIdTable.json',
   'GiftpackCashShopGoodsDataTable.json',
@@ -51,30 +54,7 @@ const tableFiles = [
   ...usedLanguages.map((lang) => `I18nTextTable_${lang}.json`),
 ];
 
-interface ManifestVersion {
-  id: string;
-  tableCfgPath: string;
-}
-
-interface Manifest {
-  latest: string;
-  versions: ManifestVersion[];
-}
-
 const force = process.argv.includes('--force');
-
-async function resolveLatest(): Promise<{ baseUrl: string; version: ManifestVersion }> {
-  const response = await fetch(manifestUrl);
-  if (!response.ok) {
-    throw new Error(`获取版本清单失败 ${manifestUrl}: ${response.status} ${response.statusText}`);
-  }
-  const manifest = (await response.json()) as Manifest;
-  const version = manifest.versions.find((item) => item.id === manifest.latest);
-  if (!version) {
-    throw new Error(`版本清单中找不到最新版本 ${manifest.latest}`);
-  }
-  return { baseUrl: new URL(manifestUrl).origin, version };
-}
 
 async function download(fileName: string, tableCfgUrl: string, tableCfgDir: string): Promise<void> {
   const dest = path.join(tableCfgDir, fileName);
@@ -102,10 +82,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  const { baseUrl, version } = await resolveLatest();
+  const version = await resolveGameDataVersion(manifestUrl);
   console.log(`· 最新数据版本：${version.id}`);
 
-  const tableCfgUrl = `${baseUrl}/${version.tableCfgPath}`;
+  const { tableCfgUrl } = version;
   const tableCfgDir = path.join(cachedDataRoot, version.id, 'TableCfg');
 
   const pending = [...tableFiles];

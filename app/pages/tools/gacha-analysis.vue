@@ -5,7 +5,6 @@
 <!--"vuetifyIcon": "mdi-chart-bar"-->
 <!--},-->
 
-<!-- 当卡池更新时请到/custom/core/gacha-pool-info.ts增加新卡池信息 -->
 <template>
   <div class="gacha-analysis-page">
     <!-- 数据收集 -->
@@ -596,11 +595,20 @@
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts';
 import { numberRound } from '#shared/utils/numberUtil';
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import { UcApiError } from '@/app/composables/useUserCenter';
 import debugGachaData from '@/custom/core/gacha-analysis-example.json';
 
-import { gachaPools } from '@/custom/core/gacha-pool-info';
+import { loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
 
 const CountTo = defineAsyncComponent(() => import('vue3-count-to').then((m) => m.CountTo));
 let echartsInstance: any = null;
@@ -734,16 +742,7 @@ function getPoolColor(poolName: string): string {
   return poolColorMap[poolName] || 'amber darken-3';
 }
 
-const upCharMap = new Map<string, string>();
-const upCharNameMap = new Map<string, string | null>();
-for (const pool of gachaPools) {
-  upCharMap.set(pool.poolId, pool.upCharName);
-  upCharNameMap.set(pool.poolName, upCharNameMap.has(pool.poolName) ? null : pool.upCharName);
-}
-
-function getUpChar(record: { poolName: string; poolId: string }): string | undefined {
-  return upCharNameMap.get(record.poolName) ?? upCharMap.get(record.poolId);
-}
+const extraUpIds = reactive(new Map<string, string>());
 
 // ========== 通过链接获取 ==========
 
@@ -1206,11 +1205,7 @@ function isOffPool(record: SixStarEntry): boolean {
   if (record.character === '已垫' || record.character === '赠送十连') {
     return false;
   }
-  const upChar = getUpChar(record);
-  if (!upChar) {
-    return false;
-  }
-  return record.character !== upChar;
+  return matchGachaUp(record, extraUpIds) === false;
 }
 
 // 在 <script setup> 中
@@ -1588,11 +1583,11 @@ const bigPityRecords = computed(() => {
     if (!isAnalysisRecord(record)) continue;
     if (getPoolType(record.poolId) !== 'limited' || record.isFree) continue;
 
-    const upChar = getUpChar(record);
-    if (!upChar) continue;
+    const isUp = matchGachaUp(record, extraUpIds);
+    if (isUp === undefined) continue;
     const state = states.get(record.poolId) || { paidCount: 0, paidUp: false };
     state.paidCount++;
-    if (record.rarity === 6 && record.charName === upChar) {
+    if (record.rarity === 6 && isUp) {
       if (!state.paidUp && state.paidCount === 120) result.add(record.seqId);
       state.paidUp = true;
     }
@@ -1657,11 +1652,7 @@ function getBarWidth(count: number) {
 
 // 返回用于样式的状态标识
 function getBarType(record: SixStarEntry): string {
-  const upChar = getUpChar(record);
-  const isOnBanner = !!upChar && record.character === upChar;
-  const isOffPool = !!upChar && record.character !== upChar;
-
-  if (isOnBanner) {
+  if (isOnBanner(record)) {
     return 'gacha-on-banner';
   }
   if (record.count <= 10) {
@@ -1673,7 +1664,7 @@ function getBarType(record: SixStarEntry): string {
   if (record.count > 50) {
     return 'gacha-unlucky';
   }
-  if (isOffPool) {
+  if (isOffPool(record)) {
     if (record.count > 70) {
       return 'gacha-unlucky';
     } else {
@@ -1685,8 +1676,7 @@ function getBarType(record: SixStarEntry): string {
 }
 
 function isOnBanner(record: SixStarEntry): boolean {
-  const upChar = getUpChar(record);
-  return !!upChar && record.character === upChar;
+  return matchGachaUp(record, extraUpIds) === true;
 }
 
 const selectedPool = ref<'limited' | 'permanent' | 'weapon'>('limited');
@@ -1720,6 +1710,10 @@ watch(selectedPool, () => {
 });
 watch(viewMode, (mode) => {
   if (mode === 'analyze') {
+    void loadMissingGachaPools(
+      [...analysisCharacterRecords.value, ...analysisWeaponRecords.value],
+      extraUpIds,
+    ).catch((error) => console.warn('新卡池信息加载失败，继续使用内置卡池表', error));
     nextTick(() => {
       updateFreqSlider();
       updatePoolSlider();
