@@ -142,8 +142,11 @@
                   .slice(0, 3)"
                 :key="pool"
                 class="pool-distribution-chip"
+                :data-pool="item.type"
                 label
                 size="small"
+                :style="{ '--chip-color': item.color }"
+                variant="flat"
               >
                 {{ pool }}: {{ item.count }} ({{ Math.round(item.ratio * 100) }}%)
               </v-chip>
@@ -167,30 +170,20 @@
               </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
-              <template v-if="freqMode === 'all'">
-                <v-chip
-                  v-for="char in allCharFrequency"
-                  :key="char.name"
-                  class="top-character-chip"
-                  label
-                  size="small"
-                >
-                  {{ char.name }} ×{{ char.count }}
-                </v-chip>
-                <span v-if="allCharFrequency.length === 0" class="no-data-hint">暂无角色记录</span>
-              </template>
-              <template v-else>
-                <v-chip
-                  v-for="char in topCharacters"
-                  :key="char.name"
-                  class="top-character-chip"
-                  label
-                  size="small"
-                >
-                  {{ char.name }} ×{{ char.times }}
-                </v-chip>
-                <span v-if="topCharacters.length === 0" class="no-data-hint">暂无六星记录</span>
-              </template>
+              <v-chip
+                v-for="char in characterFrequency"
+                :key="char.name"
+                class="top-character-chip"
+                label
+                size="small"
+                :style="{ '--chip-color': char.color }"
+                variant="flat"
+              >
+                {{ char.name }} ×{{ char.count }}
+              </v-chip>
+              <span v-if="characterFrequency.length === 0" class="no-data-hint">{{
+                freqMode === 'all' ? '暂无角色记录' : '暂无六星记录'
+              }}</span>
             </div>
           </div>
         </div>
@@ -525,7 +518,12 @@ import {
   luckPosition,
   sixStarRate,
 } from '@/custom/core/gacha-luck';
-import { findPool, loadMissingGachaPools, matchGachaUp } from '@/custom/core/gacha-pool-info';
+import {
+  findPool,
+  getCharacterColor,
+  loadMissingGachaPools,
+  matchGachaUp,
+} from '@/custom/core/gacha-pool-info';
 
 import { getGachaTags } from '@/custom/core/gacha-tags';
 
@@ -629,6 +627,7 @@ const DISPLAY_NAMES: Record<GachaCategory, string> = {
 };
 
 const extraUpIds = reactive(new Map<string, string[]>());
+const extraColors = reactive(new Map<string, string>());
 
 // ========== 通过链接获取 ==========
 
@@ -1222,10 +1221,16 @@ const poolSummary = computed(() => {
 
 // 卡池分布
 const poolDistribution = computed(() => {
-  const map: Record<string, { count: number; ratio: number }> = {};
+  const map: Record<string, { count: number; ratio: number; type: GachaCategory; color?: string }> =
+    {};
   for (const r of [...analysisCharacterRecords.value, ...analysisWeaponRecords.value]) {
     if (!map[r.poolName]) {
-      map[r.poolName] = { count: 0, ratio: 0 };
+      map[r.poolName] = {
+        count: 0,
+        ratio: 0,
+        type: getPoolType(r),
+        color: findPool(r)?.color ?? extraColors.get(r.poolId),
+      };
     }
     map[r.poolName]!.count++;
   }
@@ -1240,22 +1245,6 @@ const poolDistribution = computed(() => {
   return map;
 });
 
-const topCharacters = computed(() => {
-  const freq: Record<string, number> = {};
-
-  for (const r of realSixStarRecords.value) {
-    const type = getPoolType(r);
-    if (type === 'weapon') continue;
-
-    freq[r.character] = (freq[r.character] || 0) + 1;
-  }
-
-  return Object.entries(freq)
-    .map(([name, times]) => ({ name, times }))
-    .toSorted((a, b) => b.times - a.times)
-    .slice(0, 3);
-});
-
 // 角色 ID → 名称映射（从原始记录构建，用于五星角色名解析）
 const charIdToName = computed(() => {
   const map = new Map<string, string>();
@@ -1267,32 +1256,32 @@ const charIdToName = computed(() => {
   return map;
 });
 
-// 全部角色抽取频次（六星 + 五星合并，top5）
-const allCharFrequency = computed(() => {
-  const freq: Record<string, number> = {};
-  const nameMap = charIdToName.value;
-
-  // 六星角色
-  for (const r of realSixStarRecords.value) {
-    const type = getPoolType(r);
-    if (type === 'weapon') continue;
-    freq[r.character] = (freq[r.character] || 0) + 1;
-  }
-
-  // 五星角色（将 charId 解析为角色名；与六星部分一致，跳过武器池）
-  for (const r of sixStarRecordsWithCount.value) {
-    if (!r.fiveStars || r.fiveStars.length === 0) continue;
-    if (getPoolType(r) === 'weapon') continue;
-    for (const charId of r.fiveStars) {
-      const displayName = nameMap.get(charId) || charId;
-      freq[displayName] = (freq[displayName] || 0) + 1;
+// 两种排行共用干员配色。保留六星优先的同频次顺序。
+const characterFrequency = computed(() => {
+  const freq = new Map<string, { name: string; count: number; color?: string }>();
+  function addCharacter(id: string, name: string) {
+    const entry = freq.get(name);
+    if (entry) {
+      entry.count++;
+    } else {
+      freq.set(name, { name, count: 1, color: getCharacterColor(id, name) ?? extraColors.get(id) });
     }
   }
 
-  return Object.entries(freq)
-    .map(([name, count]) => ({ name, count }))
+  for (const r of realSixStarRecords.value) {
+    if (getPoolType(r) !== 'weapon') addCharacter(r.charId, r.character);
+  }
+
+  if (freqMode.value === 'all') {
+    for (const r of sixStarRecordsWithCount.value) {
+      if (!r.fiveStars?.length || getPoolType(r) === 'weapon') continue;
+      for (const id of r.fiveStars) addCharacter(id, charIdToName.value.get(id) || id);
+    }
+  }
+
+  return [...freq.values()]
     .toSorted((a, b) => b.count - a.count)
-    .slice(0, 5);
+    .slice(0, freqMode.value === 'all' ? 5 : 3);
 });
 
 // 只有角色记录从序号 1 连续完整时，才能确认每个卡池的首次付费 UP。
@@ -1386,6 +1375,7 @@ watch(viewMode, (mode) => {
     void loadMissingGachaPools(
       [...analysisCharacterRecords.value, ...analysisWeaponRecords.value],
       extraUpIds,
+      extraColors,
     ).catch((error) => console.warn('新卡池信息加载失败，继续使用内置卡池表', error));
   }
 });

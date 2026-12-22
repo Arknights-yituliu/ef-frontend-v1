@@ -329,23 +329,23 @@
   background: var(--theme-decorative-overlay-light);
 }
 
-.pool-cards[data-pool='limited'] {
+[data-pool='limited'] {
   --pool-color: #ce8d36;
 }
 
-.pool-cards[data-pool='rerun'] {
+[data-pool='rerun'] {
   --pool-color: #977bc8;
 }
 
-.pool-cards[data-pool='joint'] {
+[data-pool='joint'] {
   --pool-color: #cd738f;
 }
 
-.pool-cards[data-pool='permanent'] {
+[data-pool='permanent'] {
   --pool-color: #578fd3;
 }
 
-.pool-cards[data-pool='weapon'] {
+[data-pool='weapon'] {
   --pool-color: #419e90;
 }
 
@@ -1098,16 +1098,11 @@
 /* 统计标签 */
 .pool-distribution-chip,
 .top-character-chip {
+  --accent: var(--chip-color, var(--pool-color, var(--theme-text-secondary)));
   margin: 0 5px 4px 0;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--theme-text-primary);
-}
-
-.pool-distribution-chip {
-  border-left: 3px solid #e5b924;
-}
-
-.top-character-chip {
-  border-left: 3px solid #2dc4aa;
 }
 
 /* 频次切换头部 */

@@ -1,10 +1,13 @@
-import { getGachaUpIds } from '../../shared/utils/gameData/gacha';
+import { getGachaPoolColor, getGachaUpIds } from '../../shared/utils/gameData/gacha';
 import { gachaCharPoolTable, gachaWeaponPoolTable, itemTable } from '../gameData';
 import { getTranslation } from '../utils/translation';
 
 export function makeGachaPools() {
   const pools = { ...gachaCharPoolTable, ...gachaWeaponPoolTable };
-  const result: Record<string, { poolName: string; upIds: string[]; upNames: string[] }> = {};
+  const result: Record<
+    string,
+    { poolName: string; upIds: string[]; upNames: string[]; color?: string }
+  > = {};
   for (const poolId of Object.keys(pools).toSorted()) {
     const pool = pools[poolId]!;
     const upIds = getGachaUpIds(poolId, pool);
@@ -17,7 +20,8 @@ export function makeGachaPools() {
       if (!name) throw new Error(`无法解析卡池 ${poolId} 的 UP ${id} 名称`);
       return name;
     });
-    result[poolId] = { poolName, upIds, upNames };
+    const color = getGachaPoolColor(gachaCharPoolTable[poolId]);
+    result[poolId] = { poolName, color, upIds, upNames };
   }
   return result;
 }

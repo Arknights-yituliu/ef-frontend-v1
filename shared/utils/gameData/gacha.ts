@@ -38,6 +38,12 @@ export function getGachaTable(poolId: string) {
   if (category !== 'permanent') return 'GachaCharPoolTable';
 }
 
+/** 卡池页签色优先，部分卡池的通用 color 与页签、立绘不同。 */
+export function getGachaPoolColor(pool?: { tabGradientColor?: string; color?: string }) {
+  const hex = pool?.tabGradientColor || pool?.color;
+  return hex && /^[0-9a-f]{6}$/i.test(hex) ? `#${hex}` : undefined;
+}
+
 export function getGachaUpIds(
   poolId: string,
   pool: { upCharIds?: string[]; upWeaponIds?: string[] },

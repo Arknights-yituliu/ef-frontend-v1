@@ -1,26 +1,31 @@
 {
   "joint_1_2_2": {
     "poolName": "辉光庆典",
+    "color": "#ff4a20",
     "upIds": ["chr_0016_laevat", "chr_0013_aglina"],
     "upNames": ["莱万汀", "洁尔佩塔"]
   },
   "rerun_chr_aglina": {
     "poolName": "致每一个飘游之愿",
+    "color": "#f83500",
     "upIds": ["chr_0013_aglina"],
     "upNames": ["洁尔佩塔"]
   },
   "rerun_chr_tangtang": {
     "poolName": "祖泉的新流",
+    "color": "#047ff2",
     "upIds": ["chr_0027_tangtang"],
     "upNames": ["汤汤"]
   },
   "rerun_chr_wulfa": {
     "poolName": "绯红瑰宝",
+    "color": "#ea0c1c",
     "upIds": ["chr_0028_wulfa"],
     "upNames": ["洛茜"]
   },
   "rerun_chr_yvonne": {
     "poolName": "绚丽异彩",
+    "color": "#FF319F",
     "upIds": ["chr_0017_yvonne"],
     "upNames": ["伊冯"]
   },
@@ -46,71 +51,85 @@
   },
   "special_1_0_1": {
     "poolName": "熔火灼痕",
+    "color": "#ec0338",
     "upIds": ["chr_0016_laevat"],
     "upNames": ["莱万汀"]
   },
   "special_1_0_2": {
     "poolName": "热烈色彩",
+    "color": "#FF319F",
     "upIds": ["chr_0017_yvonne"],
     "upNames": ["伊冯"]
   },
   "special_1_0_3": {
     "poolName": "轻飘飘的信使",
+    "color": "#f83500",
     "upIds": ["chr_0013_aglina"],
     "upNames": ["洁尔佩塔"]
   },
   "special_1_1_1": {
     "poolName": "河流的女儿",
+    "color": "#047ff2",
     "upIds": ["chr_0027_tangtang"],
     "upNames": ["汤汤"]
   },
   "special_1_1_2": {
     "poolName": "狼珀",
+    "color": "#ea0c1c",
     "upIds": ["chr_0028_wulfa"],
     "upNames": ["洛茜"]
   },
   "special_1_2_1": {
     "poolName": "春雷动，万物生",
+    "color": "#7bb512",
     "upIds": ["chr_0030_zhuangfy"],
     "upNames": ["庄方宜"]
   },
   "special_1_3_1": {
     "poolName": "拳出无悔",
+    "color": "#ec1865",
     "upIds": ["chr_0031_mifu"],
     "upNames": ["弭弗"]
   },
   "special_1_3_2": {
     "poolName": "逐罪者",
+    "color": "#c40037",
     "upIds": ["chr_0033_camille"],
     "upNames": ["卡缪"]
   },
   "special_1_4_1": {
     "poolName": "临渊望北",
+    "color": "#06d8bd",
     "upIds": ["chr_0032_lizhiyan"],
     "upNames": ["诀"]
   },
   "special_1_4_2": {
     "poolName": "晨星于此闪耀",
+    "color": "#ea5bf1",
     "upIds": ["chr_0035_liino"],
     "upNames": ["梨诺"]
   },
   "special_1_5_1": {
     "poolName": "冬猎",
+    "color": "#9ba2ff",
     "upIds": ["chr_0034_typhoea"],
     "upNames": ["提弗洛斯"]
   },
   "special_1_6_1": {
     "poolName": "万物更新",
+    "color": "#b7eea8",
     "upIds": ["chr_0036_jsspsi"],
     "upNames": ["祀"]
   },
   "special_1_6_2": {
     "poolName": "烟火邀星河",
+    "color": "#2133f1",
     "upIds": ["chr_0037_minghe"],
     "upNames": ["明河"]
   },
   "special_1_7_1": {
     "poolName": "锻砧、行囊与蜜糖",
+    "color": "#ffba14",
     "upIds": ["chr_0040_sweetpie"],
     "upNames": ["小刻"]
   },
