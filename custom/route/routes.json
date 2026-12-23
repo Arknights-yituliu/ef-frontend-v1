@@ -89,6 +89,7 @@
         "i18nKey": "activityRewards",
         "nameKey": "menu.activityRewards",
         "routePath": "/tools/activity-rewards",
+        "isHidden": true,
         "vuetifyIcon": "mdi-gift-outline"
       },
       {
@@ -114,6 +115,12 @@
         "nameKey": "menu.gachaAnalysis",
         "routePath": "/tools/gacha-analysis",
         "vuetifyIcon": "mdi-chart-bar"
+      },
+      {
+        "i18nKey": "gachaIncome",
+        "nameKey": "menu.gachaIncome",
+        "routePath": "/tools/gacha-income",
+        "vuetifyIcon": "mdi-wallet-outline"
       },
       {
         "i18nKey": "sklandEndfield",

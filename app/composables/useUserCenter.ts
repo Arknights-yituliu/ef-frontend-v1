@@ -447,6 +447,24 @@ export function useUserCenter() {
     isLoginDialogOpen.value = false;
   }
 
+  async function fetchIncome(roleId: string, serverId: string) {
+    return (
+      await ucRequest<
+        { seqId: string; key: string; time: number; amount: number; source: string }[]
+      >({
+        url: '/user/ef-gacha-income?' + new URLSearchParams({ roleId, serverId }),
+      })
+    ).data;
+  }
+  type IncomeJob = { id: string; state: string; pages: number; inserted: number };
+  async function checkIncome(id: string) {
+    return (
+      await ucRequest<IncomeJob>({
+        url: '/user/ef-gacha-income/status?' + new URLSearchParams({ id }),
+      })
+    ).data;
+  }
+
   // 客户端首次调用时恢复本地会话
   if (import.meta.client) {
     restoreSession();
@@ -475,6 +493,8 @@ export function useUserCenter() {
     bindEmail,
     sendChangeEmailCode,
     changeEmail,
+    fetchIncome,
+    checkIncome,
     listEfAccounts,
     fetchEfPlayerData,
     saveEfPlayerData,

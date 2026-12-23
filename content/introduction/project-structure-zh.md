@@ -115,6 +115,7 @@ ef-frontend-v1/
 │   │   ├── resources/            # 资源页面
 │   │   ├── tools/                # 工具页面
 │   │   │   ├── activity-rewards.vue # 攒抽奖励一览（活动、任务、探索与日常）
+│   │   │   ├── gacha-income.vue # 终末地抽卡资源流水与云端同步
 │   │   │   └── skland-endfield.vue # 森空岛终末地角色数据页面
 │   │   └── user/                 # 用户相关页面
 │   │       └── center.vue        # 个人中心（隐藏路由 /user/center）

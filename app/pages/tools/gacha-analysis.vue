@@ -17,7 +17,7 @@
           :class="{ 'import-method-btn--active': importMethod === 'online' }"
           @click="importMethod = 'online'"
         >
-          链接导入
+          链接导入（同时同步资源流水）
         </button>
         <button
           class="import-method-btn"
