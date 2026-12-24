@@ -183,6 +183,7 @@ ef-frontend-v1/
 │       │   └── pack.ts           # Pack data utility
 │       ├── autoFontSizing.ts     # Fit font size to container width
 │       ├── browserStorage.ts     # Browser storage access and failure notification
+│       ├── essenceStorage.ts     # Essence Planner storage keys and scoped reset
 │       ├── combinatoricUtil.ts   # Combinatoric utility functions
 │       ├── dateUtil.ts           # Date utility functions
 │       ├── gacha-calculator.ts   # Shared gacha calculator logic
@@ -205,6 +206,7 @@ ef-frontend-v1/
 │   ├── utils/                    # Shared utility functions (i18n, JSON reading, etc.)
 │   └── tsconfig.json             # Script TypeScript config
 ├── tests/                        # Regression tests
+│   ├── client-recovery.test.ts    # Essence migration and diagnostic report cases
 │   ├── gacha-luck.test.ts         # Limited banner probability and percentile tests
 │   └── gacha-tags.test.ts         # Gacha tag rule cases
 ├── .github/                      # GitHub configuration

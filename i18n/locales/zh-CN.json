@@ -491,6 +491,9 @@
     "tools": {
       "essenceCalculator": {
         "title": "基质规划器",
+        "reset": "重置基质规划器",
+        "confirmReset": "确定清空基质需求并恢复默认地点和头像设置吗？其他工具的数据会保留。",
+        "resetFailed": "无法完全清除基质设置，请检查浏览器的存储权限。",
         "settings": "设置",
         "demandSet": "需求设定",
         "demandSetDescription": "需求的顺序不会影响结果。如果您想要优先刷取特定基质，请仅添加该基质的需求。",

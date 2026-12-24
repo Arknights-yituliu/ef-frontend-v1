@@ -1,6 +1,7 @@
-import rawEnergyAlluviums from '@/custom/core/energyAlluviums.json';
-import rawWeapons from '@/custom/core/weapons.json';
-import rawWeaponToChars from '@/custom/core/weaponToChars.json';
+import zhWeapons from '../../i18n/locales/zh-CN-weapons.json';
+import rawEnergyAlluviums from './energyAlluviums.json';
+import rawWeapons from './weapons.json';
+import rawWeaponToChars from './weaponToChars.json';
 
 export interface EssenceStat {
   isCustom: boolean;
@@ -116,3 +117,54 @@ export const weapons: Record<string, WeaponPreset> = rawWeapons;
 
 /** 武器推荐干员（由 scripts/tasks/makeWeaponToChars.ts 自动生成） */
 export const weaponToChars: Record<string, string[]> = rawWeaponToChars;
+
+// 国际化前的自定义需求保存中文词条。按属性类别校验，避免把其他数据传给 t()。
+const legacyStats = new Map<string, string>(
+  Object.entries(zhWeapons.weapon.stat).map(([id, name]) => [name, `weapon.stat.${id}`]),
+);
+legacyStats.set('终结技效率提升', 'weapon.stat.gat_passive_attr_usp');
+
+function normalizeStat(value: unknown, allowed: string[]) {
+  if (typeof value !== 'string') return '';
+  const key = legacyStats.get(value) ?? value;
+  return allowed.includes(key) ? key : '';
+}
+
+export function restoreEssenceStats(value: unknown): EssenceStat[] {
+  if (!Array.isArray(value)) return [];
+  const result: EssenceStat[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
+    const { weaponId, isCustom, attribute, secondary, skill } = item;
+    if (
+      isCustom !== true &&
+      typeof weaponId === 'string' &&
+      Object.prototype.hasOwnProperty.call(weapons, weaponId)
+    ) {
+      result.push({ ...weapons[weaponId]!.stats, isCustom: false, weaponId });
+      continue;
+    }
+    const stats = {
+      attribute: normalizeStat(attribute, allAttributeStats),
+      secondary: normalizeStat(secondary, allSecondaryStats),
+      skill: normalizeStat(skill, allSkillStats),
+    };
+    // 旧武器已下架时，保留可用属性作为自定义需求。
+    if (isCustom === true || (stats.attribute && stats.secondary && stats.skill)) {
+      result.push({ ...stats, isCustom: true, weaponId: null });
+    }
+  }
+  return result;
+}
+
+export function restoreDisabledBattles(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [
+    ...new Set(
+      value.filter(
+        (id): id is string =>
+          typeof id === 'string' && Object.prototype.hasOwnProperty.call(energyAlluviums, id),
+      ),
+    ),
+  ];
+}

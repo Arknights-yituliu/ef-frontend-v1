@@ -204,13 +204,7 @@
                               </div>
                               <div class="d-flex flex-wrap ga-2">
                                 <div
-                                  v-for="weaponId in choice.matchedWeaponIds.toSorted(
-                                    (weaponIdA, weaponIdB) => {
-                                      const weaponA = weapons[weaponIdA]!;
-                                      const weaponB = weapons[weaponIdB]!;
-                                      return weaponB.rarity - weaponA.rarity;
-                                    },
-                                  )"
+                                  v-for="weaponId in choice.matchedWeaponIds"
                                   :key="weaponId"
                                   class="weapon-icon-wrapper"
                                 >
@@ -326,6 +320,12 @@
                   {{ t(alluvium.battleName) }}
                 </v-chip>
               </div>
+              <v-btn prepend-icon="mdi-restore" variant="text" @click="resetPlanner">
+                {{ t('page.tools.essenceCalculator.reset') }}
+              </v-btn>
+              <p v-if="resetFailed" class="text-error" role="alert">
+                {{ t('page.tools.essenceCalculator.resetFailed') }}
+              </p>
             </v-expansion-panel-text>
           </v-expansion-panel>
 
@@ -449,31 +449,39 @@
                   </div>
                   <div class="weapon-grid">
                     <div
-                      v-for="[weaponId, weapon] in Object.entries(weapons)
-                        .filter(([weaponId, weapon]) => weapon.weaponType === weaponType)
-                        .toSorted(
-                          ([weaponIdA, weaponA], [weaponIdB, weaponB]) =>
-                            weaponB.rarity - weaponA.rarity,
-                        )"
-                      :key="weaponId"
-                      :aria-pressed="selectedWeaponIds.has(weaponId)"
+                      v-for="weapon in weaponsByType.get(weaponType)"
+                      :key="weapon.weaponId"
+                      :aria-pressed="selectedWeaponIds.has(weapon.weaponId)"
                       class="weapon-icon-wrapper weapon-item"
                       role="button"
                       tabindex="0"
-                      @click="toggleWeaponPreset({ ...weapon.stats, isCustom: false, weaponId })"
+                      @click="
+                        toggleWeaponPreset({
+                          ...weapon.stats,
+                          isCustom: false,
+                          weaponId: weapon.weaponId,
+                        })
+                      "
                       @keydown.enter.space.prevent="
-                        toggleWeaponPreset({ ...weapon.stats, isCustom: false, weaponId })
+                        toggleWeaponPreset({
+                          ...weapon.stats,
+                          isCustom: false,
+                          weaponId: weapon.weaponId,
+                        })
                       "
                     >
                       <ContainerItemIcon
-                        :char-id="showCharAvatar ? weaponToCharId(weaponId) : undefined"
-                        :item-id="weaponId"
+                        :char-id="showCharAvatar ? weaponToCharId(weapon.weaponId) : undefined"
+                        :item-id="weapon.weaponId"
                         show-item-name
                       />
                       <div v-if="weapon.isForesight" class="weapon-foresight-badge">
                         {{ t('page.tools.essenceCalculator.foresight') }}
                       </div>
-                      <div v-if="selectedWeaponIds.has(weaponId)" class="weapon-selected-overlay">
+                      <div
+                        v-if="selectedWeaponIds.has(weapon.weaponId)"
+                        class="weapon-selected-overlay"
+                      >
                         <v-icon color="white" size="large">mdi-check-circle</v-icon>
                       </div>
                     </div>
@@ -490,7 +498,7 @@
 
 <script lang="ts" setup>
 import type { BattleChoice, EssenceStat } from '@/custom/core/weaponEssence';
-import { useInterval, useLocalStorage } from '@vueuse/core';
+import { useInterval } from '@vueuse/core';
 import { watch } from 'vue';
 import {
   allAttributeStats,
@@ -498,6 +506,8 @@ import {
   allSkillStats,
   emptyStat,
   energyAlluviums,
+  restoreDisabledBattles,
+  restoreEssenceStats,
   weapons,
   weaponToChars,
   weaponTypes,
@@ -510,11 +520,42 @@ usePageSeo({
   description: () => t('page.tools.essenceCalculator.demandSetDescription'),
 });
 
-/** 是否显示干员专武头像 */
-const showCharAvatar = useLocalStorage('essence-calculator-show-char-avatar', true, {
-  writeDefaults: false,
-  listenToStorageChanges: false,
-});
+function loadSetting<T>(key: string, normalize: (data: unknown) => T, fallback: T) {
+  const defaultValue = JSON.stringify(fallback);
+  const raw = safeStorage.getItem(key);
+  let value = fallback;
+  if (raw !== null) {
+    try {
+      value = normalize(JSON.parse(raw));
+    } catch {
+      // 保留无法解析的原始存档，直到用户主动更改设置或重置。
+    }
+  }
+  const setting = ref(value);
+  watch(
+    setting,
+    (next) => {
+      const serialized = JSON.stringify(next);
+      if (serialized === defaultValue) safeStorage.removeItem(key);
+      else safeStorage.setItem(key, serialized);
+    },
+    { deep: true },
+  );
+  return setting;
+}
+
+const showCharAvatar = loadSetting(essenceStorageKeys.avatar, (value) => value !== false, true);
+const requiredEssenceStats = loadSetting(essenceStorageKeys.stats, restoreEssenceStats, []);
+const disabledBattles = loadSetting(essenceStorageKeys.battles, restoreDisabledBattles, []);
+const resetFailed = ref(false);
+
+function resetPlanner() {
+  if (!window.confirm(t('page.tools.essenceCalculator.confirmReset'))) return;
+  resetFailed.value = !resetEssenceSettings();
+  requiredEssenceStats.value = [];
+  disabledBattles.value = [];
+  showCharAvatar.value = true;
+}
 
 /** 全局旋转索引，每 1 秒递增，用于轮流展示干员头像 */
 const rotationIndex = useInterval(1000);
@@ -530,16 +571,6 @@ function weaponToCharId(weaponId: string): string | undefined {
   }
   return charIds[rotationIndex.value % charIds.length];
 }
-
-/** 需求的基质属性 */
-const requiredEssenceStats = useLocalStorage<EssenceStat[]>(
-  'essence-calculator-required-essence-stats',
-  [],
-  {
-    writeDefaults: false,
-    listenToStorageChanges: false,
-  },
-);
 
 function getGroupIconUrl(iconId: string): string {
   return `https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/wiki/groupicon/${iconId}.png`;
@@ -599,12 +630,6 @@ function getEssenceStatDescription(stat: EssenceStat): string {
   }
 }
 
-/** 被关闭的能量淤积点 ID 列表（不在列表中的默认开启） */
-const disabledBattles = useLocalStorage<string[]>('essence-calculator-disabled-battles', [], {
-  writeDefaults: false,
-  listenToStorageChanges: false,
-});
-
 /** 判断能量淤积点是否开启 */
 function isBattleEnabled(battleId: string): boolean {
   return !disabledBattles.value.includes(battleId);
@@ -620,8 +645,16 @@ function toggleBattle(battleId: string) {
   }
 }
 
+// 武器表是静态数据，列表与方案共用一次排序，切换头像时无需重复计算。
+const sortedWeapons = Object.values(weapons);
+sortedWeapons.sort((a, b) => b.rarity - a.rarity);
+const weaponsByType = new Map(
+  weaponTypes.map((type) => [type, sortedWeapons.filter((weapon) => weapon.weaponType === type)]),
+);
+
 const battleChoices = computed(() => {
   const result: BattleChoice[] = [];
+  if (requiredEssenceStats.value.length === 0) return result;
   // 枚举所有能量淤积点
   for (const { battleId, battleName, secondaryStats, skillStats } of Object.values(
     energyAlluviums,
@@ -650,7 +683,7 @@ const battleChoices = computed(() => {
         for (const {
           weaponId,
           stats: { attribute, secondary, skill },
-        } of Object.values(weapons)) {
+        } of sortedWeapons) {
           if (
             attribute &&
             selectedAttribute.includes(attribute) &&
@@ -696,7 +729,7 @@ const battleChoices = computed(() => {
         for (const {
           weaponId,
           stats: { attribute, secondary, skill },
-        } of Object.values(weapons)) {
+        } of sortedWeapons) {
           if (
             attribute &&
             selectedAttribute.includes(attribute) &&

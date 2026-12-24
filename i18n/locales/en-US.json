@@ -491,6 +491,9 @@
     "tools": {
       "essenceCalculator": {
         "title": "Essence Planner",
+        "reset": "Reset Essence Planner",
+        "confirmReset": "Clear your essence requirements and restore the default location and avatar settings? Other tools will keep their data.",
+        "resetFailed": "Some planner settings could not be removed. Check your browser’s storage permissions.",
         "settings": "Settings",
         "demandSet": "Select Essences",
         "demandSetDescription": "Essence order does not affect the results. If you want to prioritize farming a specific essence, please only select that one.",

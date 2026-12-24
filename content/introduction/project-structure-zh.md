@@ -187,6 +187,7 @@ ef-frontend-v1/
 │       │   └── pack.ts           # 礼包数据工具
 │       ├── autoFontSizing.ts     # 按容器宽度自适应字号
 │       ├── browserStorage.ts     # 浏览器存储访问与失败提示
+│       ├── essenceStorage.ts     # 基质规划器存储键与独立重置
 │       ├── combinatoricUtil.ts   # 组合数学工具函数
 │       ├── dateUtil.ts           # 日期工具函数
 │       ├── gacha-calculator.ts   # 攒抽计算公共逻辑
@@ -209,6 +210,7 @@ ef-frontend-v1/
 │   ├── utils/                    # 公共工具函数（多语言、JSON 读取等）
 │   └── tsconfig.json             # 脚本 TypeScript 配置
 ├── tests/                        # 回归测试
+│   ├── client-recovery.test.ts    # 基质存档迁移及错误报告用例
 │   ├── gacha-luck.test.ts         # 限定寻访概率与分位用例
 │   └── gacha-tags.test.ts         # 抽卡标签判定用例
 ├── .github/                      # GitHub 配置
