@@ -27,6 +27,7 @@
     "@vueuse/core": "^14.2.1",
     "better-sqlite3": "^12.4.1",
     "color": "^5.0.3",
+    "core-js": "^3.48.0",
     "crypto-js": "^4.2.0",
     "echarts": "5.0.0",
     "fuse.js": "^7.1.0",
