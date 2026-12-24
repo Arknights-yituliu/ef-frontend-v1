@@ -80,14 +80,19 @@ let generation = 0;
 onBeforeUnmount(() => {
   generation++;
 });
-watch(uid, () => {
-  generation++;
-  entries.value = [];
-  account.value = '';
-  roles.value = [];
-  error.value = '';
-  loading.value = false;
-});
+watch(
+  [uid, isLoggedIn],
+  () => {
+    generation++;
+    entries.value = [];
+    account.value = '';
+    roles.value = [];
+    error.value = '';
+    loading.value = false;
+    if (import.meta.client && isLoggedIn.value) void sync('list');
+  },
+  { immediate: true },
+);
 async function sync(action: 'list' | 'read') {
   if (!isLoggedIn.value) {
     openLoginDialog();
@@ -105,7 +110,9 @@ async function sync(action: 'list' | 'read') {
         .map((r) => ({
           title: [r.nickName, r.roleId].filter(Boolean).join(' · '),
           value: r.roleId,
-        }));
+          importedAt: Date.parse(r.updateTime) || Date.parse(r.createTime ?? '') || 0,
+        }))
+        .toSorted((a, b) => b.importedAt - a.importedAt);
       if (!roles.value.some((r) => r.value === account.value)) {
         account.value = roles.value[0]?.value ?? '';
         entries.value = [];
