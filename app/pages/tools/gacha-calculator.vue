@@ -1729,10 +1729,14 @@ function loadingUserConfig() {
       }
       const displayPoolOptionsState = normalizePanelState(localConfig.displayPoolOptions);
       if (displayPoolOptionsState) {
-        displayPoolOptions.value = displayPoolOptionsState.filter((poolName) => {
+        const visiblePools = displayPoolOptionsState.filter((poolName) => {
           const option = poolOptions.value.find((poolOption) => poolOption.name === poolName);
           return option !== undefined && isPoolVisibleAt(option);
         });
+        // 已保存的卡池全部过期时，保留初始化时按最新排期生成的选项。
+        if (visiblePools.length > 0) {
+          displayPoolOptions.value = visiblePools;
+        }
       }
 
       // 恢复氪金资源配置（含卡池专属礼包），逐字段规整后回填

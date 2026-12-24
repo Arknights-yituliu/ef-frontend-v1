@@ -239,5 +239,20 @@
     "narrative": true,
     "poolMembers": ["小刻"],
     "skipReward": false
+  },
+  {
+    "poolName": "洛茜复刻",
+    "character": "洛茜复刻",
+    "poolStart": "2026/12/16 12:00:00",
+    "poolEnd": "2027/01/07 12:00:00",
+    "poolDateStr": "1216-0107",
+    "versionStart": "2026/11/25 12:00:00",
+    "versionEnd": "2027/01/07 12:00:00",
+    "version": "穿越甚大蘑境与你相逢",
+    "poolPackId": "",
+    "combatDrills": false,
+    "narrative": false,
+    "poolMembers": ["洛茜复刻"],
+    "skipReward": true
   }
 ]
