@@ -57,8 +57,8 @@ const { t } = useI18n();
 const { theme } = useTheme();
 const siteName = t('layout.siteName');
 
-/** 边栏是否展开 */
-const drawer = ref(true);
+/** 交给导航组件按屏幕宽度决定初始状态，避免手机直达时遮住页面。 */
+const drawer = ref<boolean | null>(null);
 
 /** 反馈组件是否打开 */
 const isFeedbackOpen = ref(false);
