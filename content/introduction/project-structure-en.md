@@ -138,7 +138,7 @@ ef-frontend-v1/
 │       └── en-US.json            # English (US) translation file
 ├── custom/                       # Custom files, for config not auto-recognized by Nuxt
 │   ├── config/                   # Custom config
-│   │   └── base-url.ts           # Base URL configuration (incl. UserCenter base URL and client id)
+│   │   └── base-url.ts           # BackEndV3 page view reporting and UserCenter configuration
 │   ├── core/                     # Core game data files
 │   │   ├── gacha/                # Gacha data subdirectory
 │   │   ├── items.ts              # Item data
