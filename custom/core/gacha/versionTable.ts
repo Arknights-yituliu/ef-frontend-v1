@@ -71,6 +71,13 @@ const versionTable: VersionTableItem[] = [
     colorOpacity: 'rgba(247, 240, 221, 0.3)',
     version: '穿越甚大蘑境与你相逢',
   },
+  {
+    start: new Date('2027/01/07 12:00:00'),
+    end: new Date('2027/02/18 12:00:00'),
+    primaryColor: 'rgba(193, 56, 89, 1)',
+    colorOpacity: 'rgba(193, 56, 89, 0.3)',
+    version: '2.0（暂定）',
+  },
 ];
 
 export { versionTable };

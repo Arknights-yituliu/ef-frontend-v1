@@ -156,6 +156,8 @@ export type PoolOption = {
  * 每条记录直接对应攒抽计算器中的一个卡池选项
  */
 export type PoolSchedule = {
+  /** 仅展示排期，不允许选择该卡池 */
+  disabled?: boolean;
   /** 卡池名称 */
   poolName: string;
   /** 卡池角色名 */

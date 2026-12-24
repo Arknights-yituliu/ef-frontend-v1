@@ -111,7 +111,7 @@ function createPoolOption(schedule: PoolSchedule): PoolOption {
     dateText: schedule.poolDateStr,
     type: schedule.poolName,
     poolMembers,
-    disabled: false,
+    disabled: schedule.disabled ?? false,
   };
 }
 
@@ -632,6 +632,11 @@ async function captureLeftPanelScreenshot(target: LeftPanelScreenshotTargetValue
   await captureGachaCalculatorScreenshot(element, label, `left-${target}`);
 }
 
+// 开发模式下保留手动选择「所有版本」的入口。
+function isPoolDisabled(option: PoolOption) {
+  return option.disabled && !(currentMode.value === 'dev' && option.type === '所有版本');
+}
+
 /**
  * 选择卡池
  * 切换后同步到用户配置、刷新寻访情报书名称并重新计算奖励
@@ -639,7 +644,7 @@ async function captureLeftPanelScreenshot(target: LeftPanelScreenshotTargetValue
  * @param option 卡池选项
  * */
 function selectedPool(option: PoolOption): void {
-  if ('敬请期待' === option.name) {
+  if (isPoolDisabled(option)) {
     return;
   }
   currentPool.value = option;
@@ -2597,7 +2602,7 @@ async function resetGachaCalculator(): Promise<void> {
 
   // 恢复默认显示的卡池，并清除旧配置中残留的计算状态
   displayPoolOptions.value = poolOptions.value
-    .filter((option) => !option.disabled && isPoolVisibleAt(option))
+    .filter((option) => option.poolMembers.length > 0 && isPoolVisibleAt(option))
     .map((option) => option.name);
   gachaCalculatorUserConfig.value.existingResource = {
     originiumRecharge: 0,
@@ -2765,13 +2770,15 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
               <v-btn
                 v-for="option in poolOptions"
                 v-show="
-                  displayPoolOptions.includes(option.name) &&
-                  (currentMode === 'dev' || isPoolVisibleAt(option))
+                  currentMode === 'dev'
+                    ? displayPoolOptions.includes(option.name)
+                    : option.poolMembers.length > 0 && isPoolVisibleAt(option)
                 "
                 :key="option.name"
                 class="gacha-calculator-pool-btn"
                 :class="{ 'gacha-calculator-pool-btn-active': currentPool.name === option.name }"
                 color="rgb(33, 150, 243)"
+                :disabled="isPoolDisabled(option)"
                 @click="selectedPool(option)"
               >
                 <span class="gacha-calculator-pool-btn-name">{{ option.name }}</span>
@@ -4125,6 +4132,17 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
   color: #ffffff !important;
   background: rgb(33, 150, 243) !important;
   border-color: rgb(33, 150, 243);
+}
+
+.gacha-calculator-pool-btn:disabled {
+  color: #717171 !important;
+  background: #f8f8f8 !important;
+  border-color: #ededed;
+  opacity: 1;
+}
+
+.gacha-calculator-pool-btn:disabled .gacha-calculator-pool-btn-date {
+  opacity: 1;
 }
 
 .gacha-calculator-pool-btn-name,

@@ -254,5 +254,37 @@
     "narrative": false,
     "poolMembers": ["洛茜复刻"],
     "skipReward": true
+  },
+  {
+    "poolName": "华法琳",
+    "disabled": true,
+    "character": "华法琳",
+    "poolStart": "2027/01/07 12:00:00",
+    "poolEnd": "2027/01/28 12:00:00",
+    "poolDateStr": "待定",
+    "versionStart": "2027/01/07 12:00:00",
+    "versionEnd": "2027/02/18 12:00:00",
+    "version": "2.0（暂定）",
+    "poolPackId": "",
+    "combatDrills": true,
+    "narrative": true,
+    "poolMembers": ["华法琳"],
+    "skipReward": false
+  },
+  {
+    "poolName": "南契",
+    "disabled": true,
+    "character": "南契",
+    "poolStart": "2027/01/28 12:00:00",
+    "poolEnd": "2027/02/18 12:00:00",
+    "poolDateStr": "待定",
+    "versionStart": "2027/01/07 12:00:00",
+    "versionEnd": "2027/02/18 12:00:00",
+    "version": "2.0（暂定）",
+    "poolPackId": "",
+    "combatDrills": true,
+    "narrative": true,
+    "poolMembers": ["南契"],
+    "skipReward": false
   }
 ]
