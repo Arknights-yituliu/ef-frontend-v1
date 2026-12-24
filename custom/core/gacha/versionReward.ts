@@ -54,34 +54,24 @@ rawVersionReward.push(authorityLevelUpReward.value, ...permanentRewardTable.valu
 const currentVersionReward = ref<Reward[]>([]);
 const currentVersionRewardTotal = ref<RewardStatisticsResultDetail[]>([]);
 function getVersionReward(version: VersionTableItem) {
-  const daysDiff = calculateDaysDifference(version.start, version.end);
+  const { rewards, totals } = buildVersionReward(version);
+  currentVersionReward.value = rewards;
+  currentVersionRewardTotal.value = totals;
+}
 
-  currentVersionRewardTotal.value = [];
-  currentVersionReward.value = [];
-  let dailyReward: Reward[] = [];
-
-  dailyReward = createVersionDailyReward(version.start, version.end, version.version);
-
-  currentVersionReward.value.push(...dailyReward);
-
-  for (const reward of rawVersionReward) {
-    if (version.version === reward.version) {
-      currentVersionReward.value.push(reward);
-    }
-  }
-
-  const result1 = calculateRewardTotal('零氪', currentVersionReward.value, []);
-  const result2 = calculateRewardTotal('月卡', currentVersionReward.value, [
-    _createMonthlyPackReward(daysDiff),
-  ]);
-  const result3 = calculateRewardTotal('月卡+通行证', currentVersionReward.value, [
-    _createMonthlyPackReward(daysDiff),
-    _createBattlePassReward(),
-  ]);
-
-  currentVersionRewardTotal.value.push(result1, result2, result3);
-
-  // 计算并设置高度
+/** 获取指定版本的明细和各档汇总，不切换单版本作图页的选中版本。 */
+export function buildVersionReward({ start, end, version }: VersionTableItem) {
+  const rewards = [
+    ...createVersionDailyReward(start, end, version),
+    ...rawVersionReward.filter((reward) => reward.version === version),
+  ];
+  const monthlyPack = _createMonthlyPackReward(calculateDaysDifference(start, end));
+  const totals = [
+    calculateRewardTotal('零氪', rewards, []),
+    calculateRewardTotal('月卡', rewards, [monthlyPack]),
+    calculateRewardTotal('月卡+通行证', rewards, [monthlyPack, _createBattlePassReward()]),
+  ];
+  return { rewards, totals };
 }
 
 function calculateRewardTotal(
