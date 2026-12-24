@@ -396,11 +396,11 @@ function persistShopSoldOutItemKeys(shopId: string): void {
   const keys = soldOutItemKeysByShop.value[shopId] ?? [];
 
   if (keys.length === 0) {
-    localStorage.removeItem(storageKey);
+    safeStorage.removeItem(storageKey);
     return;
   }
 
-  localStorage.setItem(storageKey, JSON.stringify(keys));
+  safeStorage.setItem(storageKey, JSON.stringify(keys));
 }
 
 function loadSoldOutItemKeysFromStorage(): void {
@@ -411,7 +411,7 @@ function loadSoldOutItemKeysFromStorage(): void {
   const nextState: Record<string, string[]> = {};
 
   for (const shop of allShops) {
-    const savedValue = localStorage.getItem(getShopSoldOutStorageKey(shop.shopId));
+    const savedValue = safeStorage.getItem(getShopSoldOutStorageKey(shop.shopId));
     if (!savedValue) {
       continue;
     }

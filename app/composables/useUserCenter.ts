@@ -98,9 +98,9 @@ export function useUserCenter() {
     token.value = '';
     uid.value = '';
     profile.value = null;
-    if (import.meta.client && localStorage.getItem(UC_TOKEN_KEY) === previousToken) {
-      localStorage.removeItem(UC_TOKEN_KEY);
-      localStorage.removeItem(UC_UID_KEY);
+    if (import.meta.client && safeStorage.getItem(UC_TOKEN_KEY) === previousToken) {
+      safeStorage.removeItem(UC_TOKEN_KEY);
+      safeStorage.removeItem(UC_UID_KEY);
     }
   }
 
@@ -112,8 +112,8 @@ export function useUserCenter() {
     token.value = loginVO.token;
     uid.value = loginVO.uid ? String(loginVO.uid) : '';
     if (import.meta.client) {
-      localStorage.setItem(UC_TOKEN_KEY, token.value);
-      localStorage.setItem(UC_UID_KEY, uid.value);
+      safeStorage.setItem(UC_TOKEN_KEY, token.value);
+      safeStorage.setItem(UC_UID_KEY, uid.value);
     }
   }
 
@@ -123,8 +123,8 @@ export function useUserCenter() {
       return;
     }
     hasRestored.value = true;
-    token.value = localStorage.getItem(UC_TOKEN_KEY) || '';
-    uid.value = localStorage.getItem(UC_UID_KEY) || '';
+    token.value = safeStorage.getItem(UC_TOKEN_KEY) || '';
+    uid.value = safeStorage.getItem(UC_UID_KEY) || '';
   }
 
   /**

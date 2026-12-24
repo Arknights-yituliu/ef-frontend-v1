@@ -335,11 +335,11 @@ function persistHiddenPackIds() {
   }
 
   if (hiddenPackIds.value.length === 0) {
-    localStorage.removeItem(hiddenPackStorageKey);
+    safeStorage.removeItem(hiddenPackStorageKey);
     return;
   }
 
-  localStorage.setItem(hiddenPackStorageKey, JSON.stringify(hiddenPackIds.value));
+  safeStorage.setItem(hiddenPackStorageKey, JSON.stringify(hiddenPackIds.value));
 }
 
 function loadHiddenPackIds() {
@@ -347,7 +347,7 @@ function loadHiddenPackIds() {
     return;
   }
 
-  const savedValue = localStorage.getItem(hiddenPackStorageKey);
+  const savedValue = safeStorage.getItem(hiddenPackStorageKey);
   if (!savedValue) {
     return;
   }
@@ -368,7 +368,7 @@ function loadHiddenPackIds() {
         (categorySorting.get(b) ?? Number.MAX_SAFE_INTEGER),
     );
   } catch {
-    localStorage.removeItem(hiddenPackStorageKey);
+    safeStorage.removeItem(hiddenPackStorageKey);
   }
 }
 

@@ -719,7 +719,7 @@ const gachaCalculatorUserConfig = ref<GachaCalculatorUserConfig>({
  * 将当前配置序列化后写入 localStorage
  * */
 function saveGachaCalculatorUserConfig() {
-  localStorage.setItem(
+  safeStorage.setItem(
     GACHA_CALCULATOR_USER_CONFIG_KEY,
     JSON.stringify(gachaCalculatorUserConfig.value),
   );
@@ -1710,7 +1710,7 @@ function normalizePanelState(value: unknown): string[] | undefined {
  * 从 localStorage 读取并逐字段规整后回填到各响应式状态，异常时仅打印错误
  */
 function loadingUserConfig() {
-  const localConfigStr = localStorage.getItem(GACHA_CALCULATOR_USER_CONFIG_KEY);
+  const localConfigStr = safeStorage.getItem(GACHA_CALCULATOR_USER_CONFIG_KEY);
   if (localConfigStr) {
     try {
       const localConfig = JSON.parse(localConfigStr) as GachaCalculatorUserConfig & {
@@ -2090,10 +2090,10 @@ function initSummaryPanelHeightObserver() {
 onMounted(() => {
   initPoolOptions();
   // 需在加载配置前判断本地是否已有配置，用于决定是否套用默认版本选择
-  const hasStoredUserConfig = localStorage.getItem(GACHA_CALCULATOR_USER_CONFIG_KEY) !== null;
+  const hasStoredUserConfig = safeStorage.getItem(GACHA_CALCULATOR_USER_CONFIG_KEY) !== null;
   loadingUserConfig();
   oneTimeRewardNoticeDismissed.value =
-    window.localStorage.getItem(ONE_TIME_REWARD_NOTICE_DISMISSED_KEY) === 'true';
+    safeStorage.getItem(ONE_TIME_REWARD_NOTICE_DISMISSED_KEY) === 'true';
   syncAuthorityLevelUpReward();
   const gachaCalculatorPieChart: HTMLElement | null = document.querySelector(
     '#gacha-calculator-pie-chart',
@@ -2538,7 +2538,7 @@ const oneTimeRewardNoticeDismissed = ref(false);
  */
 function dismissOneTimeRewardNotice(): void {
   oneTimeRewardNoticeDismissed.value = true;
-  window.localStorage.setItem(ONE_TIME_REWARD_NOTICE_DISMISSED_KEY, 'true');
+  safeStorage.setItem(ONE_TIME_REWARD_NOTICE_DISMISSED_KEY, 'true');
 }
 
 /**
@@ -2571,7 +2571,7 @@ function initializeDefaultVersionSelection(): void {
  */
 async function resetGachaCalculator(): Promise<void> {
   oneTimeRewardNoticeDismissed.value = false;
-  window.localStorage.removeItem(ONE_TIME_REWARD_NOTICE_DISMISSED_KEY);
+  safeStorage.removeItem(ONE_TIME_REWARD_NOTICE_DISMISSED_KEY);
 
   // 清空库存、情报书和所有氪金资源
   existingResource.value.originiumRecharge = 0;

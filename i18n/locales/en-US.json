@@ -1,4 +1,5 @@
 {
+  "storageWarning": "Browser storage is blocked or full. You can continue, but some changes may not be saved. Check site permissions and available space.",
   "gachaIncome": {
     "efRole": "Linked EF role",
     "unbound": "No matching linked EF role. Import the corresponding profile or pull history and check the UID and server.",

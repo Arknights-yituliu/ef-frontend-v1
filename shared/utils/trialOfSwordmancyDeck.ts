@@ -73,7 +73,9 @@ export function 是有效牌库数据(value: unknown, deckLength: number = 5): v
 /**
  * 读取本地牌库数据，若牌库已轮换则自动更新为当前牌库的 deck
  */
-export function 读取本地牌库数据(storage: Storage): 牌库数据类 {
+export function 读取本地牌库数据(
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+): 牌库数据类 {
   const 当前deck = 获取当前牌库Deck();
   const 当前时间戳 = Date.now();
 
@@ -119,7 +121,10 @@ export function 读取本地牌库数据(storage: Storage): 牌库数据类 {
   return fallback;
 }
 
-export function 写入本地牌库数据(storage: Storage, data: 牌库数据类): void {
+export function 写入本地牌库数据(
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+  data: 牌库数据类,
+): void {
   storage.setItem(
     牌库数据存储Key,
     JSON.stringify({

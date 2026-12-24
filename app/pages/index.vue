@@ -105,7 +105,7 @@ const favorites = ref<Set<string>>(new Set());
 
 // 从 localStorage 加载收藏状态
 function loadFavorites() {
-  const saved = localStorage.getItem('homeFavorites');
+  const saved = safeStorage.getItem('homeFavorites');
   if (saved) {
     try {
       favorites.value = new Set(JSON.parse(saved));
@@ -118,7 +118,7 @@ function loadFavorites() {
 
 // 保存收藏状态到 localStorage
 function saveFavorites() {
-  localStorage.setItem('homeFavorites', JSON.stringify([...favorites.value]));
+  safeStorage.setItem('homeFavorites', JSON.stringify([...favorites.value]));
 }
 
 // 检查卡片是否被收藏

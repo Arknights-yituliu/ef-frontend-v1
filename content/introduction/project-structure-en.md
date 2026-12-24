@@ -182,6 +182,7 @@ ef-frontend-v1/
 │       │   ├── manifest.ts       # Game data version lookup
 │       │   └── pack.ts           # Pack data utility
 │       ├── autoFontSizing.ts     # Fit font size to container width
+│       ├── browserStorage.ts     # Browser storage access and failure notification
 │       ├── combinatoricUtil.ts   # Combinatoric utility functions
 │       ├── dateUtil.ts           # Date utility functions
 │       ├── gacha-calculator.ts   # Shared gacha calculator logic

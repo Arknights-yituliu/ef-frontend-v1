@@ -125,7 +125,7 @@ export function useHomeBookmarks() {
       version: STORAGE_VERSION,
       bookmarks: bookmarks.value,
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(storage));
+    safeStorage.setItem(STORAGE_KEY, JSON.stringify(storage));
   }
 
   function loadBookmarks(): void {
@@ -134,7 +134,7 @@ export function useHomeBookmarks() {
     }
 
     hasLoaded.value = true;
-    const savedValue = localStorage.getItem(STORAGE_KEY);
+    const savedValue = safeStorage.getItem(STORAGE_KEY);
     if (!savedValue) {
       bookmarks.value = [];
       return;

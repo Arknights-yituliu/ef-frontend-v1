@@ -725,7 +725,7 @@ function 保存牌库数据(deck: number[], updatedAt: number = Date.now()): voi
   牌库数据.value = data;
 
   if (import.meta.client) {
-    写入本地牌库数据(localStorage, data);
+    写入本地牌库数据(safeStorage, data);
   }
 }
 
@@ -744,7 +744,7 @@ function 保存页面状态(): void {
     return;
   }
 
-  写入选剑演武页面状态(localStorage, 生成页面状态快照());
+  写入选剑演武页面状态(safeStorage, 生成页面状态快照());
 }
 
 function 应用页面状态(): void {
@@ -754,7 +754,7 @@ function 应用页面状态(): void {
 
   正在恢复页面状态 = true;
   try {
-    const saved = 读取选剑演武页面状态(localStorage);
+    const saved = 读取选剑演武页面状态(safeStorage);
     演武平台等级.value = saved.演武平台等级;
     数据溢出模式值.value = saved.数据溢出模式值;
     Object.assign(输入, saved.输入);
@@ -775,7 +775,7 @@ onMounted(() => {
     return;
   }
 
-  const data = 读取本地牌库数据(localStorage);
+  const data = 读取本地牌库数据(safeStorage);
   设置牌库数据(data.deck, data.updatedAt);
   应用页面状态();
   window.addEventListener('pagehide', 处理页面隐藏);

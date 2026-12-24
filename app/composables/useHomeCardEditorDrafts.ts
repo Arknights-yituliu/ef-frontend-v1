@@ -130,7 +130,7 @@ export function useHomeCardEditorDrafts() {
     }
 
     hasLoaded.value = true;
-    const rawStorage = localStorage.getItem(STORAGE_KEY);
+    const rawStorage = safeStorage.getItem(STORAGE_KEY);
     if (!rawStorage) {
       drafts.value = [];
       return;

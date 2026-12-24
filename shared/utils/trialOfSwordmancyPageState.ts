@@ -82,7 +82,9 @@ function 规范化页面状态(value: unknown): 选剑演武页面状态数据 |
   };
 }
 
-export function 读取选剑演武页面状态(storage: Storage): 选剑演武页面状态数据 {
+export function 读取选剑演武页面状态(
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+): 选剑演武页面状态数据 {
   try {
     const saved = storage.getItem(选剑演武页面状态存储Key);
     if (saved) {
@@ -100,6 +102,9 @@ export function 读取选剑演武页面状态(storage: Storage): 选剑演武�
   return fallback;
 }
 
-export function 写入选剑演武页面状态(storage: Storage, data: 选剑演武页面状态数据): void {
+export function 写入选剑演武页面状态(
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+  data: 选剑演武页面状态数据,
+): void {
   storage.setItem(选剑演武页面状态存储Key, JSON.stringify(复制页面状态(data)));
 }

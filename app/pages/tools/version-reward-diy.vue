@@ -225,77 +225,21 @@ const rewardItemGroupStyle = computed(() => ({
 
 // 组件挂载时从localStorage读取保存的数据
 onMounted(() => {
-  console.log('=== onMounted 开始执行 ===');
-
-  // 检查localStorage是否可用
-  if (typeof localStorage !== 'undefined') {
-    console.log('localStorage 可用');
-    try {
-      // 读取图片
-      const hasImage = localStorage.getItem('version-reward-kv-image');
-      console.log(
-        '从localStorage读取的图片:',
-        hasImage ? `找到图片 (长度: ${hasImage.length})` : '未找到图片',
-      );
-
-      if (hasImage) {
-        console.log('更新kvImage');
-        controlPanel.value.kvImage = hasImage;
-        console.log('当前kvImage值的前50个字符:', controlPanel.value.kvImage.slice(0, 50));
-      } else {
-        console.log('localStorage中没有保存的图片，使用默认图片');
-      }
-
-      // 读取标题
-      const savedTitle = localStorage.getItem('version-reward-title');
-      if (savedTitle) {
-        console.log('读取到标题:', savedTitle);
-        controlPanel.value.title = savedTitle;
-      }
-
-      // 读取其他说明
-      const savedOtherInfo = localStorage.getItem('version-reward-other-info');
-      if (savedOtherInfo) {
-        console.log('读取到其他说明:', savedOtherInfo);
-        controlPanel.value.otherInfo = savedOtherInfo;
-      }
-    } catch (error) {
-      console.error('从localStorage读取数据失败:', error);
-    }
-  } else {
-    console.warn('localStorage 不可用');
-  }
-
-  console.log('=== onMounted 执行结束 ===');
+  const image = safeStorage.getItem('version-reward-kv-image');
+  const title = safeStorage.getItem('version-reward-title');
+  const info = safeStorage.getItem('version-reward-other-info');
+  if (image) controlPanel.value.kvImage = image;
+  if (title) controlPanel.value.title = title;
+  if (info) controlPanel.value.otherInfo = info;
 });
 
-// 监听控制台数据变化，自动保存到localStorage
 watch(
   () => controlPanel.value.title,
-  (newValue) => {
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem('version-reward-title', newValue);
-        console.log('✓ 标题已保存到localStorage');
-      } catch (error) {
-        console.error('✗ 保存标题到localStorage失败:', error);
-      }
-    }
-  },
+  (value) => safeStorage.setItem('version-reward-title', value),
 );
-
 watch(
   () => controlPanel.value.otherInfo,
-  (newValue) => {
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem('version-reward-other-info', newValue);
-        console.log('✓ 其他说明已保存到localStorage');
-      } catch (error) {
-        console.error('✗ 保存其他说明到localStorage失败:', error);
-      }
-    }
-  },
+  (value) => safeStorage.setItem('version-reward-other-info', value),
 );
 
 function resetRewardItemGroupHeight() {

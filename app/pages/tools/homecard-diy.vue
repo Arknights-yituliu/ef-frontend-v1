@@ -624,7 +624,7 @@ watch(
 );
 
 onMounted(() => {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = safeStorage.getItem(STORAGE_KEY);
   if (stored) {
     try {
       draft.value = normalizeDraft(JSON.parse(stored));

@@ -23,6 +23,9 @@
     <v-main>
       <div class="main-wrapper">
         <main class="content-container">
+          <v-alert v-if="storageUnavailable" class="ma-3" closable type="warning" variant="tonal">
+            {{ t('storageWarning') }}
+          </v-alert>
           <slot />
         </main>
         <LayoutFooter class="footer" />

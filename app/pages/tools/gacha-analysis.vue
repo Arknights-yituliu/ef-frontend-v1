@@ -839,7 +839,7 @@ function loadCachedRecords(roleId: string): {
   weps: GachaRecord[];
   nickName?: string;
 } {
-  const localData = localStorage.getItem(CACHE_KEY);
+  const localData = safeStorage.getItem(CACHE_KEY);
   if (!localData) return { chars: [], weps: [] };
 
   try {
@@ -921,7 +921,7 @@ function mergeAndSortRecords(oldList: GachaRecord[], newList: GachaRecord[]): Ga
 // 启动时，若本地有缓存则读取缓存，直接进入分析页面
 onMounted(() => {
   const LAST_ROLE_ID_KEY = 'endfield_last_role_id';
-  const lastRoleId = localStorage.getItem(LAST_ROLE_ID_KEY);
+  const lastRoleId = safeStorage.getItem(LAST_ROLE_ID_KEY);
 
   if (lastRoleId) {
     const cached = loadCachedRecords(lastRoleId);
@@ -947,8 +947,8 @@ function goToUpdate() {
 // 确认并清除缓存
 function confirmClearCache() {
   if (confirm('⚠️ 确定要删除所有本地抽卡记录吗？')) {
-    localStorage.removeItem(CACHE_KEY);
-    localStorage.removeItem(LAST_ROLE_ID_KEY);
+    safeStorage.removeItem(CACHE_KEY);
+    safeStorage.removeItem(LAST_ROLE_ID_KEY);
 
     importedName.value = '';
     characterRecords.value = [];
@@ -1428,7 +1428,7 @@ function exportDataToJson() {
   if (characterRecords.value.length === 0 && weaponRecords.value.length === 0) {
     // 如果内存没有，尝试去 localStorage 捞一把
     const CACHE_KEY = 'endfield_gacha_records_v2';
-    const localRaw = localStorage.getItem(CACHE_KEY);
+    const localRaw = safeStorage.getItem(CACHE_KEY);
     if (!localRaw) {
       alert('当前没有可导出的数据，请先更新或获取数据');
       return;

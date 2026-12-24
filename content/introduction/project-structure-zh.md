@@ -186,6 +186,7 @@ ef-frontend-v1/
 │       │   ├── manifest.ts       # 解包数据版本清单解析
 │       │   └── pack.ts           # 礼包数据工具
 │       ├── autoFontSizing.ts     # 按容器宽度自适应字号
+│       ├── browserStorage.ts     # 浏览器存储访问与失败提示
 │       ├── combinatoricUtil.ts   # 组合数学工具函数
 │       ├── dateUtil.ts           # 日期工具函数
 │       ├── gacha-calculator.ts   # 攒抽计算公共逻辑
