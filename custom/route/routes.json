@@ -93,6 +93,12 @@
         "vuetifyIcon": "mdi-gift-outline"
       },
       {
+        "i18nKey": "versionRewardHorizontal",
+        "nameKey": "menu.versionRewardHorizontal",
+        "routePath": "/tools/version-reward-horizontal",
+        "vuetifyIcon": "mdi-view-column-outline"
+      },
+      {
         "i18nKey": "essenceCalculator",
         "nameKey": "menu.essenceCalculator",
         "routePath": "/tools/essence-calculator",

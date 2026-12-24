@@ -113,7 +113,9 @@ ef-frontend-v1/
 │   │   ├── tools/                # Tool pages
 │   │   │   ├── activity-rewards.vue # Gacha rewards from events, missions, exploration and dailies
 │   │   │   ├── gacha-income.vue # Endfield currency history and sync
-│   │   │   └── skland-endfield.vue # Skland Endfield character data page
+│   │   │   ├── skland-endfield.vue # Skland Endfield character data page
+│   │   │   ├── version-reward-diy.vue # Single-version reward graphics
+│   │   │   └── version-reward-horizontal.vue # Horizontal gallery of version rewards
 │   │   └── user/                 # User-related pages
 │   │       └── center.vue        # Account center (hidden route /user/center)
 │   └── plugins/                  # Plugins directory

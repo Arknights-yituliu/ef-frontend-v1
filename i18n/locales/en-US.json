@@ -42,6 +42,7 @@
     "tools": "Tools",
     "gachaCalculator": "Gacha Calculator",
     "activityRewards": "Gacha Rewards",
+    "versionRewardHorizontal": "Version Rewards Comparison",
     "essenceCalculator": "Essence Planner",
     "giftCalculator": "Gift Search",
     "quantitativeCalculator": "Production Line Quantitative Calculator",
@@ -515,6 +516,12 @@
         "showCharWeapon": "Show Character's Recommended Weapon",
         "charWeaponTooltip": "From in-game weapon recommendations, based on the first item in 'Skill Fitting'. For reference only.",
         "foresight": "Foresight"
+      },
+      "versionRewardHorizontal": {
+        "description": "Browse reward graphics for each version, including individual rewards and total pulls.",
+        "empty": "No version rewards to display.",
+        "previous": "Previous version",
+        "next": "Next version"
       },
       "activityRewards": {
         "description": "Browse mission, exploration, event and daily rewards by category, version, availability and expiration. See resource totals and limited pulls.",
