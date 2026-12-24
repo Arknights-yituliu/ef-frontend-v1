@@ -37,32 +37,34 @@
               </template>
               返回首页
             </v-btn>
-            <v-btn
-              class="repair-btn"
-              size="large"
-              variant="outlined"
-              @click="showRepairDialog = true"
-            >
+            <v-btn class="repair-btn" size="large" variant="outlined" @click="openRepairDialog">
               <template #prepend>
                 <v-icon icon="mdi-wrench-outline" />
               </template>
-              尝试修复
+              清除缓存
             </v-btn>
           </div>
         </div>
       </div>
 
       <!-- 修复确认对话框 -->
-      <v-dialog v-model="showRepairDialog" content-class="repair-dialog-wrapper" max-width="480px">
+      <v-dialog
+        v-model="showRepairDialog"
+        content-class="repair-dialog-wrapper"
+        max-width="480px"
+        :persistent="isPurging"
+      >
         <v-card class="repair-card">
           <!-- 头部 -->
           <div class="repair-header">
             <div class="repair-header-left">
               <v-icon class="repair-header-icon" icon="mdi-wrench-outline" size="18" />
-              <span class="repair-header-title">尝试修复 / ATTEMPT REPAIR</span>
+              <span class="repair-header-title">清除本站缓存</span>
             </div>
             <v-btn
+              aria-label="关闭"
               class="repair-close-btn"
+              :disabled="isPurging"
               icon="mdi-close"
               size="small"
               variant="text"
@@ -75,7 +77,7 @@
           <!-- 正文 -->
           <div class="repair-body">
             <p class="repair-msg">
-              尝试清空本地存储或许能解决部分显示异常或运行时故障。 如果问题仍然存在，欢迎提交<button
+              清除本站的内容和资源缓存后，页面会自动刷新。如果问题仍然存在，欢迎提交<button
                 class="feedback-link"
                 type="button"
                 @click="showFeedbackModal = true"
@@ -84,15 +86,26 @@
               >，我们将协助您进一步排查。
             </p>
 
-            <div class="repair-warning">
+            <v-checkbox
+              v-model="resetSiteData"
+              density="compact"
+              :disabled="isPurging"
+              hide-details
+              label="同时清空本站所有本地数据"
+            />
+            <div v-if="resetSiteData" class="repair-warning">
               <div class="repair-warning-header">
                 <v-icon class="repair-warning-icon" icon="mdi-alert-outline" size="16" />
-                <span class="repair-warning-label">请注意</span>
+                <span class="repair-warning-label">清空后无法恢复</span>
               </div>
               <p class="repair-warning-text">
-                此操作将清空终末地一图流的本地存储数据，包括攒抽计算器、基质规划器等工具保存的个人设置。此操作不会影响其他网站，亦不会删除您的其他浏览器数据。
+                你将退出登录，本站保存在此浏览器中的抽卡记录、收藏、草稿和工具设置都会被删除。请先备份重要数据。云端数据不受影响。
               </p>
             </div>
+            <p v-else class="repair-warning-text">保留登录状态、抽卡记录、收藏、草稿和工具设置。</p>
+            <p v-if="repairError" class="text-error text-body-2 mt-3" role="alert">
+              {{ repairError }}
+            </p>
           </div>
 
           <v-divider class="repair-divider" />
@@ -116,7 +129,7 @@
               <template #prepend>
                 <v-icon icon="mdi-delete-sweep" />
               </template>
-              确认清空并刷新页面
+              {{ resetSiteData ? '清空全部数据并刷新' : '清除缓存并刷新' }}
             </v-btn>
           </div>
         </v-card>
@@ -153,25 +166,66 @@ const props = defineProps({
 });
 
 const { theme } = useTheme();
+const languageCookie = useCookie('i18n_redirected');
 
 // 修复对话框状态
 const showRepairDialog = ref(false);
 const showFeedbackModal = ref(false);
 const isPurging = ref(false);
 
-function handleRepair() {
+const resetSiteData = ref(false);
+const repairError = ref('');
+
+function openRepairDialog() {
+  resetSiteData.value = false;
+  repairError.value = '';
+  showRepairDialog.value = true;
+}
+
+async function handleRepair() {
+  if (isPurging.value) return;
   isPurging.value = true;
-  // 小延迟让 UI 更新后再执行阻塞操作
-  setTimeout(() => {
+  repairError.value = '';
+  const failures: string[] = [];
+
+  async function clearStorage(name: string, clear: () => void | Promise<void>) {
     try {
-      localStorage.clear();
-      showRepairDialog.value = false;
-      isPurging.value = false;
-      window.location.reload();
+      await clear();
     } catch {
-      isPurging.value = false;
+      failures.push(name);
     }
-  }, 300);
+  }
+
+  await clearStorage('资源缓存', async () => {
+    if (!('caches' in window)) return;
+    const names = await window.caches.keys();
+    await Promise.all(names.map((name) => window.caches.delete(name)));
+  });
+
+  if (resetSiteData.value) {
+    await clearStorage('本地数据', () => localStorage.clear());
+    await clearStorage('当前标签页的会话数据', () => sessionStorage.clear());
+    await clearStorage('语言偏好', () => {
+      languageCookie.value = null;
+      return nextTick();
+    });
+  } else {
+    await clearStorage('内容缓存', () => {
+      // Nuxt Content 将压缩的内容和校验值分开存储，需一起清除。
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith('content_collection_') || key.startsWith('content_checksum_')) {
+          localStorage.removeItem(key);
+        }
+      }
+    });
+  }
+
+  isPurging.value = false;
+  if (failures.length > 0) {
+    repairError.value = `未能清除${failures.join('、')}。请检查浏览器的站点存储权限后重试。`;
+    return;
+  }
+  window.location.reload();
 }
 
 // 根据错误码派生展示内容
