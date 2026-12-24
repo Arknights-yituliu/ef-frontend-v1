@@ -13,6 +13,9 @@ export default defineNuxtConfig({
    */
   ssr: false,
 
+  // 由 client-errors 插件统一处理首屏与站内导航的资源重试，避免重复刷新。
+  experimental: { emitRouteChunkError: 'manual' },
+
   /**
    * 站点配置 (site)
    * 提供 site URL 和名称，供 @nuxtjs/seo 模块（sitemap、og:image 等）使用

@@ -123,6 +123,7 @@ ef-frontend-v1/
 │   │   └── user/                 # 用户相关页面
 │   │       └── center.vue        # 个人中心（隐藏路由 /user/center）
 │   └── plugins/                  # 插件目录
+│       ├── client-errors.client.ts # 页面资源重试与可选的前端异常上报
 │       └── vuetify.ts            # Vuetify 插件配置
 ├── content/                      # 文档内容目录，按分类存放中英文后缀 .md 文件
 │   ├── introduction/             # 开发指南文档
@@ -187,6 +188,7 @@ ef-frontend-v1/
 │       │   └── pack.ts           # 礼包数据工具
 │       ├── autoFontSizing.ts     # 按容器宽度自适应字号
 │       ├── browserStorage.ts     # 浏览器存储访问与失败提示
+│       ├── errorReport.ts        # 错误分类与诊断信息脱敏
 │       ├── essenceStorage.ts     # 基质规划器存储键与独立重置
 │       ├── combinatoricUtil.ts   # 组合数学工具函数
 │       ├── dateUtil.ts           # 日期工具函数
@@ -305,6 +307,8 @@ export const useTheme = () => {
 ```
 
 #### `app/plugins/` - 插件目录
+
+页面访问通过 BackEndV3 的 `POST /access-log` 上报。异常上报默认关闭。构建时可将 `VITE_ERROR_REPORT_URL` 设为独立的错误接收端，接收 JSON POST 请求，字段为路由模板、错误分类与类型、可用的脚本位置、浏览器、系统和时间。请勿将此变量指向访问上报接口。
 
 存放 Nuxt 插件，用于在应用启动时执行代码。
 

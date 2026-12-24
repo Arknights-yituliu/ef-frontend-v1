@@ -119,6 +119,7 @@ ef-frontend-v1/
 │   │   └── user/                 # User-related pages
 │   │       └── center.vue        # Account center (hidden route /user/center)
 │   └── plugins/                  # Plugins directory
+│       ├── client-errors.client.ts # Page resource retry and optional error reporting
 │       └── vuetify.ts            # Vuetify plugin configuration
 ├── content/                      # Documentation content directory, organized by category with -zh/-en suffix
 │   ├── introduction/             # Development guide docs
@@ -183,6 +184,7 @@ ef-frontend-v1/
 │       │   └── pack.ts           # Pack data utility
 │       ├── autoFontSizing.ts     # Fit font size to container width
 │       ├── browserStorage.ts     # Browser storage access and failure notification
+│       ├── errorReport.ts        # Error classification and diagnostic redaction
 │       ├── essenceStorage.ts     # Essence Planner storage keys and scoped reset
 │       ├── combinatoricUtil.ts   # Combinatoric utility functions
 │       ├── dateUtil.ts           # Date utility functions
@@ -301,6 +303,8 @@ export const useTheme = () => {
 ```
 
 #### `app/plugins/` - Plugins Directory
+
+Page views go to BackEndV3 via `POST /access-log`. Error reporting is disabled by default. To enable it, set `VITE_ERROR_REPORT_URL` at build time to a separate endpoint that accepts JSON POST requests. Reports contain the route template, error category and type, script location when available, browser, operating system and time. Keep this endpoint separate from page views.
 
 Stores Nuxt plugins used to execute code when the application starts.
 

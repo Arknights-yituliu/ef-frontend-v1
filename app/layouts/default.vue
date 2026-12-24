@@ -62,6 +62,7 @@ const siteName = t('layout.siteName');
 
 /** 交给导航组件按屏幕宽度决定初始状态，避免手机直达时遮住页面。 */
 const drawer = ref<boolean | null>(null);
+const currentError = useError();
 
 /** 反馈组件是否打开 */
 const isFeedbackOpen = ref(false);
@@ -80,6 +81,7 @@ function handleLoginSuccess(): void {
 
 // 根据当前路由查找对应的页面名称
 const pageTitle = computed(() => {
+  if (currentError.value) return String(currentError.value.statusCode || 500);
   for (const primaryItem of menuItems) {
     for (const secondaryItem of primaryItem.children) {
       if (secondaryItem.routePath === route.path && secondaryItem.nameKey) {

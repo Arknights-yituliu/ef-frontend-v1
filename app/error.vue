@@ -27,8 +27,67 @@
           <h3 class="sub-title">{{ errorInfo.subTitle }}</h3>
 
           <div class="description-box">
-            <p class="description-text" v-html="errorInfo.description"></p>
+            <p class="description-text">{{ errorInfo.description }}</p>
           </div>
+
+          <template v-if="errorInfo.code !== 404">
+            <details class="diagnostics">
+              <summary>查看错误详情</summary>
+              <dl>
+                <template v-for="(value, label) in fields" :key="label">
+                  <dt>{{ label }}</dt>
+                  <dd>{{ value }}</dd>
+                </template>
+              </dl>
+              <details v-if="diagnosis.stack">
+                <summary>错误堆栈</summary>
+                <pre>{{ diagnosis.stack }}</pre>
+              </details>
+              <div class="d-flex flex-wrap ga-2 mt-3">
+                <v-btn
+                  prepend-icon="mdi-content-copy"
+                  size="small"
+                  variant="tonal"
+                  @click="copyReport"
+                >
+                  复制错误信息
+                </v-btn>
+                <v-btn
+                  prepend-icon="mdi-message-outline"
+                  size="small"
+                  variant="text"
+                  @click="showFeedbackModal = true"
+                >
+                  提交反馈
+                </v-btn>
+              </div>
+              <p v-if="copyStatus" class="mt-2 text-body-2" role="status">{{ copyStatus }}</p>
+              <textarea
+                v-if="manualCopy"
+                ref="copyArea"
+                aria-label="错误报告"
+                readonly
+                rows="6"
+                :value="reportText"
+              />
+            </details>
+            <v-btn block class="mb-3" prepend-icon="mdi-refresh" variant="tonal" @click="retryPage"
+              >重新加载</v-btn
+            >
+            <v-btn
+              v-if="isPlanner"
+              block
+              class="mb-3"
+              prepend-icon="mdi-restore"
+              variant="text"
+              @click="resetPlanner"
+            >
+              {{ t('page.tools.essenceCalculator.reset') }}
+            </v-btn>
+            <p v-if="resetFailed" class="text-error mb-3" role="alert">
+              {{ t('page.tools.essenceCalculator.resetFailed') }}
+            </p>
+          </template>
 
           <div class="actions">
             <v-btn class="back-btn" size="large" variant="flat" @click="handleBackHome">
@@ -158,6 +217,8 @@
 </template>
 
 <script setup lang="ts">
+import { clientEnvironment, describeClientError } from '#shared/utils/errorReport';
+
 const props = defineProps({
   error: {
     type: Object,
@@ -167,6 +228,54 @@ const props = defineProps({
 
 const { theme } = useTheme();
 const languageCookie = useCookie('i18n_redirected');
+const { t } = useI18n();
+const failedRoute = useState<string>('failed-route', () => '');
+const target = new URL(failedRoute.value || location.href, location.href);
+const isPlanner = target.pathname.replace(/\/$/, '') === '/tools/essence-calculator';
+const diagnosis = describeClientError(props.error);
+const environment = clientEnvironment(navigator.userAgent);
+const fields = {
+  错误代码: props.error.statusCode || 500,
+  错误类型: diagnosis.type,
+  页面路径: target.pathname,
+  浏览器: environment.browser,
+  操作系统: environment.os,
+  发生时间: dateFormat(new Date(), 'yyyy-MM-dd HH:mm:ss'),
+  错误信息: diagnosis.message,
+};
+const reportText =
+  Object.entries(fields)
+    .map(([name, value]) => `${name}：${value}`)
+    .join('\n') + (diagnosis.stack ? `\n错误堆栈\n${diagnosis.stack}` : '');
+const copyStatus = ref('');
+const manualCopy = ref(false);
+const copyArea = useTemplateRef<HTMLTextAreaElement>('copyArea');
+const resetFailed = ref(false);
+
+async function copyReport() {
+  try {
+    await navigator.clipboard.writeText(reportText);
+    copyStatus.value = '错误信息已复制，发送前请检查内容。';
+    manualCopy.value = false;
+  } catch {
+    copyStatus.value = '浏览器无法自动复制，请手动复制下方内容。';
+    manualCopy.value = true;
+    await nextTick();
+    copyArea.value?.select();
+  }
+}
+
+function retryPage() {
+  if (target.origin === location.origin && target.href !== location.href)
+    location.assign(target.href);
+  else location.reload();
+}
+
+function resetPlanner() {
+  if (!window.confirm(t('page.tools.essenceCalculator.confirmReset'))) return;
+  resetFailed.value = !resetEssenceSettings();
+  if (!resetFailed.value) retryPage();
+}
 
 // 修复对话框状态
 const showRepairDialog = ref(false);
@@ -225,7 +334,7 @@ async function handleRepair() {
     repairError.value = `未能清除${failures.join('、')}。请检查浏览器的站点存储权限后重试。`;
     return;
   }
-  window.location.reload();
+  retryPage();
 }
 
 // 根据错误码派生展示内容
@@ -238,7 +347,7 @@ const errorInfo = computed(() => {
       mainTitle: 'TERMINAL COMMUNICATION ERROR',
       subTitle: '终端协议通讯异常',
       description:
-        '由于环境辐射干扰或协议地址偏移，系统无法定位您请求的数据包目标。<br />这可能是由于该坐标点尚未开放，或该协议已从当前版本中移除。',
+        '由于环境辐射干扰或协议地址偏移，系统无法定位您请求的数据包目标。\n这可能是由于该坐标点尚未开放，或该协议已从当前版本中移除。',
       warningTag: 'LOST CONNECTION / 链路中断',
     };
   }
@@ -246,9 +355,8 @@ const errorInfo = computed(() => {
   return {
     code,
     mainTitle: 'CORE SYSTEM FAILURE',
-    subTitle: props.error?.statusMessage || '核心系统运行故障',
-    description:
-      '检测到关键模块发生未预期的逻辑坍缩，核心服务暂时无法响应请求。<br />可能是由于服务器负载过载或后台数据处理异常，请稍后再试。',
+    subTitle: '页面未能正常加载',
+    description: diagnosis.hint,
     warningTag: 'SYSTEM CRITICAL / 系统崩溃',
   };
 });
@@ -284,6 +392,7 @@ useHead({
   align-items: center;
   width: 100%;
   max-width: 800px;
+  min-width: 0;
 }
 
 /* Glitch Effect Styles */
@@ -436,19 +545,64 @@ useHead({
 }
 
 .description-text {
+  white-space: pre-line;
   font-size: 0.9rem;
   line-height: 1.8;
   color: var(--theme-text-secondary);
   margin: 0;
 }
 
+.diagnostics {
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--theme-border);
+  font-size: 0.875rem;
+}
+
+.diagnostics summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.diagnostics dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.45rem 1rem;
+  margin: 1rem 0;
+}
+
+.diagnostics dt {
+  color: var(--theme-text-secondary);
+}
+
+.diagnostics dd,
+.diagnostics pre,
+.diagnostics textarea {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.diagnostics pre,
+.diagnostics textarea {
+  width: 100%;
+  max-height: 12rem;
+  overflow: auto;
+  margin-top: 0.65rem;
+  padding: 0.75rem;
+  background: var(--theme-bg-tertiary);
+  color: inherit;
+  font-size: 0.8rem;
+}
+
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
 .back-btn {
-  flex: 1;
+  flex: 1 1 125px;
   min-width: 0;
   background-color: var(--theme-text-primary) !important;
   color: var(--theme-bg-primary) !important;
@@ -459,7 +613,7 @@ useHead({
 }
 
 .repair-btn {
-  flex: 1;
+  flex: 1 1 125px;
   min-width: 0;
   border-color: var(--theme-text-light) !important;
   color: var(--theme-text-primary) !important;
