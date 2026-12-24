@@ -87,6 +87,7 @@ ef-frontend-v1/
 │   │   │   └── CredentialPanel.vue # 凭据获取面板（直接输入 / Token 换取 / 扫码）
 │   │   ├── text/                 # 文本相关组件
 │   │   ├── tools/                # 工具页面组件
+│   │   │   └── VersionRewardPoster.vue # 单个版本的资源汇总图
 │   │   └── user-center/          # 用户中心组件
 │   │       └── LoginDialog.vue   # 登录 / 注册 / 找回密码弹窗
 │   ├── composables/              # 组合式函数目录

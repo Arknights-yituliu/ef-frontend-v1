@@ -83,6 +83,7 @@ ef-frontend-v1/
 │   │   │   └── CredentialPanel.vue # Credential panel (direct input / token exchange / QR scan)
 │   │   ├── text/                 # Text-related components
 │   │   ├── tools/                # Tool page components
+│   │   │   └── VersionRewardPoster.vue # Reward graphic for one version
 │   │   └── user-center/          # User center components
 │   │       └── LoginDialog.vue   # Login / register / password reset dialog
 │   ├── composables/              # Composables directory
