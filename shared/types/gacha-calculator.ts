@@ -11,9 +11,13 @@ export interface VersionTableItem {
   start: Date;
   /** 版本结束日期 */
   end: Date;
+  /** 版本主视觉，未公布的版本可暂缺 */
+  kvImage?: string;
+  /** 海报背景的位置和尺寸，用于避开原图文案 */
+  kvPosition?: string;
   /** 主题色（rgba 格式） */
   primaryColor: string;
-  /** 主题色半透明版（rgba 格式，用于渐变等场景） */
+  /** 半透明辅色（rgba 格式，用于渐变等场景） */
   colorOpacity: string;
   /** 版本名称 */
   version: string;

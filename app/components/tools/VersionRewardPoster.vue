@@ -50,7 +50,12 @@ const poster = computed(() => {
   <article
     :aria-label="version.version"
     class="poster"
-    :style="{ '--accent': version.primaryColor, '--tint': version.colorOpacity }"
+    :style="{
+      '--kv': version.kvImage ? `url('${version.kvImage}')` : 'none',
+      '--kv-position': version.kvPosition,
+      '--accent': version.primaryColor,
+      '--tint': version.colorOpacity,
+    }"
   >
     <header>
       <h2>版本资源估算</h2>
@@ -120,18 +125,24 @@ const poster = computed(() => {
   border-radius: 0.75cqw;
   overflow: hidden;
   background:
-    linear-gradient(
-      transparent 26cqw,
-      var(--accent) 44cqw,
-      rgba(216, 216, 216, 0.8) 93cqw,
-      transparent
-    ),
-    url('https://cos.yituliu.cn/endfield/other/kv-v1.1.webp') center top / 100% auto no-repeat,
+    linear-gradient(var(--accent) 32cqw, rgba(216, 216, 216, 0.8) 93cqw, transparent),
     url('/svg/map-bg.svg') center bottom / auto 148cqw no-repeat,
     white;
 }
 
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 32cqw;
+  z-index: -1;
+  background: var(--kv) var(--kv-position, center top / 100% auto) no-repeat;
+  mask-image: linear-gradient(black 20cqw, transparent);
+}
+
 header {
+  position: relative;
+  isolation: isolate;
   padding: 29cqw 3.7cqw 1.5cqw;
   text-align: right;
   font-size: max(10px, 2.2cqw);

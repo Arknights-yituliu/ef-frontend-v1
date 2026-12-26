@@ -1,5 +1,7 @@
 import type { VersionTableItem } from '#shared/types/gacha-calculator';
 
+const kvBaseUrl = 'https://cos.yituliu.cn/endfield/image/KV';
+
 /**
  * 版本信息表（单一数据源）
  *
@@ -10,65 +12,66 @@ const versionTable: VersionTableItem[] = [
   {
     start: new Date('2026/01/22 12:00:00'),
     end: new Date('2026/03/12 12:00:00'),
-    primaryColor: 'rgba(87, 224, 210,  1)',
-    colorOpacity: 'rgba(187, 224, 210,  0.3)',
-
+    kvImage: `${kvBaseUrl}/零号委托.jpg`,
+    primaryColor: 'rgba(250, 232, 76, 1)',
+    colorOpacity: 'rgba(108, 152, 204, 0.3)',
     version: '零号委托',
   },
   {
     start: new Date('2026/03/12 12:00:00'),
     end: new Date('2026/04/17 12:00:00'),
-    primaryColor: 'rgba(87, 224, 210,  1)',
-    colorOpacity: 'rgba(187, 224, 210,  0.3)',
-
+    kvImage: `${kvBaseUrl}/新潮起·故渊离.jpg`,
+    primaryColor: 'rgba(255, 209, 61, 1)',
+    colorOpacity: 'rgba(206, 54, 40, 0.3)',
     version: '新潮起·故渊离',
   },
   {
     start: new Date('2026/04/17 12:00:00'),
     end: new Date('2026/06/05 12:00:00'),
-    primaryColor: 'rgba(87, 224, 210,  1)',
-    colorOpacity: 'rgba(187, 224, 210,  0.3)',
-
+    kvImage: `${kvBaseUrl}/春晓时.jpg`,
+    primaryColor: 'rgba(142, 216, 191, 1)',
+    colorOpacity: 'rgba(198, 226, 71, 0.3)',
     version: '春晓时',
   },
   {
     start: new Date('2026/06/05 12:00:00'),
     end: new Date('2026/07/16 12:00:00'),
-    primaryColor: 'rgba(193, 56, 89, 1)',
-    colorOpacity: 'rgba(193, 56, 89,  0.3)',
-
+    kvImage: `${kvBaseUrl}/寻遗散记.jpg`,
+    primaryColor: 'rgba(233, 111, 145, 1)',
+    colorOpacity: 'rgba(127, 29, 64, 0.3)',
     version: '寻遗散记',
   },
   {
     start: new Date('2026/07/16 12:00:00'),
     end: new Date('2026/09/02 12:00:00'),
-    primaryColor: 'rgba(106, 141, 150, 1)',
-    colorOpacity: 'rgba(106, 141, 150, 0.3)',
-
+    kvImage: `${kvBaseUrl}/向渊行.jpg`,
+    kvPosition: 'left -19cqw / 180% auto',
+    primaryColor: 'rgba(144, 196, 185, 1)',
+    colorOpacity: 'rgba(70, 89, 138, 0.3)',
     version: '向渊行',
   },
   {
     start: new Date('2026/09/02 12:00:00'),
     end: new Date('2026/10/15 12:00:00'),
-    primaryColor: 'rgba(184, 136, 216, 1)',
-    colorOpacity: 'rgba(184, 136, 216, 0.3)',
-
+    kvImage: `${kvBaseUrl}/雪凇幽梦.jpg`,
+    primaryColor: 'rgba(195, 179, 239, 1)',
+    colorOpacity: 'rgba(110, 202, 247, 0.3)',
     version: '雪凇幽梦',
   },
   {
     start: new Date('2026/10/15 12:00:00'),
     end: new Date('2026/11/25 12:00:00'),
-    // TODO: 待补充「丹青渡」官方主题色，当前暂用默认配色占位
-    primaryColor: 'rgba(232, 216, 168, 1)',
-    colorOpacity: 'rgba(232, 216, 168, 0.3)',
+    kvImage: `${kvBaseUrl}/丹青渡.jpg`,
+    primaryColor: 'rgba(235, 201, 131, 1)',
+    colorOpacity: 'rgba(136, 166, 83, 0.3)',
     version: '丹青渡',
   },
   {
     start: new Date('2026/11/25 12:00:00'),
     end: new Date('2027/01/07 12:00:00'),
-    // TODO: 待补充「丹青渡」官方主题色，当前暂用默认配色占位
-    primaryColor: 'rgba(247, 240, 221, 1)',
-    colorOpacity: 'rgba(247, 240, 221, 0.3)',
+    kvImage: `${kvBaseUrl}/穿越甚大蘑境与你相逢.jpg`,
+    primaryColor: 'rgba(255, 191, 117, 1)',
+    colorOpacity: 'rgba(136, 83, 184, 0.3)',
     version: '穿越甚大蘑境与你相逢',
   },
   {
