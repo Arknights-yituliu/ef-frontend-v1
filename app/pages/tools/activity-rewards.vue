@@ -90,7 +90,7 @@ const entries = rewards.map((reward, index) => {
   const category = categoryOf(reward);
   const singleDay = category === 'skland' && +start === +end;
   const availability = reward.availability ?? 'timed';
-  const hasDeadline = availability === 'timed' || availability === 'partial';
+  const hasDeadline = availability === 'timed';
   const invalid = !Number.isFinite(+start) || (hasDeadline && !(start < end || singleDay));
   if (singleDay) {
     start.setHours(0, 0, 0, 0);
@@ -154,7 +154,7 @@ const filterGroups = computed(
       { key: 'category', options: ['all', ...categories] },
       { key: 'taskType', options: ['all', ...Object.values(taskTypes)] },
       { key: 'version', options: ['all', ...versionOptions.value] },
-      { key: 'availability', options: ['all', 'timed', 'permanent', 'rotating', 'partial'] },
+      { key: 'availability', options: ['all', 'timed', 'permanent'] },
       { key: 'status', options: ['all', 'valid', 'expired'] },
     ] as const,
 );
@@ -174,12 +174,10 @@ function sourceLabel(entry: (typeof entries)[number]) {
   return [reward.regional, t(`${prefix}.${label}`)].filter(Boolean).join(' · ');
 }
 
-const priority = { ongoing: 0, upcoming: 1, permanent: 2, rotating: 3, expired: 4 };
+const priority = { ongoing: 0, upcoming: 1, permanent: 2, expired: 3 };
 function statusOf(entry: (typeof entries)[number]) {
   if (entry.start > minute.value) return 'upcoming';
-  if (entry.availability === 'permanent' || entry.availability === 'rotating')
-    return entry.availability;
-  // 部分常驻奖励尚未拆分，暂按限时任务的截止时间判断整条奖励。
+  if (entry.availability === 'permanent') return 'permanent';
   return entry.end > minute.value ? 'ongoing' : 'expired';
 }
 
@@ -261,11 +259,9 @@ const sources = Object.keys(sourceColors) as Source[];
 
 // 图表始终按版本统计，日志筛选只影响下方明细和合计。
 const excludeLaunch = ref(false);
-const availabilityTypes = ['permanent', 'rotating', 'partial', 'timed'] as const;
+const availabilityTypes = ['permanent', 'timed'] as const;
 const availabilityColors = {
   permanent: '#279e91',
-  rotating: '#5289e0',
-  partial: '#9b7bdb',
   timed: '#e9ad48',
 };
 const trend = computed(() => {
@@ -273,7 +269,7 @@ const trend = computed(() => {
   return releasedVersions.value.slice(excludeLaunch.value ? 1 : 0).map((version) => {
     const rows = entries.filter((entry) => entry.version === version);
     const amounts = sumResources(rows);
-    const byAvailability = { permanent: 0, rotating: 0, partial: 0, timed: 0 };
+    const byAvailability = { permanent: 0, timed: 0 };
     const breakdown = new Map<Source, number>();
     for (const { category, reward, availability } of rows) {
       const amount = countPulls(reward.content);
@@ -672,16 +668,10 @@ for (const { key, target } of panels) {
                 <span v-if="entry.hasDeadline">
                   – {{ dateFormat(entry.end, 'yyyy/MM/dd HH:mm') }}</span
                 >
-                <small v-if="entry.reward.retainedReward">{{
-                  t(`${prefix}.${entry.reward.retainedReward}`)
-                }}</small>
-                <small v-else-if="entry.availability === 'rotating'">{{
-                  t(`${prefix}.rotationNote`)
-                }}</small>
+                <small v-if="entry.reward.rotatingStages">{{ t(`${prefix}.rotationNote`) }}</small>
               </template>
             </td>
             <td class="items">
-              <small v-if="entry.availability === 'partial'">{{ t(`${prefix}.fullAmount`) }}</small>
               <template v-for="item in resources" :key="item.key">
                 <div v-if="entry.reward.content[item.key] > 0">
                   <img
@@ -1036,8 +1026,7 @@ small {
 .state .upcoming {
   color: #ac6400;
 }
-.state .permanent,
-.state .rotating {
+.state .permanent {
   color: #3c68bd;
 }
 [data-theme='dark'] .ongoing {
@@ -1046,8 +1035,7 @@ small {
 [data-theme='dark'] .upcoming {
   color: #ffbf5e;
 }
-[data-theme='dark'] .permanent,
-[data-theme='dark'] .rotating {
+[data-theme='dark'] .permanent {
   color: #94b7fc;
 }
 .empty {

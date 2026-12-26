@@ -46,8 +46,8 @@
       "en": ""
     },
     "start": "2026/11/25 12:00:00",
-    "end": "2027/01/07 06:00:00",
-    "availability": "rotating",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
     "type": "通用",
     "module": "版本活动",
     "active": true,
@@ -58,7 +58,8 @@
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
-    }
+    },
+    "rotatingStages": true
   },
   {
     "id": "密境行者特别篇·菌类秘事",
@@ -124,20 +125,40 @@
   {
     "id": "阵列建设·旧伤弥合",
     "name": {
-      "zh": "阵列建设·旧伤弥合",
+      "zh": "阵列建设·旧伤弥合·建设任务",
       "en": ""
     },
     "start": "2026/11/25 12:00:00",
     "end": "2027/01/07 06:00:00",
-    "availability": "partial",
-    "retainedReward": "construction",
+    "availability": "timed",
     "type": "通用",
     "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 1000,
+      "diamond": 640,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "阵列建设·旧伤弥合·常驻",
+    "name": {
+      "zh": "阵列建设·旧伤弥合·建设进度",
+      "en": ""
+    },
+    "start": "2026/11/25 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "穿越甚大蘑境与你相逢",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 360,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -225,14 +246,14 @@
     }
   },
   {
-    "id": "战争回响",
+    "id": "战争回响·丹青渡",
     "name": {
       "zh": "战争回响",
       "en": ""
     },
     "start": "2026/10/15 12:00:00",
-    "end": "2026/11/25 06:00:00",
-    "availability": "rotating",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
     "type": "通用",
     "module": "版本活动",
     "active": true,
@@ -243,7 +264,8 @@
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
-    }
+    },
+    "rotatingStages": true
   },
   {
     "id": "丰碑留名·魇林",
@@ -348,20 +370,40 @@
   {
     "id": "烟火生缘",
     "name": {
-      "zh": "烟火生缘",
+      "zh": "烟火生缘·经营任务",
       "en": ""
     },
     "start": "2026/10/15 12:00:00",
     "end": "2026/11/25 06:00:00",
-    "availability": "partial",
-    "retainedReward": "inn",
+    "availability": "timed",
     "type": "通用",
     "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 1000,
+      "diamond": 600,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "烟火生缘·常驻",
+    "name": {
+      "zh": "烟火生缘·经营里程",
+      "en": ""
+    },
+    "start": "2026/10/15 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "丹青渡",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 400,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -468,14 +510,14 @@
     }
   },
   {
-    "id": "战争回响",
+    "id": "战争回响·雪凇幽梦",
     "name": {
       "zh": "战争回响",
       "en": ""
     },
     "start": "2026/09/02 12:00:00",
-    "end": "2026/10/15 06:00:00",
-    "availability": "rotating",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
     "type": "通用",
     "module": "版本活动",
     "active": true,
@@ -486,7 +528,8 @@
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
-    }
+    },
+    "rotatingStages": true
   },
   {
     "id": "丰碑留名·刻影",
@@ -551,20 +594,40 @@
   {
     "id": "挽弓试炼",
     "name": {
-      "zh": "挽弓试炼",
+      "zh": "挽弓试炼·试炼任务",
       "en": ""
     },
     "start": "2026/09/09 12:00:00",
     "end": "2026/10/15 06:00:00",
-    "availability": "partial",
-    "retainedReward": "training",
+    "availability": "timed",
     "type": "通用",
     "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 1200,
+      "diamond": 900,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "挽弓试炼·常驻",
+    "name": {
+      "zh": "挽弓试炼·模拟训练首通",
+      "en": ""
+    },
+    "start": "2026/09/09 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "雪凇幽梦",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 300,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
@@ -631,14 +694,14 @@
     }
   },
   {
-    "id": "战争回响",
+    "id": "战争回响·向渊行",
     "name": {
       "zh": "战争回响",
       "en": ""
     },
     "start": "2026/07/16 12:00:00",
-    "end": "2026/09/02 06:00:00",
-    "availability": "rotating",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
     "type": "通用",
     "module": "版本活动",
     "active": true,
@@ -649,7 +712,8 @@
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
-    }
+    },
+    "rotatingStages": true
   },
   {
     "id": "密境行者·六方巧境",
@@ -912,7 +976,6 @@
       "ticketgachaLimitedSingle": 0
     }
   },
-
   {
     "id": "物资供给·武陵特厨",
     "name": {

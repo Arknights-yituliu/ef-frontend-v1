@@ -1811,7 +1811,26 @@ function loadingUserConfig() {
 
       if (localConfig.buttonGroupActive) {
         const buttonGroupActive = { ...localConfig.buttonGroupActive };
-        shouldPersistUserConfig = migrateOperatorTrainingButtonGroupActive(buttonGroupActive);
+        if (migrateOperatorTrainingButtonGroupActive(buttonGroupActive)) {
+          shouldPersistUserConfig = true;
+        }
+
+        // 拆分后的奖励首次沿用原活动的勾选状态，之后各自独立保存。
+        const previousActivityIds = {
+          '挽弓试炼·常驻': '挽弓试炼',
+          '烟火生缘·常驻': '烟火生缘',
+          '阵列建设·旧伤弥合·常驻': '阵列建设·旧伤弥合',
+          '战争回响·向渊行': '战争回响',
+          '战争回响·雪凇幽梦': '战争回响',
+          '战争回响·丹青渡': '战争回响',
+        };
+        for (const [id, previousId] of Object.entries(previousActivityIds)) {
+          const previous = buttonGroupActive[previousId];
+          if (buttonGroupActive[id] === undefined && previous !== undefined) {
+            buttonGroupActive[id] = previous;
+            shouldPersistUserConfig = true;
+          }
+        }
 
         // 日常奖励重构
         _setButtonGroupActive(buttonGroupActive, dailyAllRewardTable);

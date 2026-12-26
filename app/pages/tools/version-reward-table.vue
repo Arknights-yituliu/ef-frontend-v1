@@ -111,11 +111,7 @@ function isRowActive(reward: Reward): boolean {
             <td>{{ reward.version }}</td>
             <td class="col-date">{{ dateFormat(reward.start) }}</td>
             <td class="col-date">
-              <template v-if="reward.availability === 'partial'"
-                >部分常驻，限时至 {{ dateFormat(reward.end) }}</template
-              >
-              <template v-else-if="reward.availability === 'rotating'">轮换常驻</template>
-              <template v-else-if="reward.availability === 'permanent'">常驻</template>
+              <template v-if="reward.availability === 'permanent'">常驻</template>
               <template v-else>{{ dateFormat(reward.end) }}</template>
             </td>
           </tr>
