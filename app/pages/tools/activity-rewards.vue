@@ -122,11 +122,13 @@ const entries = rewards.map((reward, index) => {
 const now = useNow({ interval: 1000 });
 const minute = computed(() => Math.floor(now.value.getTime() / 60_000) * 60_000);
 // 权限等级属于跨版本的基础资源，其他奖励只展示已上线版本。
-const versionOptions = computed(() => [
-  ...versionTable
+const releasedVersions = computed(() =>
+  versionTable
     .filter(({ start }) => start.getTime() <= minute.value)
-    .map(({ version }) => normalizeVersionName(version))
-    .toReversed(),
+    .map(({ version }) => normalizeVersionName(version)),
+);
+const versionOptions = computed(() => [
+  ...releasedVersions.value.toReversed(),
   levelReward.version,
 ]);
 const releasedEntries = computed(() =>
@@ -223,7 +225,7 @@ const results = computed(() => {
     });
 });
 
-const totals = computed(() => {
+function sumResources(rows: typeof entries) {
   const amounts: RewardContent = {
     originiumRecharge: 0,
     diamond: 0,
@@ -231,173 +233,238 @@ const totals = computed(() => {
     ticketgachaSpecialSingle: 0,
     ticketgachaLimitedSingle: 0,
   };
-  for (const { reward } of results.value) {
+  for (const { reward } of rows) {
     for (const key of resourceKeys) amounts[key] += reward.content[key];
   }
   return amounts;
-});
-const limitedPulls = computed(() => {
-  const pulls = getRewardPull(totals.value);
-  return (pulls.ticketgachaSpecialSingle + pulls.ticketgachaLimitedSingle).toLocaleString(
-    locale.value,
-    {
-      maximumFractionDigits: 2,
-    },
-  );
+}
+
+function countPulls(amounts: RewardContent) {
+  const pulls = getRewardPull(amounts);
+  return pulls.ticketgachaSpecialSingle + pulls.ticketgachaLimitedSingle;
+}
+
+function formatPulls(value: number) {
+  return value.toLocaleString(locale.value, { maximumFractionDigits: 2 });
+}
+
+const totals = computed(() => sumResources(results.value));
+const limitedPulls = computed(() => formatPulls(countPulls(totals.value)));
+
+// 图表始终按版本统计，日志筛选只影响下方明细和合计。
+const trend = computed(() => {
+  const versions = releasedVersions.value.map((version) => ({
+    version,
+    pulls: countPulls(sumResources(entries.filter((entry) => entry.version === version))),
+  }));
+  const peak = Math.max(1, ...versions.map(({ pulls }) => pulls));
+  const step = Math.ceil(peak / 40) * 10;
+  const points = versions.map(({ version, pulls }, index) => ({
+    version,
+    pulls,
+    x: ((index + 0.5) / versions.length) * 100,
+    y: 100 - (pulls / (step * 4)) * 100,
+  }));
+  return {
+    points,
+    ticks: [4, 3, 2, 1, 0].map((i) => i * step),
+    line: points.map(({ x, y }) => `${x},${y}`).join(' '),
+  };
 });
 </script>
 
 <template>
   <div class="overview">
-    <div class="panel">
-      <header class="summary">
-        <div aria-live="polite" class="heading">
-          <div class="title-row">
-            <h1>{{ t('menu.activityRewards') }}</h1>
-            <span class="count">{{ t(`${prefix}.count`, { count: results.length }) }}</span>
+    <h1>{{ t('menu.activityRewards') }}</h1>
+    <section v-if="trend.points.length > 0" class="panel trend">
+      <h2>{{ t(`${prefix}.trend`) }}</h2>
+      <p>{{ t(`${prefix}.trendHint`) }}</p>
+      <div class="chart-scroll">
+        <div class="chart" :style="{ minWidth: trend.points.length * 100 + 'px' }">
+          <div
+            v-for="(tick, i) in trend.ticks"
+            :key="tick"
+            aria-hidden="true"
+            class="gridline"
+            :style="{ top: i * 25 + '%' }"
+          >
+            <span>{{ tick }}</span>
           </div>
-          <div class="pull-total" :title="t(`${prefix}.pullDetails`)">
-            <span>{{ t(`${prefix}.pullTotal`) }}</span>
-            <strong>{{ t(`${prefix}.pulls`, { count: limitedPulls }) }}</strong>
+          <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
+            <polyline
+              fill="none"
+              :points="trend.line"
+              stroke="currentColor"
+              stroke-width="3"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <div v-for="point in trend.points" :key="point.version" class="column">
+            <span class="version-name">{{ point.version }}</span>
+            <strong :style="{ top: point.y + '%' }">{{
+              t(`${prefix}.pulls`, { count: formatPulls(point.pulls) })
+            }}</strong>
           </div>
         </div>
-        <div class="totals">
-          <div v-for="item in resources" :key="item.key" class="total">
-            <img
-              v-if="!missingIcons.has(item.key)"
-              alt=""
-              :src="item.icon"
-              @error="missingIcons.add(item.key)"
-            />
-            <div>
-              <span>{{ item.name }}</span>
-              <strong>{{ totals[item.key].toLocaleString(locale) }}</strong>
+      </div>
+    </section>
+    <section>
+      <div class="panel">
+        <header class="summary">
+          <div aria-live="polite" class="heading">
+            <div class="title-row">
+              <h2>{{ t(`${prefix}.log`) }}</h2>
+              <span class="count">{{ t(`${prefix}.count`, { count: results.length }) }}</span>
+            </div>
+            <div class="pull-total" :title="t(`${prefix}.pullDetails`)">
+              <span>{{ t(`${prefix}.pullTotal`) }}</span>
+              <strong>{{ t(`${prefix}.pulls`, { count: limitedPulls }) }}</strong>
             </div>
           </div>
-        </div>
-      </header>
+          <div class="totals">
+            <div v-for="item in resources" :key="item.key" class="total">
+              <img
+                v-if="!missingIcons.has(item.key)"
+                alt=""
+                :src="item.icon"
+                @error="missingIcons.add(item.key)"
+              />
+              <div>
+                <span>{{ item.name }}</span>
+                <strong>{{ totals[item.key].toLocaleString(locale) }}</strong>
+              </div>
+            </div>
+          </div>
+        </header>
 
-      <div class="filters">
-        <div
-          v-for="group in filterGroups"
-          v-show="group.key !== 'taskType' || selection.category === 'task'"
-          :key="group.key"
-          :aria-label="t(`${prefix}.${group.key}`)"
-          class="filter"
-          :class="group.key"
-          role="group"
-        >
-          <span class="label">{{ t(`${prefix}.${group.key}`) }}</span>
-          <div class="choices">
-            <button
-              v-for="option in group.options"
-              :key="option"
-              :aria-pressed="selection[group.key] === option"
-              type="button"
-              @click="selection[group.key] = option"
+        <div class="filters">
+          <div
+            v-for="group in filterGroups"
+            v-show="group.key !== 'taskType' || selection.category === 'task'"
+            :key="group.key"
+            :aria-label="t(`${prefix}.${group.key}`)"
+            class="filter"
+            :class="group.key"
+            role="group"
+          >
+            <span class="label">{{ t(`${prefix}.${group.key}`) }}</span>
+            <div class="choices">
+              <button
+                v-for="option in group.options"
+                :key="option"
+                :aria-pressed="selection[group.key] === option"
+                type="button"
+                @click="selection[group.key] = option"
+              >
+                {{
+                  group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`)
+                }}
+              </button>
+            </div>
+            <select
+              v-if="group.key === 'category' || group.key === 'version'"
+              v-model="selection[group.key]"
+              :aria-label="t(`${prefix}.${group.key}`)"
             >
-              {{ group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`) }}
+              <option v-for="option in group.options" :key="option" :value="option">
+                {{
+                  group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`)
+                }}
+              </option>
+            </select>
+          </div>
+          <div class="actions">
+            <label class="search">
+              <v-icon icon="mdi-magnify" size="19" />
+              <input
+                v-model="search"
+                :aria-label="t(`${prefix}.search`)"
+                :placeholder="t(`${prefix}.search`)"
+                type="search"
+              />
+            </label>
+            <button class="reset" type="button" @click="reset">
+              <v-icon icon="mdi-refresh" size="18" />{{ t(`${prefix}.reset`) }}
             </button>
           </div>
-          <select
-            v-if="group.key === 'category' || group.key === 'version'"
-            v-model="selection[group.key]"
-            :aria-label="t(`${prefix}.${group.key}`)"
-          >
-            <option v-for="option in group.options" :key="option" :value="option">
-              {{ group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`) }}
-            </option>
-          </select>
-        </div>
-        <div class="actions">
-          <label class="search">
-            <v-icon icon="mdi-magnify" size="19" />
-            <input
-              v-model="search"
-              :aria-label="t(`${prefix}.search`)"
-              :placeholder="t(`${prefix}.search`)"
-              type="search"
-            />
-          </label>
-          <button class="reset" type="button" @click="reset">
-            <v-icon icon="mdi-refresh" size="18" />{{ t(`${prefix}.reset`) }}
-          </button>
         </div>
       </div>
-    </div>
-    <div class="toolbar">
-      <span
-        ><v-icon icon="mdi-information-outline" size="16" />
-        {{ t(`${prefix}.timing`) }}
-      </span>
-      <NuxtLink to="/tools/gacha-calculator">
-        {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
-      </NuxtLink>
-    </div>
+      <div class="toolbar">
+        <span
+          ><v-icon icon="mdi-information-outline" size="16" />
+          {{ t(`${prefix}.timing`) }}
+        </span>
+        <NuxtLink to="/tools/gacha-calculator">
+          {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
+        </NuxtLink>
+      </div>
 
-    <div class="panel">
-      <table v-if="results.length > 0" :aria-label="t('menu.activityRewards')">
-        <thead>
-          <tr>
-            <th
-              v-for="col in ['name', 'version', 'period', 'rewards', 'status']"
-              :key="col"
-              scope="col"
-            >
-              {{ t(`${prefix}.${col}`) }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="entry in results" :key="entry.index">
-            <th class="event-name" scope="row">
-              {{ displayName(entry.reward) }}
-              <small>{{ sourceLabel(entry) }} · {{ t(`${prefix}.${entry.availability}`) }}</small>
-            </th>
-            <td class="release">{{ entry.reward.version }}</td>
-            <td class="period">
-              <span v-if="entry.invalid" class="invalid">{{ t(`${prefix}.invalid`) }}</span>
-              <template v-else-if="entry.singleDay">{{ dateFormat(entry.start) }}</template>
-              <template v-else>
-                <span>{{ dateFormat(entry.start, 'yyyy/MM/dd HH:mm') }}</span>
-                <span v-if="entry.hasDeadline">
-                  – {{ dateFormat(entry.end, 'yyyy/MM/dd HH:mm') }}</span
-                >
-                <small v-if="entry.reward.retainedReward">{{
-                  t(`${prefix}.${entry.reward.retainedReward}`)
+      <div class="panel">
+        <table v-if="results.length > 0" :aria-label="t(`${prefix}.log`)">
+          <thead>
+            <tr>
+              <th
+                v-for="col in ['name', 'version', 'period', 'rewards', 'status']"
+                :key="col"
+                scope="col"
+              >
+                {{ t(`${prefix}.${col}`) }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="entry in results" :key="entry.index">
+              <th class="event-name" scope="row">
+                {{ displayName(entry.reward) }}
+                <small>{{ sourceLabel(entry) }} · {{ t(`${prefix}.${entry.availability}`) }}</small>
+              </th>
+              <td class="release">{{ entry.reward.version }}</td>
+              <td class="period">
+                <span v-if="entry.invalid" class="invalid">{{ t(`${prefix}.invalid`) }}</span>
+                <template v-else-if="entry.singleDay">{{ dateFormat(entry.start) }}</template>
+                <template v-else>
+                  <span>{{ dateFormat(entry.start, 'yyyy/MM/dd HH:mm') }}</span>
+                  <span v-if="entry.hasDeadline">
+                    – {{ dateFormat(entry.end, 'yyyy/MM/dd HH:mm') }}</span
+                  >
+                  <small v-if="entry.reward.retainedReward">{{
+                    t(`${prefix}.${entry.reward.retainedReward}`)
+                  }}</small>
+                  <small v-else-if="entry.availability === 'rotating'">{{
+                    t(`${prefix}.rotationNote`)
+                  }}</small>
+                </template>
+              </td>
+              <td class="items">
+                <small v-if="entry.availability === 'partial'">{{
+                  t(`${prefix}.fullAmount`)
                 }}</small>
-                <small v-else-if="entry.availability === 'rotating'">{{
-                  t(`${prefix}.rotationNote`)
-                }}</small>
-              </template>
-            </td>
-            <td class="items">
-              <small v-if="entry.availability === 'partial'">{{ t(`${prefix}.fullAmount`) }}</small>
-              <template v-for="item in resources" :key="item.key">
-                <div v-if="entry.reward.content[item.key] > 0">
-                  <img
-                    v-if="!missingIcons.has(item.key)"
-                    alt=""
-                    :src="item.icon"
-                    @error="missingIcons.add(item.key)"
-                  />
-                  {{ item.name }}
-                  <b>× {{ entry.reward.content[item.key].toLocaleString(locale) }}</b>
-                </div>
-              </template>
-            </td>
-            <td class="state">
-              <span :class="entry.status">{{ t(`${prefix}.${entry.status}`) }}</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-else class="empty">
-        <v-icon icon="mdi-filter-off-outline" size="36" />
-        <p>{{ t(`${prefix}.empty`) }}</p>
-        <button type="button" @click="reset">{{ t(`${prefix}.reset`) }}</button>
+                <template v-for="item in resources" :key="item.key">
+                  <div v-if="entry.reward.content[item.key] > 0">
+                    <img
+                      v-if="!missingIcons.has(item.key)"
+                      alt=""
+                      :src="item.icon"
+                      @error="missingIcons.add(item.key)"
+                    />
+                    {{ item.name }}
+                    <b>× {{ entry.reward.content[item.key].toLocaleString(locale) }}</b>
+                  </div>
+                </template>
+              </td>
+              <td class="state">
+                <span :class="entry.status">{{ t(`${prefix}.${entry.status}`) }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-else class="empty">
+          <v-icon icon="mdi-filter-off-outline" size="36" />
+          <p>{{ t(`${prefix}.empty`) }}</p>
+          <button type="button" @click="reset">{{ t(`${prefix}.reset`) }}</button>
+        </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
@@ -421,6 +488,82 @@ const limitedPulls = computed(() => {
   border-radius: 10px;
   box-shadow: 0 3px 12px #00000007;
 }
+h1 {
+  margin-bottom: 16px;
+}
+h2 {
+  font-size: 18px;
+}
+.trend {
+  padding: 18px clamp(14px, 2vw, 26px) 12px;
+  margin-bottom: 24px;
+}
+.trend p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.chart-scroll {
+  overflow-x: auto;
+}
+.chart {
+  --accent: #119e91;
+  display: flex;
+  position: relative;
+  height: 156px;
+  margin: 34px 0 60px 36px;
+}
+.gridline {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed var(--line);
+}
+.gridline span {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 12px;
+}
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+}
+.column {
+  flex: 1;
+  position: relative;
+  text-align: center;
+  font-size: 13px;
+}
+.version-name {
+  position: absolute;
+  inset: calc(100% + 10px) 4px auto;
+  text-wrap: balance;
+}
+.column strong {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, calc(-100% - 9px));
+  white-space: nowrap;
+  background: var(--surface);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.column strong::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 9px);
+  transform: translate(-50%, -50%);
+  width: 11px;
+  height: 11px;
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 50%;
+}
 .summary {
   display: flex;
   align-items: center;
@@ -439,14 +582,16 @@ const limitedPulls = computed(() => {
   padding-right: 24px;
   border-right: 1px solid #ffffff38;
 }
-h1 {
+h1,
+.summary h2 {
   display: flex;
   align-items: center;
   gap: 12px;
   font-size: 22px;
   line-height: 1.4;
 }
-h1::before {
+h1::before,
+.summary h2::before {
   content: '';
   width: 12px;
   height: 19px;

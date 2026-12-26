@@ -111,7 +111,7 @@ ef-frontend-v1/
 │   │   ├── others/               # Other pages, including the hidden home card editor
 │   │   ├── resources/            # Resource pages
 │   │   ├── tools/                # Tool pages
-│   │   │   ├── activity-rewards.vue # Gacha rewards from events, missions, exploration and dailies
+│   │   │   ├── activity-rewards.vue # Gacha resource log and limited pulls chart by version
 │   │   │   ├── gacha-income.vue # Endfield currency history and sync
 │   │   │   ├── skland-endfield.vue # Skland Endfield character data page
 │   │   │   └── version-reward-diy.vue # Single-version reward graphics

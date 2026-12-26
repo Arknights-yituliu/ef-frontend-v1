@@ -89,7 +89,6 @@
         "i18nKey": "activityRewards",
         "nameKey": "menu.activityRewards",
         "routePath": "/tools/activity-rewards",
-        "isHidden": true,
         "vuetifyIcon": "mdi-gift-outline"
       },
       {

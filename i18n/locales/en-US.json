@@ -42,7 +42,7 @@
     "itemValueTable": "Item Value Table",
     "tools": "Tools",
     "gachaCalculator": "Gacha Calculator",
-    "activityRewards": "Gacha Rewards",
+    "activityRewards": "Gacha Resource Log by Version",
     "essenceCalculator": "Essence Planner",
     "giftCalculator": "Gift Search",
     "quantitativeCalculator": "Production Line Quantitative Calculator",
@@ -521,6 +521,9 @@
         "foresight": "Foresight"
       },
       "activityRewards": {
+        "trend": "Limited pulls by version",
+        "trendHint": "Recorded rewards for released versions, excluding Authority Level rewards and Basic HH Permits.",
+        "log": "Reward log",
         "description": "Browse mission, exploration, event and daily rewards by category, version, availability and expiration. See resource totals and limited pulls.",
         "count": "{count} rewards",
         "pullTotal": "Limited total",
