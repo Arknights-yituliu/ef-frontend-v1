@@ -440,112 +440,121 @@ function renderChart() {
 
 <template>
   <div class="overview">
-    <h1>{{ t('menu.activityRewards') }}</h1>
+    <header class="banner">
+      <div>
+        <h1>{{ t('menu.activityRewards') }}</h1>
+        <p>{{ t(prefix + '.chartScope') }}</p>
+      </div>
+      <NuxtLink to="/tools/gacha-calculator">
+        {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
+      </NuxtLink>
+    </header>
     <section v-if="trend.length > 0" class="panel trend">
-      <h2>{{ t(`${prefix}.trend`) }}</h2>
-      <p>{{ t(`${prefix}.trendHint`) }}</p>
+      <header class="section-heading">
+        <h2>{{ t(`${prefix}.trend`) }}</h2>
+        <p>{{ t(`${prefix}.trendHint`) }}</p>
+      </header>
       <div class="chart-scroll">
         <div
           ref="chartRef"
           :aria-label="trend.map((point) => point.tooltip).join(' · ')"
           class="chart"
           role="img"
-          :style="{ minWidth: trend.length * 106 + 40 + 'px' }"
+          :style="{ minWidth: trend.length * 100 + 40 + 'px' }"
         />
       </div>
     </section>
     <section v-if="trend.length > 0" class="panel trend">
-      <h2>{{ t(`${prefix}.sources`) }}</h2>
-      <p>{{ t(`${prefix}.sourcesHint`) }}</p>
+      <header class="section-heading">
+        <h2>{{ t(`${prefix}.sources`) }}</h2>
+        <p>{{ t(`${prefix}.sourcesHint`) }}</p>
+      </header>
       <div class="chart-scroll">
         <div
           ref="sourceRef"
           :aria-label="t(`${prefix}.sources`)"
           class="chart sources"
           role="img"
-          :style="{ minWidth: trend.length * 106 + 40 + 'px' }"
+          :style="{ minWidth: trend.length * 100 + 40 + 'px' }"
         />
       </div>
     </section>
-    <section>
-      <div class="panel">
-        <header class="summary">
-          <div aria-live="polite" class="heading">
-            <div class="title-row">
-              <h2>{{ t(`${prefix}.log`) }}</h2>
-              <span class="count">{{ t(`${prefix}.count`, { count: results.length }) }}</span>
-            </div>
-            <div class="pull-total" :title="t(`${prefix}.pullDetails`)">
-              <span>{{ t(`${prefix}.pullTotal`) }}</span>
-              <strong>{{ t(`${prefix}.pulls`, { count: limitedPulls }) }}</strong>
+    <section class="panel">
+      <header class="section-heading">
+        <div class="title-row">
+          <h2>{{ t(prefix + '.log') }}</h2>
+          <span aria-live="polite" class="count">{{
+            t(prefix + '.count', { count: results.length })
+          }}</span>
+        </div>
+        <p>{{ t(prefix + '.logHint') }}</p>
+      </header>
+      <div class="summary">
+        <div class="pull-total" :title="t(`${prefix}.pullDetails`)">
+          <span>{{ t(`${prefix}.pullTotal`) }}</span>
+          <strong>{{ t(`${prefix}.pulls`, { count: limitedPulls }) }}</strong>
+        </div>
+        <div class="totals">
+          <div v-for="item in resources" :key="item.key" class="total">
+            <img
+              v-if="!missingIcons.has(item.key)"
+              alt=""
+              :src="item.icon"
+              @error="missingIcons.add(item.key)"
+            />
+            <div>
+              <span>{{ item.name }}</span>
+              <strong>{{ totals[item.key].toLocaleString(locale) }}</strong>
             </div>
           </div>
-          <div class="totals">
-            <div v-for="item in resources" :key="item.key" class="total">
-              <img
-                v-if="!missingIcons.has(item.key)"
-                alt=""
-                :src="item.icon"
-                @error="missingIcons.add(item.key)"
-              />
-              <div>
-                <span>{{ item.name }}</span>
-                <strong>{{ totals[item.key].toLocaleString(locale) }}</strong>
-              </div>
-            </div>
-          </div>
-        </header>
+        </div>
+      </div>
 
-        <div class="filters">
-          <div
-            v-for="group in filterGroups"
-            v-show="group.key !== 'taskType' || selection.category === 'task'"
-            :key="group.key"
-            :aria-label="t(`${prefix}.${group.key}`)"
-            class="filter"
-            :class="group.key"
-            role="group"
-          >
-            <span class="label">{{ t(`${prefix}.${group.key}`) }}</span>
-            <div class="choices">
-              <button
-                v-for="option in group.options"
-                :key="option"
-                :aria-pressed="selection[group.key] === option"
-                type="button"
-                @click="selection[group.key] = option"
-              >
-                {{
-                  group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`)
-                }}
-              </button>
-            </div>
-            <select
-              v-if="group.key === 'category' || group.key === 'version'"
-              v-model="selection[group.key]"
-              :aria-label="t(`${prefix}.${group.key}`)"
+      <div class="filters">
+        <div
+          v-for="group in filterGroups"
+          v-show="group.key !== 'taskType' || selection.category === 'task'"
+          :key="group.key"
+          :aria-label="t(`${prefix}.${group.key}`)"
+          class="filter"
+          :class="group.key"
+          role="group"
+        >
+          <span class="label">{{ t(`${prefix}.${group.key}`) }}</span>
+          <div class="choices">
+            <button
+              v-for="option in group.options"
+              :key="option"
+              :aria-pressed="selection[group.key] === option"
+              type="button"
+              @click="selection[group.key] = option"
             >
-              <option v-for="option in group.options" :key="option" :value="option">
-                {{
-                  group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`)
-                }}
-              </option>
-            </select>
-          </div>
-          <div class="actions">
-            <label class="search">
-              <v-icon icon="mdi-magnify" size="19" />
-              <input
-                v-model="search"
-                :aria-label="t(`${prefix}.search`)"
-                :placeholder="t(`${prefix}.search`)"
-                type="search"
-              />
-            </label>
-            <button class="reset" type="button" @click="reset">
-              <v-icon icon="mdi-refresh" size="18" />{{ t(`${prefix}.reset`) }}
+              {{ group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`) }}
             </button>
           </div>
+          <select
+            v-if="group.key === 'category' || group.key === 'version'"
+            v-model="selection[group.key]"
+            :aria-label="t(`${prefix}.${group.key}`)"
+          >
+            <option v-for="option in group.options" :key="option" :value="option">
+              {{ group.key === 'version' && option !== 'all' ? option : t(`${prefix}.${option}`) }}
+            </option>
+          </select>
+        </div>
+        <div class="actions">
+          <label class="search">
+            <v-icon icon="mdi-magnify" size="19" />
+            <input
+              v-model="search"
+              :aria-label="t(`${prefix}.search`)"
+              :placeholder="t(`${prefix}.search`)"
+              type="search"
+            />
+          </label>
+          <button class="reset" type="button" @click="reset">
+            <v-icon icon="mdi-refresh" size="18" />{{ t(`${prefix}.reset`) }}
+          </button>
         </div>
       </div>
       <div class="toolbar">
@@ -553,75 +562,68 @@ function renderChart() {
           ><v-icon icon="mdi-information-outline" size="16" />
           {{ t(`${prefix}.timing`) }}
         </span>
-        <NuxtLink to="/tools/gacha-calculator">
-          {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
-        </NuxtLink>
       </div>
 
-      <div class="panel">
-        <table v-if="results.length > 0" :aria-label="t(`${prefix}.log`)">
-          <thead>
-            <tr>
-              <th
-                v-for="col in ['name', 'version', 'period', 'rewards', 'status']"
-                :key="col"
-                scope="col"
-              >
-                {{ t(`${prefix}.${col}`) }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="entry in results" :key="entry.index">
-              <th class="event-name" scope="row">
-                {{ displayName(entry.reward) }}
-                <small>{{ sourceLabel(entry) }} · {{ t(`${prefix}.${entry.availability}`) }}</small>
-              </th>
-              <td class="release">{{ entry.reward.version }}</td>
-              <td class="period">
-                <span v-if="entry.invalid" class="invalid">{{ t(`${prefix}.invalid`) }}</span>
-                <template v-else-if="entry.singleDay">{{ dateFormat(entry.start) }}</template>
-                <template v-else>
-                  <span>{{ dateFormat(entry.start, 'yyyy/MM/dd HH:mm') }}</span>
-                  <span v-if="entry.hasDeadline">
-                    – {{ dateFormat(entry.end, 'yyyy/MM/dd HH:mm') }}</span
-                  >
-                  <small v-if="entry.reward.retainedReward">{{
-                    t(`${prefix}.${entry.reward.retainedReward}`)
-                  }}</small>
-                  <small v-else-if="entry.availability === 'rotating'">{{
-                    t(`${prefix}.rotationNote`)
-                  }}</small>
-                </template>
-              </td>
-              <td class="items">
-                <small v-if="entry.availability === 'partial'">{{
-                  t(`${prefix}.fullAmount`)
+      <table v-if="results.length > 0" :aria-label="t(`${prefix}.log`)">
+        <thead>
+          <tr>
+            <th
+              v-for="col in ['name', 'version', 'period', 'rewards', 'status']"
+              :key="col"
+              scope="col"
+            >
+              {{ t(`${prefix}.${col}`) }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="entry in results" :key="entry.index">
+            <th class="event-name" scope="row">
+              {{ displayName(entry.reward) }}
+              <small>{{ sourceLabel(entry) }} · {{ t(`${prefix}.${entry.availability}`) }}</small>
+            </th>
+            <td class="release">{{ entry.reward.version }}</td>
+            <td class="period">
+              <span v-if="entry.invalid" class="invalid">{{ t(`${prefix}.invalid`) }}</span>
+              <template v-else-if="entry.singleDay">{{ dateFormat(entry.start) }}</template>
+              <template v-else>
+                <span>{{ dateFormat(entry.start, 'yyyy/MM/dd HH:mm') }}</span>
+                <span v-if="entry.hasDeadline">
+                  – {{ dateFormat(entry.end, 'yyyy/MM/dd HH:mm') }}</span
+                >
+                <small v-if="entry.reward.retainedReward">{{
+                  t(`${prefix}.${entry.reward.retainedReward}`)
                 }}</small>
-                <template v-for="item in resources" :key="item.key">
-                  <div v-if="entry.reward.content[item.key] > 0">
-                    <img
-                      v-if="!missingIcons.has(item.key)"
-                      alt=""
-                      :src="item.icon"
-                      @error="missingIcons.add(item.key)"
-                    />
-                    {{ item.name }}
-                    <b>× {{ entry.reward.content[item.key].toLocaleString(locale) }}</b>
-                  </div>
-                </template>
-              </td>
-              <td class="state">
-                <span :class="entry.status">{{ t(`${prefix}.${entry.status}`) }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div v-else class="empty">
-          <v-icon icon="mdi-filter-off-outline" size="36" />
-          <p>{{ t(`${prefix}.empty`) }}</p>
-          <button type="button" @click="reset">{{ t(`${prefix}.reset`) }}</button>
-        </div>
+                <small v-else-if="entry.availability === 'rotating'">{{
+                  t(`${prefix}.rotationNote`)
+                }}</small>
+              </template>
+            </td>
+            <td class="items">
+              <small v-if="entry.availability === 'partial'">{{ t(`${prefix}.fullAmount`) }}</small>
+              <template v-for="item in resources" :key="item.key">
+                <div v-if="entry.reward.content[item.key] > 0">
+                  <img
+                    v-if="!missingIcons.has(item.key)"
+                    alt=""
+                    :src="item.icon"
+                    @error="missingIcons.add(item.key)"
+                  />
+                  {{ item.name }}
+                  <b>× {{ entry.reward.content[item.key].toLocaleString(locale) }}</b>
+                </div>
+              </template>
+            </td>
+            <td class="state">
+              <span :class="entry.status">{{ t(`${prefix}.${entry.status}`) }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div v-else class="empty">
+        <v-icon icon="mdi-filter-off-outline" size="36" />
+        <p>{{ t(`${prefix}.empty`) }}</p>
+        <button type="button" @click="reset">{{ t(`${prefix}.reset`) }}</button>
       </div>
     </section>
   </div>
@@ -634,6 +636,7 @@ function renderChart() {
   --muted: var(--theme-text-secondary);
   --line: var(--theme-decorative-overlay-strong);
   --yellow: #f6f32c;
+  --inset: clamp(14px, 2vw, 24px);
   max-width: 1320px;
   margin: auto;
   padding: clamp(16px, 2.5vw, 36px);
@@ -641,26 +644,96 @@ function renderChart() {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+.panel,
+.banner {
+  border-radius: 10px;
+  overflow: hidden;
+}
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 3px 12px #00000007;
+  margin-top: 18px;
+}
+.banner,
+.banner a,
+h1,
+h2,
+.title-row {
+  display: flex;
+  align-items: center;
+}
+.banner {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px var(--inset);
+  color: #fff;
+  background:
+    linear-gradient(105deg, #202226 15%, #303236ed 72%, #25272bb3),
+    repeating-linear-gradient(-60deg, #636568 0 2px, transparent 2px 8px), #26282c;
+}
+.banner a {
+  color: var(--yellow);
+  gap: 4px;
+  text-decoration: none;
+}
+.banner a:hover {
+  text-decoration: underline;
 }
 h1 {
-  margin-bottom: 16px;
+  gap: 12px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+h1::before {
+  content: '';
+  width: 12px;
+  height: 19px;
+  transform: skew(-18deg);
+  border-inline: 5px solid var(--yellow);
+}
+.banner p,
+.section-heading p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+.banner p {
+  color: #ced0d5;
+}
+.section-heading {
+  padding: 18px var(--inset) 12px;
+}
+.section-heading p {
+  color: var(--muted);
 }
 h2 {
   font-size: 18px;
+  gap: 9px;
+  line-height: 1.4;
+}
+h2::before {
+  content: '';
+  height: 18px;
+  width: 4px;
+  transform: skew(-12deg);
+  background: #e5b924;
+}
+.title-row {
+  gap: 10px;
+}
+.count {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--theme-decorative-overlay);
+  border-radius: 5px;
+  padding: 2px 8px;
 }
 .trend {
-  padding: 18px clamp(14px, 2vw, 26px) 12px;
-  margin-bottom: 24px;
+  padding: 0 var(--inset) 12px;
 }
-.trend p {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 4px;
+.trend .section-heading {
+  padding-inline: 0;
 }
 .chart-scroll {
   overflow-x: auto;
@@ -672,59 +745,24 @@ h2 {
   height: 360px;
 }
 .summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
-  gap: 24px;
-  padding: 22px 26px;
-  border-radius: 9px 9px 0 0;
-  background:
-    linear-gradient(105deg, #202226 15%, #303236ed 72%, #25272bb3),
-    repeating-linear-gradient(-60deg, #636568 0 2px, transparent 2px 8px), #26282c;
-  color: white;
-}
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding-right: 24px;
-  border-right: 1px solid #ffffff38;
-}
-h1,
-.summary h2 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 22px;
-  line-height: 1.4;
-}
-h1::before,
-.summary h2::before {
-  content: '';
-  width: 12px;
-  height: 19px;
-  transform: skew(-18deg);
-  border-inline: 5px solid var(--yellow);
+  margin: 0 var(--inset);
+  padding: 16px;
+  gap: 14px;
+  border-radius: 8px;
+  background: var(--theme-decorative-overlay-light);
 }
 .summary span {
-  color: #ced0d5;
+  color: var(--muted);
   font-size: 13px;
 }
-.count {
-  display: block;
-  margin: 4px 0 0 24px;
-}
-.pull-total {
-  white-space: nowrap;
-}
 .pull-total strong {
-  color: var(--yellow);
+  color: color-mix(in srgb, #119e91 78%, var(--theme-text-primary));
 }
 .totals {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  flex: 1;
-  gap: 14px;
+  display: contents;
 }
 .total {
   display: flex;
@@ -732,18 +770,18 @@ h1::before,
   gap: 8px;
 }
 .total img {
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
 }
 .summary strong {
   display: block;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.25;
 }
 .filters {
   display: grid;
   grid-template-columns: 1fr auto;
-  padding: 16px 24px;
+  padding: 16px var(--inset);
   gap: 10px;
 }
 .filter,
@@ -816,22 +854,12 @@ input {
   border-radius: 4px;
 }
 .toolbar {
-  justify-content: space-between;
-  padding: 16px 4px 12px;
-  gap: 12px;
+  padding: 0 var(--inset) 16px;
   color: var(--muted);
   font-size: 13px;
 }
-.toolbar > * {
-  gap: 5px;
-}
-.toolbar a {
-  color: var(--theme-text-primary);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.toolbar a:hover {
-  text-decoration: underline;
+.toolbar span {
+  gap: 6px;
 }
 table {
   width: 100%;
@@ -848,10 +876,10 @@ th {
   padding: 12px 14px;
 }
 tr > :first-child {
-  padding-left: 24px;
+  padding-left: var(--inset);
 }
 tr > :last-child {
-  padding-right: 24px;
+  padding-right: var(--inset);
   text-align: right;
 }
 tbody tr > * {
@@ -955,21 +983,26 @@ small {
     padding: 10px 8px;
   }
 }
-@container (max-width: 1140px) {
+@container (max-width: 1050px) {
   .summary {
-    display: block;
-    padding: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .heading {
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: space-between;
-    border: none;
-    padding: 0;
-    margin-bottom: 14px;
+}
+@container (max-width: 580px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+    gap: 12px 6px;
   }
-  .pull-total {
-    text-align: right;
+  .total img {
+    width: 30px;
+    height: 30px;
+  }
+  .summary strong {
+    font-size: 17px;
+  }
+  .summary span {
+    font-size: 12px;
   }
 }
 @media (max-width: 900px) {
@@ -993,37 +1026,11 @@ small {
   h1 {
     font-size: 18px;
   }
-  .summary {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px 6px;
+  h2 {
+    font-size: 16px;
   }
-  .heading,
-  .totals {
-    display: contents;
-  }
-  .title-row {
-    grid-column: 1/-1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  .count {
-    margin: 0;
-  }
-  .pull-total {
-    text-align: left;
-  }
-  .total img {
-    width: 36px;
-    height: 36px;
-  }
-  .summary strong {
-    font-size: 19px;
-  }
-  .summary span {
-    font-size: 12px;
+  .panel {
+    margin-top: 12px;
   }
   .filters {
     grid-template-columns: 2fr 3fr;
