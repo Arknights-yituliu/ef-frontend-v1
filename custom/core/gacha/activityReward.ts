@@ -88,7 +88,7 @@ function createNewPoolActivity() {
         end: new Date(item.poolEnd),
         gachaRewardDays: DEFAULT_ACTIVITY_GACHA_REWARD_DAYS,
         type: '通用',
-        module: '活动',
+        module: '版本活动',
         active: currentVersion === item.version,
         version: item.version,
         content: {
@@ -112,7 +112,7 @@ function createNewPoolActivity() {
       end: new Date(item.poolEnd),
       gachaRewardDays: 3,
       type: item.character,
-      module: '活动',
+      module: '版本活动',
       active: currentVersion === item.version,
       version: item.version,
       content: {

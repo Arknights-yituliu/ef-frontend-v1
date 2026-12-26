@@ -8,7 +8,7 @@
     "start": "2026/12/16 12:00:00",
     "end": "2027/01/07 06:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -29,7 +29,7 @@
     "end": "2027/01/07 06:00:00",
     "availability": "rotating",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -50,7 +50,7 @@
     "end": "2099/12/31 12:00:00",
     "availability": "permanent",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -70,7 +70,7 @@
     "start": "2026/12/02 12:00:00",
     "end": "2026/12/23 04:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -90,7 +90,7 @@
     "start": "2026/12/16 12:00:00",
     "end": "2027/01/07 06:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -112,7 +112,7 @@
     "availability": "partial",
     "retainedReward": "construction",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -132,7 +132,7 @@
     "start": "2026/11/25 12:00:00",
     "end": "2026/12/23 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -152,7 +152,7 @@
     "start": "2026/11/21 12:00:00",
     "end": "2026/11/25 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "穿越甚大蘑境与你相逢",
     "content": {
@@ -173,7 +173,7 @@
     "end": "2099/12/31 12:00:00",
     "availability": "permanent",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -193,7 +193,7 @@
     "start": "2026/10/31 12:00:00",
     "end": "2026/11/14 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -214,7 +214,7 @@
     "end": "2026/11/25 06:00:00",
     "availability": "rotating",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -234,7 +234,7 @@
     "start": "2026/10/22 12:00:00",
     "end": "2026/11/05 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -254,7 +254,7 @@
     "start": "2026/10/22 12:00:00",
     "end": "2026/11/05 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -274,7 +274,7 @@
     "start": "2026/10/29 12:00:00",
     "end": "2026/11/19 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -294,7 +294,7 @@
     "start": "2026/11/05 12:00:00",
     "end": "2026/11/25 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -314,7 +314,7 @@
     "start": "2026/10/15 12:00:00",
     "end": "2026/11/05 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -336,7 +336,7 @@
     "availability": "partial",
     "retainedReward": "inn",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "丹青渡",
     "content": {
@@ -356,7 +356,7 @@
     "start": "2026/10/01 12:00:00",
     "end": "2026/10/15 06:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -376,7 +376,7 @@
     "start": "2026/08/31 12:00:00",
     "end": "2026/09/02 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -396,7 +396,7 @@
     "start": "2026/10/05 12:00:00",
     "end": "2026/10/15 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -416,7 +416,7 @@
     "start": "2026/10/05 12:00:00",
     "end": "2026/10/15 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -437,7 +437,7 @@
     "end": "2026/10/15 06:00:00",
     "availability": "rotating",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -457,7 +457,7 @@
     "start": "2026/10/05 12:00:00",
     "end": "2026/10/15 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -477,7 +477,7 @@
     "start": "2026/10/01 12:00:00",
     "end": "2026/10/31 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -497,7 +497,7 @@
     "start": "2026/09/16 12:00:00",
     "end": "2026/10/31 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -519,7 +519,7 @@
     "availability": "partial",
     "retainedReward": "training",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "雪凇幽梦",
     "content": {
@@ -539,7 +539,7 @@
     "start": "2026/07/16 12:00:00",
     "end": "2026/07/31 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -559,7 +559,7 @@
     "start": "2026/08/09 12:00:00",
     "end": "2026/09/02 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -579,7 +579,7 @@
     "start": "2026/07/30 12:00:00",
     "end": "2026/08/13 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -600,7 +600,7 @@
     "end": "2026/09/02 06:00:00",
     "availability": "rotating",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -621,7 +621,7 @@
     "end": "2099/12/31 12:00:00",
     "availability": "permanent",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -641,7 +641,7 @@
     "start": "2026/08/06 12:00:00",
     "end": "2026/08/20 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -661,7 +661,7 @@
     "start": "2026/07/16 12:00:00",
     "end": "2026/08/09 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -681,7 +681,7 @@
     "start": "2026/07/11 12:00:00",
     "end": "2026/07/16 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "向渊行",
     "content": {
@@ -701,7 +701,7 @@
     "start": "2026/06/12 12:00:00",
     "end": "2026/06/26 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "寻遗散记",
     "content": {
@@ -721,7 +721,7 @@
     "start": "2026/06/05 12:00:00",
     "end": "2026/06/26 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "寻遗散记",
     "content": {
@@ -741,7 +741,7 @@
     "start": "2026/07/02 12:00:00",
     "end": "2026/07/16 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "寻遗散记",
     "content": {
@@ -761,7 +761,7 @@
     "start": "2026/07/02 12:00:00",
     "end": "2026/07/16 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "寻遗散记",
     "content": {
@@ -781,7 +781,7 @@
     "start": "2026/07/02 12:00:00",
     "end": "2026/07/16 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "寻遗散记",
     "content": {
@@ -801,7 +801,7 @@
     "start": "2026/06/03 12:00:00",
     "end": "2026/06/06 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "寻遗散记",
     "content": {
@@ -821,7 +821,7 @@
     "start": "2026/04/24 12:00:00",
     "end": "2026/05/22 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "春晓时",
     "content": {
@@ -841,7 +841,7 @@
     "start": "2026/05/08 12:00:00",
     "end": "2026/05/22 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "春晓时",
     "content": {
@@ -861,7 +861,7 @@
     "start": "2026/04/28 12:00:00",
     "end": "2026/05/22 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "春晓时",
     "content": {
@@ -882,7 +882,7 @@
     "start": "2026/05/14 12:00:00",
     "end": "2026/05/22 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "春晓时",
     "content": {
@@ -902,7 +902,7 @@
     "start": "2026/05/14 12:00:00",
     "end": "2026/05/22 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "春晓时",
     "content": {
@@ -922,7 +922,7 @@
     "start": "2026/04/17 12:00:00",
     "end": "2026/05/22 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "春晓时",
     "content": {
@@ -942,7 +942,7 @@
     "start": "2026/04/12 12:00:00",
     "end": "2026/04/17 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "春晓时",
     "content": {
@@ -962,7 +962,7 @@
     "start": "2026/04/09 12:00:00",
     "end": "2026/04/30 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -982,7 +982,7 @@
     "start": "2026/03/29 12:00:00",
     "end": "2026/04/19 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -1002,7 +1002,7 @@
     "start": "2026/04/01 12:00:00",
     "end": "2026/04/07 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -1023,7 +1023,7 @@
     "end": "2099/12/31 12:00:00",
     "availability": "permanent",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -1043,7 +1043,7 @@
     "start": "2026/03/26 12:00:00",
     "end": "2026/04/09 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -1063,7 +1063,7 @@
     "start": "2026/03/19 12:00:00",
     "end": "2026/04/17 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -1083,7 +1083,7 @@
     "start": "2026/03/12 12:00:00",
     "end": "2026/04/17 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -1103,7 +1103,7 @@
     "start": "2026/03/05 12:00:00",
     "end": "2026/03/12 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "新潮起·故渊离",
     "content": {
@@ -1124,7 +1124,7 @@
     "end": "2099/12/31 12:00:00",
     "availability": "permanent",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "零号委托",
     "content": {
@@ -1144,7 +1144,7 @@
     "start": "2026/02/14 12:00:00",
     "end": "2026/03/03 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "零号委托",
     "content": {
@@ -1164,7 +1164,7 @@
     "start": "2026/02/12 12:00:00",
     "end": "2026/03/12 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "零号委托",
     "content": {
@@ -1184,7 +1184,7 @@
     "start": "2026/02/15 12:00:00",
     "end": "2026/03/09 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "零号委托",
     "content": {
@@ -1204,7 +1204,7 @@
     "start": "2026/02/12 12:00:00",
     "end": "2026/03/12 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "零号委托",
     "content": {
@@ -1224,7 +1224,7 @@
     "start": "2026/02/07 12:00:00",
     "end": "2026/02/24 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "零号委托",
     "content": {
@@ -1244,7 +1244,7 @@
     "start": "2026/02/07 12:00:00",
     "end": "2026/02/24 12:00:00",
     "type": "通用",
-    "module": "活动",
+    "module": "版本活动",
     "active": true,
     "version": "零号委托",
     "content": {

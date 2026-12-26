@@ -36,8 +36,6 @@ const categories = [
   'factory',
   'archive',
   'salvage',
-  'banner',
-  'drill',
   'skland',
   'maintenance',
   'code',
@@ -55,6 +53,8 @@ function categoryOf(reward: Reward): (typeof categories)[number] {
   if (taskTypes[reward.module]) return 'task';
   if (reward.module === '地区探索与建设') return 'map';
   if (reward.module === '日常') return 'daily';
+  if (reward.module === '版本活动') return 'event';
+  if (reward.module === '维护补偿') return 'maintenance';
   if (reward.module === '新手活动') return 'newcomer';
   if (reward.module === '权限等阶提升') return 'level';
   if (reward.module === '干员叙事') return 'narrative';
@@ -62,11 +62,7 @@ function categoryOf(reward: Reward): (typeof categories)[number] {
   if (reward.module === '简制手册') return 'factory';
   if (reward.name.zh.startsWith('档案采集')) return 'archive';
   if (reward.module.startsWith('蚀像寻遗')) return 'salvage';
-  if (reward.id.endsWith('卡池签到')) return 'banner';
-  if (reward.id.startsWith('作战演练·')) return 'drill';
   if (reward.id.startsWith('森空岛') || reward.module === '森空岛') return 'skland';
-  if (reward.module === '活动') return 'event';
-  if (reward.module === '维护' || reward.name.zh.startsWith('更新补偿')) return 'maintenance';
   if (reward.module === '兑换码') return 'code';
   return 'other';
 }
@@ -251,7 +247,6 @@ const sourceColors = {
   event: '#5289e0',
   map: '#e9ad48',
   task: '#9b7bdb',
-  banner: '#ed796c',
   maintenance: '#d779aa',
   code: '#dc8744',
   other: '#8995a8',

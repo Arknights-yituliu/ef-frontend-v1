@@ -102,13 +102,13 @@ const footerStyle = computed(() => {
 
 /**
  * 模块 -> 顶层分组 映射
- * 归并为 日常 / 活动 / 地区探索 / 任务，未配置的模块自动归入“其他”
+ * 归并为 日常 / 版本活动 / 地区探索 / 任务，未配置的模块自动归入“其他”
  */
 const moduleGroupMap: Record<string, string> = {
   日常: '日常',
-  活动: '活动',
-  常驻活动: '活动',
-  干员叙事: '活动',
+  版本活动: '版本活动',
+  常驻活动: '版本活动',
+  干员叙事: '版本活动',
   地区探索: '地区探索',
   地区建设: '地区探索',
   地区探索与建设: '地区探索',
@@ -121,13 +121,13 @@ const moduleGroupMap: Record<string, string> = {
 /**
  * 顶层分组显示顺序，按数组顺序排列
  */
-const moduleGroupOrder = ['日常', '活动', '地区探索', '任务', '其他'];
+const moduleGroupOrder = ['日常', '版本活动', '地区探索', '任务', '其他'];
 
 /**
  * 模块展示顺序（组内排序用）
  * 按数组顺序排列，未列出的模块自动追加到末尾
  */
-const moduleOrder = ref(['日常', '活动', '地区探索', '任务', '其他']);
+const moduleOrder = ref(['日常', '版本活动', '地区探索', '任务', '其他']);
 
 /**
  * 按顶层分组归并 currentVersionReward，并按 moduleGroupOrder 排序
