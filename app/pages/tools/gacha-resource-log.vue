@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core';
 import SHA256 from 'crypto-js/sha256';
 
 const GachaResourceLog = defineAsyncComponent(
@@ -13,20 +14,36 @@ usePageSeo({
 });
 
 const passwordHash = '2067733ba1916edda4120338837212edad2432b8837966df778938511156249c';
+const storageKey = 'gacha-resource-log:unlocked';
+const unlockMarker = SHA256(`${storageKey}:${passwordHash}`).toString();
 const password = ref('');
-const unlocked = ref(false);
+const unlocked = ref(safeStorage.getItem(storageKey) === unlockMarker);
 const failed = ref(false);
+
+useEventListener('storage', (event) => {
+  if (event.key === storageKey || event.key === null) {
+    unlocked.value = safeStorage.getItem(storageKey) === unlockMarker;
+    password.value = '';
+    failed.value = false;
+  }
+});
 
 function unlock() {
   unlocked.value = SHA256(password.value).toString() === passwordHash;
   failed.value = !unlocked.value;
   password.value = '';
+  if (unlocked.value) safeStorage.setItem(storageKey, unlockMarker);
+}
+
+function lock() {
+  unlocked.value = false;
+  safeStorage.removeItem(storageKey);
 }
 </script>
 
 <template>
   <div>
-    <GachaResourceLog v-if="unlocked" @lock="unlocked = false" />
+    <GachaResourceLog v-if="unlocked" @lock="lock" />
     <div v-else class="locked">
       <v-card class="access" rounded="lg" variant="outlined">
         <header>

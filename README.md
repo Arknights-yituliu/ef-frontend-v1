@@ -42,6 +42,8 @@ yarn preview
 ### 版本抽卡资源日志的访问密码
 
 `/tools/gacha-resource-log` 仅通过直链访问。页面在浏览器本地比对密码的 SHA-256 哈希。
+解锁后，浏览器在 localStorage 中保存与当前密码关联的解锁标记。刷新或重新打开页面时无需再次输入密码。
+点击「锁定」会清除标记并同步锁定其他标签页。更换密码后，旧标记失效。
 修改密码时，更新 `app/pages/tools/gacha-resource-log.vue` 中的 `passwordHash`（小写十六进制）。
 前端校验可以被绕过，奖励数据仍然公开。
 

@@ -521,7 +521,7 @@
         "foresight": "Foresight"
       },
       "activityRewards": {
-        "locked": "Enter the access password to view pull charts and reward details by version.",
+        "locked": "Enter the password to view charts and rewards. This browser will remember access. On a shared device, select Lock when you're done.",
         "password": "Access password",
         "unlock": "Unlock log",
         "lock": "Lock",
