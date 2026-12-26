@@ -17,8 +17,6 @@ export interface VersionTableItem {
   colorOpacity: string;
   /** 版本名称 */
   version: string;
-  /** 是否在「版本资源一览」中展示 */
-  showInGallery: boolean;
 }
 
 export type ItemDict = Record<string, string>;

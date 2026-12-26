@@ -43,7 +43,6 @@
     "tools": "一图流工具箱",
     "gachaCalculator": "攒抽计算器",
     "activityRewards": "攒抽奖励一览",
-    "versionRewardHorizontal": "版本资源一览",
     "essenceCalculator": "基质规划器",
     "giftCalculator": "礼物查询器",
     "quantitativeCalculator": "产线量化计算器",
@@ -520,12 +519,6 @@
         "showCharWeapon": "显示干员专武",
         "charWeaponTooltip": "来自游戏内武器推荐，取“技能适配”的首件武器，仅供参考",
         "foresight": "前瞻"
-      },
-      "versionRewardHorizontal": {
-        "description": "左右切换版本资源图，查看各版本的奖励明细与寻访抽数。",
-        "empty": "暂无可展示的版本资源图",
-        "previous": "上一个版本",
-        "next": "下一个版本"
       },
       "activityRewards": {
         "description": "按分类、版本、奖励性质和过期状态查询任务、地图探索、活动及日常奖励，查看资源和限定抽数合计。",
