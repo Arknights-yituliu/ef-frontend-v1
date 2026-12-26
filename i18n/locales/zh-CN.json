@@ -522,6 +522,12 @@
       },
       "activityRewards": {
         "trend": "限定抽数趋势",
+        "excludeLaunch": "排除开服版本",
+        "cumulative": "开服至今累计抽数",
+        "cumulativeFiltered": "累计抽数（不含开服版本）",
+        "cumulativeHint": "从「{version}」起逐版累加限定抽数，按各版本已收录的全部奖励计算。",
+        "share": "常驻与限时资源占比",
+        "shareHint": "按各版本限定抽数计算占比。轮换常驻单列，部分常驻活动因缺少拆分数据按整项统计。",
         "trendHint": "每个点代表一个版本的限定抽数。悬停或点按可查看各项资源数量。",
         "sources": "限定抽数来源",
         "sourcesHint": "每根柱子按奖励来源拆分。点击图例可隐藏或恢复某类来源，合计随之更新。",

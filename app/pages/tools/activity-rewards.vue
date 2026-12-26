@@ -268,16 +268,29 @@ type Source = keyof typeof sourceColors;
 const sources = Object.keys(sourceColors) as Source[];
 
 // 图表始终按版本统计，日志筛选只影响下方明细和合计。
-const trend = computed(() =>
-  releasedVersions.value.map((version) => {
+const excludeLaunch = ref(false);
+const availabilityTypes = ['permanent', 'rotating', 'partial', 'timed'] as const;
+const availabilityColors = {
+  permanent: '#279e91',
+  rotating: '#5289e0',
+  partial: '#9b7bdb',
+  timed: '#e9ad48',
+};
+const trend = computed(() => {
+  let cumulative = 0;
+  return releasedVersions.value.slice(excludeLaunch.value ? 1 : 0).map((version) => {
     const rows = entries.filter((entry) => entry.version === version);
     const amounts = sumResources(rows);
+    const byAvailability = { permanent: 0, rotating: 0, partial: 0, timed: 0 };
     const breakdown = new Map<Source, number>();
-    for (const { category, reward } of rows) {
+    for (const { category, reward, availability } of rows) {
+      const amount = countPulls(reward.content);
+      byAvailability[availability] += amount;
       const source = Object.hasOwn(sourceColors, category) ? (category as Source) : 'other';
-      breakdown.set(source, (breakdown.get(source) ?? 0) + countPulls(reward.content));
+      breakdown.set(source, (breakdown.get(source) ?? 0) + amount);
     }
     const pulls = countPulls(amounts);
+    cumulative += pulls;
     const label = t(prefix + '.pulls', { count: formatPulls(pulls) });
     const details = resources.value
       .filter(({ key }) => key !== 'ticketgachaStandardSingle' && amounts[key] > 0)
@@ -287,49 +300,22 @@ const trend = computed(() =>
       pulls,
       label,
       breakdown,
+      cumulative,
+      byAvailability,
       tooltip: [version + ' · ' + label, ...details].join('\n'),
     };
-  }),
-);
+  });
+});
 
 const { theme } = useTheme();
-const chartRef = ref<HTMLDivElement>();
-const sourceRef = ref<HTMLDivElement>();
-type Chart = ReturnType<(typeof import('echarts'))['init']>;
-let chart: Chart | undefined;
-let sourceChart: Chart | undefined;
-watch(
-  [chartRef, sourceRef],
-  async ([element, bars], _, onCleanup) => {
-    if (!element || !bars) return;
-    let disposed = false;
-    const observer = new ResizeObserver(() => {
-      chart?.resize();
-      sourceChart?.resize();
-    });
-    onCleanup(() => {
-      disposed = true;
-      observer.disconnect();
-      chart?.dispose();
-      sourceChart?.dispose();
-      chart = undefined;
-      sourceChart = undefined;
-    });
+const panels = [
+  { key: 'trend', target: ref<HTMLDivElement>() },
+  { key: 'cumulative', target: ref<HTMLDivElement>() },
+  { key: 'sources', target: ref<HTMLDivElement>() },
+  { key: 'share', target: ref<HTMLDivElement>() },
+] as const;
 
-    const echarts = await import('echarts');
-    if (disposed) return;
-    chart = echarts.init(element);
-    sourceChart = echarts.init(bars);
-    observer.observe(element);
-    observer.observe(bars);
-    renderChart();
-  },
-  { flush: 'post' },
-);
-watch([trend, theme], renderChart, { flush: 'post' });
-
-function renderChart() {
-  if (!chart || !sourceChart) return;
+const chartOptions = computed(() => {
   const data = trend.value;
   const dark = theme.value === 'dark';
   const ink = dark ? '#e5e5e5' : '#303030';
@@ -363,38 +349,49 @@ function renderChart() {
       splitLine: { lineStyle: { color: ink, opacity: 0.14, type: 'dashed' } },
     },
   };
-  const options: EChartsOption = {
-    ...axes,
-    tooltip: {
-      ...tooltip,
-      axisPointer: { type: 'line', snap: true, lineStyle: { color: accent, type: 'dashed' } },
-      formatter: (params) => {
-        const point = Array.isArray(params) ? params[0] : params;
-        return point ? (data[point.dataIndex]?.tooltip ?? '') : '';
-      },
-    },
-    series: [
-      {
-        type: 'line',
-        data: data.map(({ pulls }) => pulls),
-        symbol: 'circle',
-        symbolSize: 9,
-        itemStyle: { color: accent },
-        lineStyle: { width: 3 },
-        areaStyle: { opacity: 0.08, color: accent },
-        label: {
-          show: true,
-          position: 'top',
-          color: ink,
-          fontWeight: 'bold',
-          formatter: ({ dataIndex }) => data[dataIndex]?.label ?? '',
+  function lineOptions(running: boolean): EChartsOption {
+    const color = running ? (dark ? '#8ab6ff' : '#366bc1') : accent;
+    return {
+      ...axes,
+      tooltip: {
+        ...tooltip,
+        axisPointer: { type: 'line', snap: true, lineStyle: { color, type: 'dashed' } },
+        formatter: (params) => {
+          const point = Array.isArray(params) ? params[0] : params;
+          const row = point && data[point.dataIndex];
+          if (!row) return '';
+          if (!running) return row.tooltip;
+          return (
+            row.version +
+            '  +' +
+            row.label +
+            '\n' +
+            t(prefix + '.pulls', { count: formatPulls(row.cumulative) })
+          );
         },
       },
-    ],
-  };
-  chart.setOption(options);
+      series: [
+        {
+          type: 'line',
+          data: data.map((row) => (running ? row.cumulative : row.pulls)),
+          symbol: 'circle',
+          symbolSize: 9,
+          itemStyle: { color },
+          lineStyle: { width: 3 },
+          areaStyle: { opacity: 0.08, color },
+          label: {
+            show: true,
+            position: 'top',
+            color: ink,
+            fontWeight: 'bold',
+            formatter: ({ value }) => t(prefix + '.pulls', { count: formatPulls(Number(value)) }),
+          },
+        },
+      ],
+    };
+  }
 
-  const bars: EChartsOption = {
+  const barAxes: EChartsOption = {
     ...axes,
     grid: { left: 4, right: 4, top: 56, bottom: 8, containLabel: true },
     legend: {
@@ -405,6 +402,9 @@ function renderChart() {
       textStyle: { color: ink },
       pageTextStyle: { color: ink },
     },
+  };
+  const bars: EChartsOption = {
+    ...barAxes,
     tooltip: {
       ...tooltip,
       axisPointer: { type: 'shadow' },
@@ -434,7 +434,94 @@ function renderChart() {
       data: data.map(({ breakdown }) => breakdown.get(source) ?? 0),
     })),
   };
-  sourceChart.setOption(bars);
+  const share: EChartsOption = {
+    ...barAxes,
+    legend: {
+      selectedMode: false,
+      top: 10,
+      itemWidth: 14,
+      itemHeight: 10,
+      textStyle: { color: ink },
+    },
+    yAxis: {
+      type: 'value',
+      min: 0,
+      max: 100,
+      interval: 25,
+      axisLabel: { color: ink, formatter: '{value}%' },
+      splitLine: { lineStyle: { color: ink, opacity: 0.14, type: 'dashed' } },
+    },
+    tooltip: {
+      ...tooltip,
+      axisPointer: { type: 'shadow' },
+      formatter: (params) => {
+        const items = Array.isArray(params) ? params : [params];
+        const row = items[0] && data[items[0].dataIndex];
+        if (!row) return '';
+        return [
+          row.version + ' · ' + row.label,
+          ...items.map((item) => {
+            const key = item.seriesId as keyof typeof availabilityColors;
+            const amount = t(prefix + '.pulls', { count: formatPulls(row.byAvailability[key]) });
+            return (
+              item.marker +
+              ' ' +
+              item.seriesName +
+              '  ' +
+              amount +
+              '  ' +
+              formatPulls(Number(item.value)) +
+              '%'
+            );
+          }),
+        ].join('\n');
+      },
+    },
+    series: availabilityTypes.map((key) => ({
+      type: 'bar' as const,
+      stack: 'share',
+      id: key,
+      name: t(prefix + '.' + key),
+      itemStyle: { color: availabilityColors[key] },
+      barMaxWidth: 52,
+      emphasis: { focus: 'series' as const },
+      data: data.map((row) => (row.pulls ? (row.byAvailability[key] / row.pulls) * 100 : 0)),
+      label: {
+        show: true,
+        position: 'inside' as const,
+        color: '#121820',
+        fontWeight: 'bold' as const,
+        formatter: ({ value }: { value: unknown }) =>
+          Number(value) >= 12 ? Math.round(Number(value)) + '%' : '',
+      },
+    })),
+  };
+  return { trend: lineOptions(false), cumulative: lineOptions(true), sources: bars, share };
+});
+
+for (const { key, target } of panels) {
+  watch(
+    target,
+    async (element, _, onCleanup) => {
+      if (!element) return;
+      const echarts = await import('echarts');
+      if (target.value !== element || !element.isConnected) return;
+      const chart = echarts.init(element);
+      const observer = new ResizeObserver(() => chart.resize());
+      observer.observe(element);
+      const stop = watch(
+        () => chartOptions.value[key],
+        (options) => chart.setOption(options),
+        { immediate: true, flush: 'post' },
+      );
+      onCleanup(() => {
+        stop();
+        observer.disconnect();
+        chart.dispose();
+      });
+    },
+    { flush: 'post' },
+  );
 }
 </script>
 
@@ -445,40 +532,50 @@ function renderChart() {
         <h1>{{ t('menu.activityRewards') }}</h1>
         <p>{{ t(prefix + '.chartScope') }}</p>
       </div>
-      <NuxtLink to="/tools/gacha-calculator">
-        {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
-      </NuxtLink>
+      <div class="chart-actions">
+        <v-switch
+          v-model="excludeLaunch"
+          color="#f6f32c"
+          density="compact"
+          hide-details
+          inset
+          :label="t(prefix + '.excludeLaunch')"
+          theme="dark"
+        />
+        <NuxtLink to="/tools/gacha-calculator">
+          {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
+        </NuxtLink>
+      </div>
     </header>
-    <section v-if="trend.length > 0" class="panel trend">
-      <header class="section-heading">
-        <h2>{{ t(`${prefix}.trend`) }}</h2>
-        <p>{{ t(`${prefix}.trendHint`) }}</p>
-      </header>
-      <div class="chart-scroll">
-        <div
-          ref="chartRef"
-          :aria-label="trend.map((point) => point.tooltip).join(' · ')"
-          class="chart"
-          role="img"
-          :style="{ minWidth: trend.length * 100 + 40 + 'px' }"
-        />
-      </div>
-    </section>
-    <section v-if="trend.length > 0" class="panel trend">
-      <header class="section-heading">
-        <h2>{{ t(`${prefix}.sources`) }}</h2>
-        <p>{{ t(`${prefix}.sourcesHint`) }}</p>
-      </header>
-      <div class="chart-scroll">
-        <div
-          ref="sourceRef"
-          :aria-label="t(`${prefix}.sources`)"
-          class="chart sources"
-          role="img"
-          :style="{ minWidth: trend.length * 100 + 40 + 'px' }"
-        />
-      </div>
-    </section>
+    <template v-if="trend.length > 0">
+      <section v-for="panel in panels" :key="panel.key" class="panel trend">
+        <header class="section-heading">
+          <h2 :id="'chart-' + panel.key">
+            {{
+              t(
+                prefix +
+                  '.' +
+                  (panel.key === 'cumulative' && excludeLaunch ? 'cumulativeFiltered' : panel.key),
+              )
+            }}
+          </h2>
+          <p>{{ t(prefix + '.' + panel.key + 'Hint', { version: trend[0]?.version }) }}</p>
+        </header>
+        <div class="chart-scroll">
+          <div
+            :ref="(el) => (panel.target.value = (el as HTMLDivElement | null) ?? undefined)"
+            :aria-description="
+              panel.key === 'trend' ? trend.map((point) => point.tooltip).join(' · ') : undefined
+            "
+            :aria-labelledby="'chart-' + panel.key"
+            class="chart"
+            :class="panel.key === 'sources' || panel.key === 'share' ? 'sources' : ''"
+            role="img"
+            :style="{ minWidth: trend.length * 100 + 40 + 'px' }"
+          />
+        </div>
+      </section>
+    </template>
     <section class="panel">
       <header class="section-heading">
         <div class="title-row">
@@ -671,6 +768,16 @@ h2,
   background:
     linear-gradient(105deg, #202226 15%, #303236ed 72%, #25272bb3),
     repeating-linear-gradient(-60deg, #636568 0 2px, transparent 2px 8px), #26282c;
+}
+.chart-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.chart-actions :deep(.v-label) {
+  font-size: 14px;
+  opacity: 1;
 }
 .banner a {
   color: var(--yellow);
