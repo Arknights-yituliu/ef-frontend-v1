@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { Reward } from '#shared/types/gacha-calculator';
 import { dateFormat } from '#shared/utils/dateUtil';
-
+import { getGachaWalletIconUrl } from '#shared/utils/gacha-calculator';
 import { numberFloor, numberRound } from '#shared/utils/numberUtil';
 
+import { useElementSize } from '@vueuse/core';
 import { computed, onMounted, ref, watch } from 'vue';
 import {
   currentVersionReward,
@@ -16,6 +17,14 @@ usePageSeo({
   title: '版本资源作图 - 终末地一图流',
   description: '自定义版本资源统计图内容、KV 与展示文案，导出《明日方舟：终末地》版本奖励汇总图。',
 });
+
+const summaryResources = [
+  { key: 'originiumRecharge', name: '衍质源石' },
+  { key: 'diamond', name: '嵌晶玉' },
+  { key: 'ticketgachaStandardSingle', name: '基础凭证' },
+  { key: 'ticketgachaSpecialSingle', name: '特许凭证' },
+  { key: 'ticketgachaLimitedSingle', name: '限时凭证' },
+] as const;
 
 const currentVersion = ref(versionTable.at(-1)!);
 getVersionReward(currentVersion.value);
@@ -81,7 +90,7 @@ const rewardsAreaStyle = computed(() => {
     background: `linear-gradient(
       to bottom,
       rgba(255, 250, 0, 0) 0%,
-      ${secondColor} 200px,
+      ${secondColor} ${controlPanel.value.kvImage ? 200 : 65}px,
       rgba(216, 216, 216, 0.8) 720px,
       rgba(216, 216, 216, 0)
     )`,
@@ -215,9 +224,26 @@ const controlPanel = ref({
   title: '版本资源估算',
   updateDate: dateFormat(new Date()),
   otherInfo: '施工中，非版本完整资源，部分资源为保守估算，仅供参考',
-  kvImage: 'https://cos.yituliu.cn/endfield/other/kv-v1.1.webp',
+  kvImage: '',
   rewardItemGroupHeight: getDefaultRewardItemGroupHeight(),
 });
+
+// 自定义头图优先，未公布主视觉的版本沿用原先的 1.1 头图。
+const kvRetry = ref(0);
+const defaultKv = computed(() => {
+  const url = currentVersion.value.kvImage ?? versionTable[1]!.kvImage!;
+  return kvRetry.value ? `${url}?retry=${kvRetry.value}` : url;
+});
+watch(currentVersion, () => {
+  kvRetry.value = 0;
+  kvFailed.value = false;
+});
+const kvFailed = ref(false);
+
+function resetKvImage() {
+  controlPanel.value.kvImage = '';
+  safeStorage.removeItem('version-reward-kv-image');
+}
 
 const rewardItemGroupStyle = computed(() => ({
   height: `${controlPanel.value.rewardItemGroupHeight}px`,
@@ -249,8 +275,15 @@ function resetRewardItemGroupHeight() {
 /** 左侧绘图区 DOM 引用，供图片导出使用 */
 const canvasAreaRef = ref<HTMLElement | null>(null);
 
+// 只缩放预览外层，保留海报内部 1080px 的排版尺寸。
+const previewRef = ref<HTMLElement | null>(null);
+const { width: previewWidth } = useElementSize(previewRef);
+const { height: posterHeight } = useElementSize(canvasAreaRef);
+const previewScale = computed(() => Math.min(1, previewWidth.value / 1080));
+
 /** 是否正在导出图片，用于禁用按钮并显示提示文案 */
 const isExporting = ref(false);
+const settingsOpen = ref(false);
 
 /**
  * 将左侧绘图区导出为 PNG 图片并触发下载
@@ -261,12 +294,30 @@ async function exportCanvasAsImage() {
   if (!element || isExporting.value) {
     return;
   }
+  const cover = element.querySelector<HTMLImageElement>('.default-kv img');
+  if (cover && !cover.naturalWidth) {
+    alert(
+      kvFailed.value
+        ? '版本头图加载失败，请在海报设置中重试或上传本地图片。'
+        : '头图正在加载，请稍后再导出。',
+    );
+    return;
+  }
   isExporting.value = true;
   try {
     const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(element, {
       // 允许截取跨域图片（头图、资源图标等）
       allowTaint: false,
+      onclone(doc) {
+        const frame = doc.querySelector<HTMLElement>('.preview-frame');
+        if (frame) {
+          frame.style.overflow = 'visible';
+          frame.style.height = 'auto';
+          frame.style.width = '1080px';
+        }
+        doc.querySelector<HTMLElement>('.poster-scale')?.style.setProperty('transform', 'none');
+      },
       backgroundColor: '#ffffff',
       imageTimeout: 20_000,
       logging: false,
@@ -390,348 +441,494 @@ function handleImageUpload(event: Event) {
 
 <template>
   <div class="version-reward-diy-container">
-    <!-- 左侧绘图区 -->
-    <div ref="canvasAreaRef" class="canvas-area">
-      <!-- 头图 -->
-      <img alt="" class="version-reward-bg-kv" :src="controlPanel.kvImage" />
-      <!-- 等高线背景 -->
-      <div class="contour-bg">
-        <img alt="Map Background" src="/svg/map-bg.svg" />
-      </div>
-      <!-- 内容区 -->
-      <div id="rewards-area" :style="rewardsAreaStyle">
-        <div id="title-area">
-          <!-- 大标题 -->
-          <div class="title-background"></div>
-          <div class="title-section">
-            <h1 v-if="controlPanel.title" class="main-title">{{ controlPanel.title }}</h1>
-          </div>
-
-          <!-- 版本名称 -->
-          <div class="version-section">
-            <h2 class="version-title">{{ currentVersion.version }}</h2>
-          </div>
-
-          <!-- 其他文本（更新日期和说明） -->
-          <div class="info-section">
-            <div class="info-item">更新日期：{{ controlPanel.updateDate }}</div>
-            <div v-if="controlPanel.otherInfo" class="info-item">
-              {{ controlPanel.otherInfo }}
-            </div>
-          </div>
-        </div>
-        <div
-          id="version-reward-item-group"
-          class="version-reward-item-group"
-          :style="rewardItemGroupStyle"
+    <section class="preview-pane">
+      <div class="pane-title">
+        <h2>海报预览</h2>
+        <span class="preview-size"
+          >1080 × {{ Math.round(posterHeight) }} px · {{ Math.round(previewScale * 100) }}%</span
         >
-          <template v-for="(rewards, module) in groupedRewards" :key="module">
-            <!-- 分组标题 -->
-            <div class="version-reward-module-title">
-              <span>{{ module }}</span>
-              <span
-                v-if="showModuleLimitedPulls && moduleLimitedPulls[module]"
-                class="version-reward-module-pulls"
-              >
-                限定 {{ moduleLimitedPulls[module] }} 抽
-              </span>
-            </div>
-            <!-- 分组内的奖励项 -->
-            <div v-for="reward in rewards" :key="reward.id" class="version-reward-item">
-              <div class="version-reward-item-row">
-                <div>
-                  <div class="version-reward-item-bar yellow-bar"></div>
-                </div>
-                <div class="version-reward-item-name">{{ reward.name.zh }}</div>
-                <div
-                  v-if="reward.content.originiumRecharge > 0"
-                  class="version-reward-item-content"
-                >
-                  <img
-                    alt="衍质源石"
-                    class="version-reward-item-icon"
-                    src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_originium_recharge.png"
-                  />× {{ reward.content.originiumRecharge }}
-                </div>
-                <div v-if="reward.content.diamond > 0" class="version-reward-item-content">
-                  <img
-                    alt="嵌晶玉"
-                    class="version-reward-item-icon"
-                    src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_diamond.png"
-                  />× {{ numberFloor(reward.content.diamond, 0) }}
-                </div>
-                <div
-                  v-if="reward.content.ticketgachaStandardSingle > 0"
-                  class="version-reward-item-content"
-                >
-                  <img
-                    alt="基础寻访凭证"
-                    class="version-reward-item-icon"
-                    src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_standard_single.png"
-                  />× {{ reward.content.ticketgachaStandardSingle }}
-                </div>
-                <div
-                  v-if="reward.content.ticketgachaSpecialSingle > 0"
-                  class="version-reward-item-content"
-                >
-                  <img
-                    alt="特许寻访凭证"
-                    class="version-reward-item-icon"
-                    src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_special_single.png"
-                  />× {{ reward.content.ticketgachaSpecialSingle }}
-                </div>
-                <div
-                  v-if="reward.content.ticketgachaLimitedSingle > 0"
-                  class="version-reward-item-content"
-                >
-                  <img
-                    alt="限时寻访凭证"
-                    class="version-reward-item-icon"
-                    src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_special_single_lt.png"
-                  />× {{ reward.content.ticketgachaLimitedSingle }}
-                </div>
-              </div>
-              <div v-if="showDates" class="version-reward-item-date">
-                {{ formatRewardDate(reward.start) }} ~ {{ formatRewardDate(reward.end) }}
-              </div>
-            </div>
-          </template>
-        </div>
-
-        <table style="display: none">
-          <thead>
-            <tr>
-              <th>活动名称</th>
-              <th>衍质源石</th>
-              <th>嵌晶玉</th>
-              <th>标准寻访</th>
-              <th>特许寻访</th>
-              <th>限时特许寻访</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="reward in currentVersionReward" :key="reward.id">
-              <td>{{ reward.name.zh }}</td>
-              <td>{{ reward.content.originiumRecharge }}</td>
-              <td>{{ reward.content.diamond }}</td>
-              <td>{{ reward.content.ticketgachaStandardSingle }}</td>
-              <td>{{ reward.content.ticketgachaSpecialSingle }}</td>
-              <td>{{ reward.content.ticketgachaLimitedSingle }}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- 统计区 -->
-        <table class="version-reward-result-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>
-                <img
-                  alt="衍质源石"
-                  class="version-reward-item-icon"
-                  src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_originium_recharge.png"
-                />
-              </th>
-              <th>
-                <img
-                  alt="嵌晶玉"
-                  class="version-reward-item-icon"
-                  src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_diamond.png"
-                />
-              </th>
-              <th>
-                <img
-                  alt="标准寻访"
-                  class="version-reward-item-icon"
-                  src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_standard_single.png"
-                />
-              </th>
-              <th>
-                <img
-                  alt="特许寻访"
-                  class="version-reward-item-icon"
-                  src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_special_single.png"
-                />
-              </th>
-              <th>
-                <img
-                  alt="限时特许寻访"
-                  class="version-reward-item-icon"
-                  src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_special_single_lt.png"
-                />
-              </th>
-              <th>特许寻访</th>
-              <th>特许寻访+专属寻访</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="result in currentVersionRewardTotal" :key="result.name">
-              <td>{{ result.name }}</td>
-              <td>
-                {{ result.originiumRecharge }}
-              </td>
-              <td>{{ numberFloor(result.diamond, 0) }}</td>
-              <td>{{ result.ticketgachaStandardSingle }}</td>
-              <td>{{ result.ticketgachaSpecialSingle }}</td>
-              <td>{{ result.ticketgachaLimitedSingle }}</td>
-              <td>{{ numberFloor(result.totalPulls as number) }}抽</td>
-              <td>
-                {{ numberFloor((result.totalPulls as number) + result.ticketgachaLimitedSingle) }}抽
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div id="shield" style="padding: 12px">
-          <p>
-            数据由攒抽计算器自动生成，非当前版本完整奖励数据，以往期版本经验来看版本末总结会再多5到10抽
-          </p>
-          <p>
-            抽卡资源以实际发放为准，本图片时效性较低，攒抽计算器将会持续修订更新资源，可能有错漏资源，欢迎反馈
-          </p>
-          <p>
-            通行证循环等级获得的合成玉与保障配额交易未计入，可在攒抽计算器上根据个人情况自行调整
-          </p>
-        </div>
-      </div>
-      <!-- 页脚区 -->
-      <div id="version-reward-footer" :style="footerStyle">
-        <table class="footer-table">
-          <tbody>
-            <tr>
-              <td>数据来源：</td>
-              <td>终末地一图流·攒抽计算器</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>https://ef.yituliu.cn/tools/gacha-calculator/</td>
-            </tr>
-            <tr v-if="!hideInfoPublish">
-              <td>信息发布：</td>
-              <td>逻辑元LogicalByte@Bilibili</td>
-            </tr>
-          </tbody>
-        </table>
-        <img
-          alt="existing"
-          src="https://cos.yituliu.cn/endfield/QR/httpsef.yituliu.cntoolsgacha-calculator.png"
-        />
-      </div>
-    </div>
-    <!-- 右侧控制台 -->
-    <div class="control-panel">
-      <h2>控制台</h2>
-
-      <!-- 版本切换 -->
-      <div class="control-item">
-        <label>版本</label>
-        <select v-model="selectedVersionName" @change="handleVersionChange(selectedVersionName)">
-          <option v-for="item in versionTable" :key="item.version" :value="item.version">
-            {{ item.version }}
-          </option>
-        </select>
-      </div>
-
-      <!-- 图片上传 -->
-      <div class="control-item">
-        <label>头图上传 (KV)</label>
-        <input accept="image/*" type="file" @change="handleImageUpload" />
-        <div v-if="controlPanel.kvImage" class="preview-image">
-          <img alt="预览" :src="controlPanel.kvImage" />
-        </div>
-      </div>
-
-      <!-- 标题输入 -->
-      <div class="control-item">
-        <label>标题</label>
-        <input v-model="controlPanel.title" placeholder="请输入标题" type="text" />
-      </div>
-
-      <!-- 其他说明输入 -->
-      <div class="control-item">
-        <label>其他说明</label>
-        <textarea v-model="controlPanel.otherInfo" placeholder="请输入其他说明" rows="4"></textarea>
-      </div>
-
-      <!-- 显示日期开关 -->
-      <div class="control-item">
-        <label>
-          <input v-model="showDates" type="checkbox" />
-          显示奖励日期（开始 ~ 结束）
-        </label>
-      </div>
-
-      <!-- 显示模块限定抽卡数开关 -->
-      <div class="control-item">
-        <label>
-          <input v-model="showModuleLimitedPulls" type="checkbox" />
-          显示模块限定抽卡数（特许 + 限时）
-        </label>
-      </div>
-
-      <!-- 隐藏信息发布开关 -->
-      <div class="control-item">
-        <label>
-          <input v-model="hideInfoPublish" type="checkbox" />
-          隐藏信息发布（页脚署名行）
-        </label>
-      </div>
-
-      <div class="control-item">
-        <label>奖励项区域高度</label>
-        <div class="height-control">
-          <input
-            v-model.number="controlPanel.rewardItemGroupHeight"
-            :max="rewardItemGroupHeightMax"
-            :min="rewardItemGroupHeightMin"
-            :step="rewardItemGroupHeightStep"
-            type="range"
-          />
-          <div class="height-control-row">
-            <input
-              v-model.number="controlPanel.rewardItemGroupHeight"
-              :max="rewardItemGroupHeightMax"
-              :min="rewardItemGroupHeightMin"
-              :step="rewardItemGroupHeightStep"
-              type="number"
-            />
-            <span class="height-unit">px</span>
-            <button type="button" @click="resetRewardItemGroupHeight">自动高度</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 图片导出 -->
-      <div class="control-item">
+        <button id="open-poster-settings" class="settings-button" type="button">
+          <v-icon icon="mdi-tune-variant" size="18" />海报设置
+        </button>
         <button
           class="export-button"
           :disabled="isExporting"
           type="button"
           @click="exportCanvasAsImage"
         >
+          <v-icon icon="mdi-download" size="18" />
           {{ isExporting ? '导出中…' : '导出图片' }}
         </button>
       </div>
-    </div>
+      <div
+        ref="previewRef"
+        class="preview-frame"
+        :style="{ height: posterHeight * previewScale + 'px' }"
+      >
+        <div class="poster-scale" :style="{ transform: 'scale(' + previewScale + ')' }">
+          <div ref="canvasAreaRef" class="canvas-area">
+            <!-- 头图 -->
+            <img
+              v-if="controlPanel.kvImage"
+              alt=""
+              class="version-reward-bg-kv"
+              :src="controlPanel.kvImage"
+            />
+            <div
+              v-else
+              class="version-reward-bg-kv default-kv"
+              :style="{ backgroundColor: currentVersion.primaryColor }"
+            >
+              <img
+                :key="defaultKv"
+                alt=""
+                :class="{ 'kv-zoom': currentVersion.kvPosition }"
+                crossorigin="anonymous"
+                :src="defaultKv"
+                @error="kvFailed = true"
+                @load="kvFailed = false"
+              />
+              <div
+                :style="{
+                  background:
+                    'linear-gradient(transparent, ' + currentVersion.primaryColor + ' 52%)',
+                }"
+              ></div>
+            </div>
+            <!-- 等高线背景 -->
+            <div class="contour-bg">
+              <img alt="Map Background" src="/svg/map-bg.svg" />
+            </div>
+            <!-- 内容区 -->
+            <div id="rewards-area" :style="rewardsAreaStyle">
+              <div id="title-area">
+                <!-- 大标题 -->
+                <div class="title-background"></div>
+                <div class="title-section">
+                  <h1 v-if="controlPanel.title" class="main-title">{{ controlPanel.title }}</h1>
+                </div>
+
+                <!-- 版本名称 -->
+                <div class="version-section">
+                  <h2 class="version-title">{{ currentVersion.version }}</h2>
+                </div>
+
+                <!-- 其他文本（更新日期和说明） -->
+                <div class="info-section">
+                  <div class="info-item">更新日期：{{ controlPanel.updateDate }}</div>
+                  <div v-if="controlPanel.otherInfo" class="info-item">
+                    {{ controlPanel.otherInfo }}
+                  </div>
+                </div>
+              </div>
+              <h2 class="poster-section-title">
+                资源汇总
+                <small aria-hidden="true">SUMMARY</small>
+              </h2>
+              <table class="version-reward-result-table">
+                <thead>
+                  <tr>
+                    <th scope="col">资源类型</th>
+                    <th v-for="result in currentVersionRewardTotal" :key="result.name" scope="col">
+                      {{ result.name }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="{ key, name } in summaryResources" :key="key">
+                    <th scope="row"><img alt="" :src="getGachaWalletIconUrl(key)" />{{ name }}</th>
+                    <td v-for="result in currentVersionRewardTotal" :key="result.name">
+                      {{ key === 'diamond' ? numberFloor(result[key], 0) : result[key] }}
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">特许抽数</th>
+                    <td v-for="result in currentVersionRewardTotal" :key="result.name">
+                      {{ numberFloor(result.totalPulls ?? 0).toFixed(2) }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">含限时抽数</th>
+                    <td v-for="result in currentVersionRewardTotal" :key="result.name">
+                      {{
+                        numberFloor(
+                          (result.totalPulls ?? 0) + result.ticketgachaLimitedSingle,
+                        ).toFixed(2)
+                      }}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              <h2 class="poster-section-title">
+                资源明细
+                <small aria-hidden="true">DETAILS</small>
+              </h2>
+              <div
+                id="version-reward-item-group"
+                class="version-reward-item-group"
+                :style="rewardItemGroupStyle"
+              >
+                <template v-for="(rewards, module) in groupedRewards" :key="module">
+                  <!-- 分组标题 -->
+                  <div class="version-reward-module-title">
+                    <span>{{ module }}</span>
+                    <span
+                      v-if="showModuleLimitedPulls && moduleLimitedPulls[module]"
+                      class="version-reward-module-pulls"
+                    >
+                      限定 {{ moduleLimitedPulls[module] }} 抽
+                    </span>
+                  </div>
+                  <!-- 分组内的奖励项 -->
+                  <div v-for="reward in rewards" :key="reward.id" class="version-reward-item">
+                    <div class="version-reward-item-row">
+                      <div>
+                        <div class="version-reward-item-bar yellow-bar"></div>
+                      </div>
+                      <div class="version-reward-item-name">{{ reward.name.zh }}</div>
+                      <div
+                        v-if="reward.content.originiumRecharge > 0"
+                        class="version-reward-item-content"
+                      >
+                        <img
+                          alt="衍质源石"
+                          class="version-reward-item-icon"
+                          src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_originium_recharge.png"
+                        />× {{ reward.content.originiumRecharge }}
+                      </div>
+                      <div v-if="reward.content.diamond > 0" class="version-reward-item-content">
+                        <img
+                          alt="嵌晶玉"
+                          class="version-reward-item-icon"
+                          src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_diamond.png"
+                        />× {{ numberFloor(reward.content.diamond, 0) }}
+                      </div>
+                      <div
+                        v-if="reward.content.ticketgachaStandardSingle > 0"
+                        class="version-reward-item-content"
+                      >
+                        <img
+                          alt="基础寻访凭证"
+                          class="version-reward-item-icon"
+                          src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_standard_single.png"
+                        />× {{ reward.content.ticketgachaStandardSingle }}
+                      </div>
+                      <div
+                        v-if="reward.content.ticketgachaSpecialSingle > 0"
+                        class="version-reward-item-content"
+                      >
+                        <img
+                          alt="特许寻访凭证"
+                          class="version-reward-item-icon"
+                          src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_special_single.png"
+                        />× {{ reward.content.ticketgachaSpecialSingle }}
+                      </div>
+                      <div
+                        v-if="reward.content.ticketgachaLimitedSingle > 0"
+                        class="version-reward-item-content"
+                      >
+                        <img
+                          alt="限时寻访凭证"
+                          class="version-reward-item-icon"
+                          src="https://data.akedata.wiki/public/images/assets/beyond/dynamicassets/gameplay/ui/sprites/walleticon/item_ticketgacha_special_single_lt.png"
+                        />× {{ reward.content.ticketgachaLimitedSingle }}
+                      </div>
+                    </div>
+                    <div v-if="showDates" class="version-reward-item-date">
+                      {{ formatRewardDate(reward.start) }} ~ {{ formatRewardDate(reward.end) }}
+                    </div>
+                  </div>
+                </template>
+              </div>
+
+              <table style="display: none">
+                <thead>
+                  <tr>
+                    <th>活动名称</th>
+                    <th>衍质源石</th>
+                    <th>嵌晶玉</th>
+                    <th>标准寻访</th>
+                    <th>特许寻访</th>
+                    <th>限时特许寻访</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="reward in currentVersionReward" :key="reward.id">
+                    <td>{{ reward.name.zh }}</td>
+                    <td>{{ reward.content.originiumRecharge }}</td>
+                    <td>{{ reward.content.diamond }}</td>
+                    <td>{{ reward.content.ticketgachaStandardSingle }}</td>
+                    <td>{{ reward.content.ticketgachaSpecialSingle }}</td>
+                    <td>{{ reward.content.ticketgachaLimitedSingle }}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div id="shield" style="padding: 12px">
+                <p>
+                  数据由攒抽计算器自动生成，非当前版本完整奖励数据，以往期版本经验来看版本末总结会再多5到10抽
+                </p>
+                <p>
+                  抽卡资源以实际发放为准，本图片时效性较低，攒抽计算器将会持续修订更新资源，可能有错漏资源，欢迎反馈
+                </p>
+                <p>
+                  通行证循环等级获得的合成玉与保障配额交易未计入，可在攒抽计算器上根据个人情况自行调整
+                </p>
+              </div>
+            </div>
+            <!-- 页脚区 -->
+            <div id="version-reward-footer" :style="footerStyle">
+              <table class="footer-table">
+                <tbody>
+                  <tr>
+                    <td>数据来源：</td>
+                    <td>终末地一图流·攒抽计算器</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td>https://ef.yituliu.cn/tools/gacha-calculator/</td>
+                  </tr>
+                  <tr v-if="!hideInfoPublish">
+                    <td>信息发布：</td>
+                    <td>逻辑元LogicalByte@Bilibili</td>
+                  </tr>
+                </tbody>
+              </table>
+              <img
+                alt="攒抽计算器二维码"
+                crossorigin="anonymous"
+                src="https://cos.yituliu.cn/endfield/QR/httpsef.yituliu.cntoolsgacha-calculator.png"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <v-dialog
+      v-model="settingsOpen"
+      activator="#open-poster-settings"
+      aria-label="海报设置"
+      :content-props="{ style: { right: 0, margin: 0 } }"
+      height="100%"
+      max-height="100%"
+      max-width="100%"
+      :opacity="0.28"
+      transition="v-slide-x-reverse-transition"
+      width="380"
+    >
+      <aside class="control-panel">
+        <div class="pane-title">
+          <h2 style="margin-right: auto">海报设置</h2>
+          <button
+            class="export-button"
+            :disabled="isExporting"
+            type="button"
+            @click="exportCanvasAsImage"
+          >
+            <v-icon icon="mdi-download" size="18" />
+            {{ isExporting ? '导出中…' : '导出图片' }}
+          </button>
+          <v-btn
+            aria-label="关闭海报设置"
+            icon="mdi-close"
+            size="small"
+            variant="text"
+            @click="settingsOpen = false"
+          />
+        </div>
+        <div class="panel-fields">
+          <!-- 版本切换 -->
+          <div class="control-item">
+            <label for="poster-version">版本</label>
+            <select
+              id="poster-version"
+              v-model="selectedVersionName"
+              @change="handleVersionChange(selectedVersionName)"
+            >
+              <option v-for="item in versionTable" :key="item.version" :value="item.version">
+                {{ item.version }}
+              </option>
+            </select>
+          </div>
+
+          <!-- 图片上传 -->
+          <div class="control-item">
+            <p v-if="kvFailed && !controlPanel.kvImage" role="status">
+              版本头图加载失败，可上传本地图片
+              <button class="reset-kv" type="button" @click="kvRetry = Date.now()">重新加载</button>
+            </p>
+            <label class="image-picker">
+              <input
+                :key="controlPanel.kvImage"
+                accept="image/*"
+                type="file"
+                @change="handleImageUpload"
+              />
+              <img
+                alt="当前头图"
+                crossorigin="anonymous"
+                :src="controlPanel.kvImage || defaultKv"
+              />
+              <span><v-icon icon="mdi-image-edit-outline" size="18" /> 更换头图</span>
+            </label>
+            <button
+              v-if="controlPanel.kvImage"
+              class="reset-kv"
+              type="button"
+              @click="resetKvImage"
+            >
+              恢复版本头图
+            </button>
+          </div>
+
+          <!-- 标题输入 -->
+          <div class="control-item">
+            <label for="poster-title">标题</label>
+            <input
+              id="poster-title"
+              v-model="controlPanel.title"
+              placeholder="请输入标题"
+              type="text"
+            />
+          </div>
+
+          <!-- 其他说明输入 -->
+          <div class="control-item">
+            <label for="poster-info">其他说明</label>
+            <textarea
+              id="poster-info"
+              v-model="controlPanel.otherInfo"
+              placeholder="请输入其他说明"
+              rows="2"
+            ></textarea>
+          </div>
+
+          <div class="display-options">
+            <div class="control-item">
+              <label>
+                <input v-model="showDates" type="checkbox" />
+                显示奖励起止日期
+              </label>
+            </div>
+
+            <!-- 显示模块限定抽卡数开关 -->
+            <div class="control-item">
+              <label>
+                <input v-model="showModuleLimitedPulls" type="checkbox" />
+                显示模块抽数（特许 + 限时）
+              </label>
+            </div>
+
+            <!-- 隐藏信息发布开关 -->
+            <div class="control-item">
+              <label>
+                <input v-model="hideInfoPublish" type="checkbox" />
+                隐藏页脚署名
+              </label>
+            </div>
+          </div>
+          <div class="control-item">
+            <label for="poster-height">奖励项区域高度</label>
+            <div class="height-control">
+              <input
+                id="poster-height"
+                v-model.number="controlPanel.rewardItemGroupHeight"
+                :max="rewardItemGroupHeightMax"
+                :min="rewardItemGroupHeightMin"
+                :step="rewardItemGroupHeightStep"
+                type="range"
+              />
+              <div class="height-control-row">
+                <input
+                  v-model.number="controlPanel.rewardItemGroupHeight"
+                  aria-label="奖励项区域高度（像素）"
+                  :max="rewardItemGroupHeightMax"
+                  :min="rewardItemGroupHeightMin"
+                  :step="rewardItemGroupHeightStep"
+                  type="number"
+                />
+                <span class="height-unit">px</span>
+                <button type="button" @click="resetRewardItemGroupHeight">自动高度</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </v-dialog>
   </div>
 </template>
 
-<style>
-:root {
-  /* 深红褐色 */
-  --color-primary-red: #790d1a;
-  --color-primary-red-rgb: 121, 13, 26;
-  --color-primary-red-rgba: rgba(121, 13, 26, 1);
+<style scoped>
+.version-reward-diy-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1080px);
+  align-items: start;
+  justify-content: center;
+  padding: 0 24px 20px;
+  color: var(--theme-text-primary);
+  background: var(--theme-bg-primary);
 }
 
-/* ========== 1. 容器 ========== */
-.version-reward-diy-container {
+.preview-pane > .pane-title {
+  position: sticky;
+  top: var(--v-layout-top, 64px);
+  z-index: 3;
+  background: var(--theme-bg-primary);
+  font-size: 14px;
+}
+.preview-pane h2 {
+  margin-right: auto;
+}
+.preview-size {
+  margin-right: 8px;
+}
+.settings-button {
   display: flex;
-  gap: 20px;
-  padding: 20px;
-  min-height: 100vh;
-  background-color: #f5f5f5;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-weight: 600;
+  border: 1px solid var(--theme-border);
+  border-radius: 6px;
+  background: var(--theme-bg-secondary);
+}
+.settings-button:hover {
+  border-color: var(--theme-border-active);
+}
+
+.preview-frame {
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px var(--theme-shadow-accent);
+}
+
+.poster-scale {
+  width: 1080px;
+  transform-origin: top left;
+}
+
+.pane-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  gap: 8px;
+}
+
+.pane-title h2 {
+  font-size: 18px;
+  line-height: 1.1;
+  padding-left: 10px;
+  border-left: 5px solid #ffdf00;
+}
+
+.pane-title span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--theme-text-secondary);
 }
 
 /* ========== 2. 左侧绘图区 ========== */
@@ -743,18 +940,37 @@ function handleImageUpload(event: Event) {
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-top: 20px;
+  display: flow-root;
   position: relative;
 }
 
 /* ========== 2.1 头图 ========== */
 .version-reward-bg-kv {
   width: 1080px;
-  height: 540px;
+  height: 580px;
   position: absolute;
   top: 0;
   object-fit: cover;
   object-position: top;
+}
+
+.default-kv {
+  height: 446px;
+  overflow: hidden;
+}
+.default-kv > img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.default-kv > .kv-zoom {
+  width: 180%;
+  position: relative;
+  top: -205px;
+}
+.default-kv > div {
+  position: absolute;
+  inset: 240px 0 0;
 }
 
 /* ========== 2.1.1 等高线背景 ========== */
@@ -778,7 +994,7 @@ function handleImageUpload(event: Event) {
 /* ========== 2.2 内容区 ========== */
 #rewards-area {
   position: relative;
-  margin-top: 280px;
+  margin-top: 380px;
 
   background: linear-gradient(
     to bottom,
@@ -969,19 +1185,109 @@ function handleImageUpload(event: Event) {
 
 /* ========== 2.2.3 结果组 ========== */
 
-.version-reward-result-table {
-  font-size: 24px;
-  border-collapse: separate;
+.poster-section-title {
+  display: flex;
+  align-items: center;
+  width: 1016px;
+  height: 72px;
+  margin: 8px 28px 16px 36px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #181818;
   color: white;
-  width: 96%;
-  margin: 20px auto;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.poster-section-title::before {
+  content: '';
+  width: 48px;
+  height: 100%;
+  margin: 0 28px 0 -12px;
+  background: #fffa00;
+  transform: skewX(-14deg);
+  border-right: 6px solid #181818;
+  outline: 4px solid #fffa00;
+}
+
+.poster-section-title small {
+  margin: 0 22px 0 auto;
+  color: #dedede;
+  font:
+    700 18px/1 Arial,
+    sans-serif;
+  letter-spacing: 4px;
+}
+
+.poster-section-title::after {
+  content: '';
+  width: 36px;
+  height: 24px;
+  margin-right: 28px;
+  transform: skewX(-18deg);
+  border-left: 9px solid #fffa00;
+  border-right: 9px solid #fffa00;
+  background: linear-gradient(to right, transparent 25%, #fffa00 25% 75%, transparent 75%);
+}
+
+.version-reward-result-table {
+  width: 1016px;
+  margin: -8px 36px 22px;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  color: white;
 
   th,
   td {
+    height: 64px;
+    padding: 0 28px;
     background-color: rgba(32, 32, 32, 0.85);
-    padding: 6px;
-    text-align: center;
+    text-align: right;
     vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    width: 33%;
+    text-align: left;
+    border-radius: 8px 0 0 8px;
+  }
+
+  tr > :last-child {
+    border-radius: 0 8px 8px 0;
+  }
+
+  tfoot tr:last-child th {
+    border-left: 8px solid #fffa00;
+    padding-left: 20px;
+    font-size: 32px;
+    color: #fffa00;
+  }
+
+  tbody th {
+    padding-left: 16px;
+    font-weight: 400;
+  }
+
+  img {
+    display: inline-block;
+    width: 48px;
+    height: 48px;
+    margin-right: 12px;
+    vertical-align: middle;
+  }
+
+  tfoot {
+    font-size: 28px;
+    font-weight: bold;
+  }
+
+  tfoot tr:last-child td {
+    color: #fffa00;
+    font-size: 34px;
   }
 }
 
@@ -1051,129 +1357,208 @@ function handleImageUpload(event: Event) {
   height: 144px;
 }
 
-/* ========== 3. 右侧控制台 ========== */
+/* 右侧控制台 */
 .control-panel {
-  flex: 1;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  padding: 20px;
-  min-width: 300px;
-}
-
-.control-panel h2 {
-  margin-top: 0;
-  margin-bottom: 20px;
-  color: #333;
-  border-bottom: 2px solid #fffa00;
-  padding-bottom: 10px;
-}
-
-.control-item {
-  margin-bottom: 20px;
-}
-
-.control-item label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: bold;
-  color: #555;
-}
-
-.control-item input[type='text'],
-.control-item input[type='date'],
-.control-item input[type='number'],
-.control-item select,
-.control-item textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  height: 100%;
+  color: var(--theme-text-primary);
+  overscroll-behavior: contain;
+  overflow: auto;
+  background: var(--theme-bg-secondary);
+  border: 1px solid var(--theme-border);
+  box-shadow: -4px 0 16px var(--theme-decorative-overlay-medium);
   font-size: 14px;
-  box-sizing: border-box;
 }
 
-.control-item input[type='file'] {
-  width: 100%;
-  padding: 10px;
-  border: 1px dashed #ddd;
-  border-radius: 4px;
-  cursor: pointer;
-  box-sizing: border-box;
+.control-panel .pane-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 18px;
+  background: var(--theme-bg-secondary);
+  border-bottom: 1px solid var(--theme-border);
 }
 
-.control-item input[type='file']:hover {
-  border-color: #fffa00;
+.panel-fields {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 20px;
 }
 
-.preview-image {
-  margin-top: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.preview-image img {
-  width: 100%;
-  height: auto;
+.control-item label[for] {
   display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
 }
 
-.height-control {
+.control-item :is(input[type='text'], input[type='number'], select, textarea),
+.height-control button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: 6px;
+  background-color: var(--theme-bg-primary);
+  color: inherit;
+}
+
+.control-item select {
+  appearance: auto;
+  cursor: pointer;
+}
+
+.control-item textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.image-picker {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.reset-kv {
+  margin-top: 6px;
+  font-size: 13px;
+  text-decoration: underline;
+  color: var(--theme-text-secondary);
+}
+
+.image-picker img {
+  display: block;
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.image-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.image-picker span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: #111c;
+  color: white;
+  padding: 5px 9px;
+  font-size: 13px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.display-options {
+  padding: 8px 0;
+  border-block: 1px solid var(--theme-border);
+}
+
+.display-options label {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.display-options input {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 12px;
+  padding: 3px;
+  background: var(--theme-text-tertiary);
+  cursor: pointer;
+}
+
+.display-options input::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+}
+
+.display-options input:checked,
+.export-button {
+  background: #ffed00;
+  color: #202020;
+}
+
+.display-options input:checked::before {
+  transform: translateX(14px);
+  background: #202020;
 }
 
 .height-control input[type='range'] {
   width: 100%;
+  accent-color: var(--theme-accent-color);
+  cursor: pointer;
 }
 
 .height-control-row {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
   align-items: center;
-  gap: 8px;
+  margin-top: 6px;
 }
 
-.height-unit {
-  color: #555;
-  font-size: 14px;
-}
-
-.height-control button {
-  padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: #fffa00;
-  color: #333;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.height-control button:hover {
-  border-color: #333;
-}
-
-/* 图片导出按钮 */
+.height-control button,
 .export-button {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: #fffa00;
-  color: #333;
   cursor: pointer;
-  font-size: 15px;
-  font-weight: bold;
+  font-weight: 600;
 }
 
-.export-button:hover:not(:disabled) {
-  border-color: #333;
+.export-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
 }
 
 .export-button:disabled {
   opacity: 0.6;
-  cursor: not-allowed;
+  cursor: wait;
+}
+.export-button:hover:not(:disabled) {
+  background: #ffdf00;
+}
+.height-control button:hover {
+  border-color: var(--theme-border-active);
+}
+.image-picker:focus-within,
+.control-panel :focus-visible {
+  outline: 2px solid var(--theme-accent-color);
+}
+
+@media (max-width: 760px) {
+  .version-reward-diy-container {
+    padding: 0 12px 12px;
+  }
+  .preview-size {
+    display: none;
+  }
+  .preview-pane :is(.settings-button, .export-button) {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .preview-pane h2 {
+    display: none;
+  }
+  .control-panel .pane-title {
+    padding-inline: 8px;
+  }
 }
 </style>
