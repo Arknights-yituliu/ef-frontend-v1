@@ -247,6 +247,11 @@ const sourceColors = {
   event: '#5289e0',
   map: '#e9ad48',
   task: '#9b7bdb',
+  newcomer: '#ed796c',
+  manual: '#62bde0',
+  salvage: '#a1bf56',
+  narrative: '#6171b9',
+  factory: '#d4bf80',
   maintenance: '#d779aa',
   code: '#dc8744',
   other: '#8995a8',
@@ -378,20 +383,17 @@ const chartOptions = computed(() => {
     };
   }
 
-  const barAxes: EChartsOption = {
-    ...axes,
-    grid: { left: 4, right: 4, top: 56, bottom: 8, containLabel: true },
-    legend: {
-      type: 'scroll',
-      top: 10,
-      itemWidth: 14,
-      itemHeight: 10,
-      textStyle: { color: ink },
-      pageTextStyle: { color: ink },
-    },
-  };
+  const barGrid = { left: 4, right: 4, top: 56, bottom: 8, containLabel: true };
+  const barLegend = { top: 10, itemWidth: 14, itemHeight: 10, textStyle: { color: ink } };
+  const sourceNames = sources.map((source) => t(`${prefix}.${source}`));
+  const split = Math.ceil(sourceNames.length / 2);
   const bars: EChartsOption = {
-    ...barAxes,
+    ...axes,
+    grid: { ...barGrid, top: 76 },
+    legend: {
+      ...barLegend,
+      data: [...sourceNames.slice(0, split), '\n', ...sourceNames.slice(split)],
+    },
     tooltip: {
       ...tooltip,
       axisPointer: { type: 'shadow' },
@@ -410,9 +412,9 @@ const chartOptions = computed(() => {
         ].join('\n');
       },
     },
-    series: sources.map((source) => ({
+    series: sources.map((source, index) => ({
       id: source,
-      name: t(`${prefix}.${source}`),
+      name: sourceNames[index],
       type: 'bar' as const,
       stack: 'pulls',
       barMaxWidth: 52,
@@ -422,14 +424,9 @@ const chartOptions = computed(() => {
     })),
   };
   const share: EChartsOption = {
-    ...barAxes,
-    legend: {
-      selectedMode: false,
-      top: 10,
-      itemWidth: 14,
-      itemHeight: 10,
-      textStyle: { color: ink },
-    },
+    ...axes,
+    grid: barGrid,
+    legend: { ...barLegend, selectedMode: false },
     yAxis: {
       type: 'value',
       min: 0,
