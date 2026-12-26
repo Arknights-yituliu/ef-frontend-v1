@@ -522,6 +522,8 @@
       },
       "activityRewards": {
         "trend": "Limited pulls by version",
+        "sources": "Pull sources by version",
+        "sourcesHint": "Values are in limited pulls. Toggle sources in the legend and hover or tap a bar for details.",
         "trendHint": "Recorded rewards for released versions, excluding Authority Level rewards and Basic HH Permits.",
         "log": "Reward log",
         "description": "Browse mission, exploration, event and daily rewards by category, version, availability and expiration. See resource totals and limited pulls.",

@@ -252,39 +252,76 @@ function formatPulls(value: number) {
 const totals = computed(() => sumResources(results.value));
 const limitedPulls = computed(() => formatPulls(countPulls(totals.value)));
 
+const sourceColors = {
+  daily: '#279e91',
+  event: '#5289e0',
+  map: '#e9ad48',
+  task: '#9b7bdb',
+  banner: '#ed796c',
+  exchange: '#62bde0',
+  pass: '#a1bf56',
+  maintenance: '#d779aa',
+  code: '#dc8744',
+  other: '#8995a8',
+};
+type Source = keyof typeof sourceColors;
+const sources = Object.keys(sourceColors) as Source[];
+
 // 图表始终按版本统计，日志筛选只影响下方明细和合计。
 const trend = computed(() =>
   releasedVersions.value.map((version) => {
-    const amounts = sumResources(entries.filter((entry) => entry.version === version));
+    const rows = entries.filter((entry) => entry.version === version);
+    const amounts = sumResources(rows);
+    const breakdown = new Map<Source, number>();
+    for (const { category, reward } of rows) {
+      const source = Object.hasOwn(sourceColors, category) ? (category as Source) : 'other';
+      breakdown.set(source, (breakdown.get(source) ?? 0) + countPulls(reward.content));
+    }
     const pulls = countPulls(amounts);
     const label = t(prefix + '.pulls', { count: formatPulls(pulls) });
     const details = resources.value
       .filter(({ key }) => key !== 'ticketgachaStandardSingle' && amounts[key] > 0)
       .map(({ key, name }) => name + '  ' + amounts[key].toLocaleString(locale.value));
-    return { version, pulls, label, tooltip: [version + ' · ' + label, ...details].join('\n') };
+    return {
+      version,
+      pulls,
+      label,
+      breakdown,
+      tooltip: [version + ' · ' + label, ...details].join('\n'),
+    };
   }),
 );
 
 const { theme } = useTheme();
 const chartRef = ref<HTMLDivElement>();
-let chart: ReturnType<(typeof import('echarts'))['init']> | undefined;
+const sourceRef = ref<HTMLDivElement>();
+type Chart = ReturnType<(typeof import('echarts'))['init']>;
+let chart: Chart | undefined;
+let sourceChart: Chart | undefined;
 watch(
-  chartRef,
-  async (element, _, onCleanup) => {
-    if (!element) return;
+  [chartRef, sourceRef],
+  async ([element, bars], _, onCleanup) => {
+    if (!element || !bars) return;
     let disposed = false;
-    const observer = new ResizeObserver(() => chart?.resize());
+    const observer = new ResizeObserver(() => {
+      chart?.resize();
+      sourceChart?.resize();
+    });
     onCleanup(() => {
       disposed = true;
       observer.disconnect();
       chart?.dispose();
+      sourceChart?.dispose();
       chart = undefined;
+      sourceChart = undefined;
     });
 
     const echarts = await import('echarts');
     if (disposed) return;
     chart = echarts.init(element);
+    sourceChart = echarts.init(bars);
     observer.observe(element);
+    observer.observe(bars);
     renderChart();
   },
   { flush: 'post' },
@@ -292,25 +329,20 @@ watch(
 watch([trend, theme], renderChart, { flush: 'post' });
 
 function renderChart() {
-  if (!chart) return;
+  if (!chart || !sourceChart) return;
   const data = trend.value;
   const dark = theme.value === 'dark';
   const ink = dark ? '#e5e5e5' : '#303030';
   const accent = dark ? '#37c5b5' : '#087e73';
-  const options: EChartsOption = {
+  const tooltip = {
+    trigger: 'axis',
+    confine: true,
+    renderMode: 'richText',
+    backgroundColor: dark ? '#292b30' : '#fff',
+    textStyle: { color: ink },
+  } as const;
+  const axes: EChartsOption = {
     grid: { left: 4, right: 4, top: 36, bottom: 8, containLabel: true },
-    tooltip: {
-      trigger: 'axis',
-      confine: true,
-      renderMode: 'richText',
-      backgroundColor: dark ? '#292b30' : '#fff',
-      textStyle: { color: ink },
-      axisPointer: { type: 'line', snap: true, lineStyle: { color: accent, type: 'dashed' } },
-      formatter: (params) => {
-        const point = Array.isArray(params) ? params[0] : params;
-        return point ? (data[point.dataIndex]?.tooltip ?? '') : '';
-      },
-    },
     xAxis: {
       type: 'category',
       data: data.map(({ version }) => version),
@@ -329,6 +361,17 @@ function renderChart() {
       min: 0,
       axisLabel: { color: ink },
       splitLine: { lineStyle: { color: ink, opacity: 0.14, type: 'dashed' } },
+    },
+  };
+  const options: EChartsOption = {
+    ...axes,
+    tooltip: {
+      ...tooltip,
+      axisPointer: { type: 'line', snap: true, lineStyle: { color: accent, type: 'dashed' } },
+      formatter: (params) => {
+        const point = Array.isArray(params) ? params[0] : params;
+        return point ? (data[point.dataIndex]?.tooltip ?? '') : '';
+      },
     },
     series: [
       {
@@ -350,6 +393,48 @@ function renderChart() {
     ],
   };
   chart.setOption(options);
+
+  const bars: EChartsOption = {
+    ...axes,
+    grid: { left: 4, right: 4, top: 56, bottom: 8, containLabel: true },
+    legend: {
+      type: 'scroll',
+      top: 10,
+      itemWidth: 14,
+      itemHeight: 10,
+      textStyle: { color: ink },
+      pageTextStyle: { color: ink },
+    },
+    tooltip: {
+      ...tooltip,
+      axisPointer: { type: 'shadow' },
+      formatter: (params) => {
+        const items = Array.isArray(params) ? params : [params];
+        const total = items.reduce((sum, item) => sum + Number(item.value), 0);
+        const title = items[0]?.name + ' · ' + t(`${prefix}.pulls`, { count: formatPulls(total) });
+        return [
+          title,
+          ...items
+            .filter((item) => Number(item.value) > 0)
+            .map(
+              (item) =>
+                item.marker + ' ' + item.seriesName + '  ' + formatPulls(Number(item.value)),
+            ),
+        ].join('\n');
+      },
+    },
+    series: sources.map((source) => ({
+      id: source,
+      name: t(`${prefix}.${source}`),
+      type: 'bar' as const,
+      stack: 'pulls',
+      barMaxWidth: 52,
+      itemStyle: { color: sourceColors[source] },
+      emphasis: { focus: 'series' as const },
+      data: data.map(({ breakdown }) => breakdown.get(source) ?? 0),
+    })),
+  };
+  sourceChart.setOption(bars);
 }
 </script>
 
@@ -364,6 +449,19 @@ function renderChart() {
           ref="chartRef"
           :aria-label="trend.map((point) => point.tooltip).join(' · ')"
           class="chart"
+          role="img"
+          :style="{ minWidth: trend.length * 106 + 40 + 'px' }"
+        />
+      </div>
+    </section>
+    <section v-if="trend.length > 0" class="panel trend">
+      <h2>{{ t(`${prefix}.sources`) }}</h2>
+      <p>{{ t(`${prefix}.sourcesHint`) }}</p>
+      <div class="chart-scroll">
+        <div
+          ref="sourceRef"
+          :aria-label="t(`${prefix}.sources`)"
+          class="chart sources"
           role="img"
           :style="{ minWidth: trend.length * 106 + 40 + 'px' }"
         />
@@ -569,6 +667,9 @@ h2 {
 }
 .chart {
   height: 270px;
+}
+.sources {
+  height: 360px;
 }
 .summary {
   display: flex;
