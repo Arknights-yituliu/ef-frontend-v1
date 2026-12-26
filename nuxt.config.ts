@@ -412,6 +412,7 @@ export default defineNuxtConfig({
     disallow: [
       '/others/test',
       '/tools/homecard-diy',
+      '/tools/gacha-resource-log',
       '/blueprint/resource-library',
       '/user/center',
     ],
@@ -422,6 +423,11 @@ export default defineNuxtConfig({
    * 隐藏的内部页面可直链访问，但不应出现在站点地图中。
    */
   sitemap: {
-    exclude: ['/tools/homecard-diy', '/blueprint/resource-library', '/user/center'],
+    exclude: [
+      '/tools/homecard-diy',
+      '/tools/gacha-resource-log',
+      '/blueprint/resource-library',
+      '/user/center',
+    ],
   },
 });

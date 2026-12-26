@@ -88,8 +88,9 @@
       {
         "i18nKey": "activityRewards",
         "nameKey": "menu.activityRewards",
-        "routePath": "/tools/activity-rewards",
-        "vuetifyIcon": "mdi-gift-outline"
+        "routePath": "/tools/gacha-resource-log",
+        "vuetifyIcon": "mdi-gift-outline",
+        "isHidden": true
       },
       {
         "i18nKey": "essenceCalculator",

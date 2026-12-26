@@ -115,7 +115,7 @@ ef-frontend-v1/
 │   │   ├── others/               # 其他页面（含隐藏的首页卡片编辑器）
 │   │   ├── resources/            # 资源页面
 │   │   ├── tools/                # 工具页面
-│   │   │   ├── activity-rewards.vue # 版本抽卡资源日志与各版本限定抽数折线图
+│   │   │   ├── gacha-resource-log.vue # 版本抽卡资源日志与各版本限定抽数折线图
 │   │   │   ├── gacha-income.vue # 终末地抽卡资源流水与云端同步
 │   │   │   ├── skland-endfield.vue # 森空岛终末地角色数据页面
 │   │   │   └── version-reward-diy.vue # 单版本资源作图
