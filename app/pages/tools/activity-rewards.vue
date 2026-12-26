@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Reward, RewardContent } from '#shared/types/gacha-calculator';
+import type { EChartsOption } from 'echarts';
 import {
   getGachaWalletIconUrl,
   getRewardPull,
@@ -252,60 +253,120 @@ const totals = computed(() => sumResources(results.value));
 const limitedPulls = computed(() => formatPulls(countPulls(totals.value)));
 
 // 图表始终按版本统计，日志筛选只影响下方明细和合计。
-const trend = computed(() => {
-  const versions = releasedVersions.value.map((version) => ({
-    version,
-    pulls: countPulls(sumResources(entries.filter((entry) => entry.version === version))),
-  }));
-  const peak = Math.max(1, ...versions.map(({ pulls }) => pulls));
-  const step = Math.ceil(peak / 40) * 10;
-  const points = versions.map(({ version, pulls }, index) => ({
-    version,
-    pulls,
-    x: ((index + 0.5) / versions.length) * 100,
-    y: 100 - (pulls / (step * 4)) * 100,
-  }));
-  return {
-    points,
-    ticks: [4, 3, 2, 1, 0].map((i) => i * step),
-    line: points.map(({ x, y }) => `${x},${y}`).join(' '),
+const trend = computed(() =>
+  releasedVersions.value.map((version) => {
+    const amounts = sumResources(entries.filter((entry) => entry.version === version));
+    const pulls = countPulls(amounts);
+    const label = t(prefix + '.pulls', { count: formatPulls(pulls) });
+    const details = resources.value
+      .filter(({ key }) => key !== 'ticketgachaStandardSingle' && amounts[key] > 0)
+      .map(({ key, name }) => name + '  ' + amounts[key].toLocaleString(locale.value));
+    return { version, pulls, label, tooltip: [version + ' · ' + label, ...details].join('\n') };
+  }),
+);
+
+const { theme } = useTheme();
+const chartRef = ref<HTMLDivElement>();
+let chart: ReturnType<(typeof import('echarts'))['init']> | undefined;
+watch(
+  chartRef,
+  async (element, _, onCleanup) => {
+    if (!element) return;
+    let disposed = false;
+    const observer = new ResizeObserver(() => chart?.resize());
+    onCleanup(() => {
+      disposed = true;
+      observer.disconnect();
+      chart?.dispose();
+      chart = undefined;
+    });
+
+    const echarts = await import('echarts');
+    if (disposed) return;
+    chart = echarts.init(element);
+    observer.observe(element);
+    renderChart();
+  },
+  { flush: 'post' },
+);
+watch([trend, theme], renderChart, { flush: 'post' });
+
+function renderChart() {
+  if (!chart) return;
+  const data = trend.value;
+  const dark = theme.value === 'dark';
+  const ink = dark ? '#e5e5e5' : '#303030';
+  const accent = dark ? '#37c5b5' : '#087e73';
+  const options: EChartsOption = {
+    grid: { left: 4, right: 4, top: 36, bottom: 8, containLabel: true },
+    tooltip: {
+      trigger: 'axis',
+      confine: true,
+      renderMode: 'richText',
+      backgroundColor: dark ? '#292b30' : '#fff',
+      textStyle: { color: ink },
+      axisPointer: { type: 'line', snap: true, lineStyle: { color: accent, type: 'dashed' } },
+      formatter: (params) => {
+        const point = Array.isArray(params) ? params[0] : params;
+        return point ? (data[point.dataIndex]?.tooltip ?? '') : '';
+      },
+    },
+    xAxis: {
+      type: 'category',
+      data: data.map(({ version }) => version),
+      axisTick: { show: false },
+      axisLabel: {
+        interval: 0,
+        color: ink,
+        margin: 14,
+        lineHeight: 17,
+        formatter: (name: string) =>
+          name.length > 7 ? name.slice(0, 5) + '\n' + name.slice(5) : name,
+      },
+    },
+    yAxis: {
+      type: 'value',
+      min: 0,
+      axisLabel: { color: ink },
+      splitLine: { lineStyle: { color: ink, opacity: 0.14, type: 'dashed' } },
+    },
+    series: [
+      {
+        type: 'line',
+        data: data.map(({ pulls }) => pulls),
+        symbol: 'circle',
+        symbolSize: 9,
+        itemStyle: { color: accent },
+        lineStyle: { width: 3 },
+        areaStyle: { opacity: 0.08, color: accent },
+        label: {
+          show: true,
+          position: 'top',
+          color: ink,
+          fontWeight: 'bold',
+          formatter: ({ dataIndex }) => data[dataIndex]?.label ?? '',
+        },
+      },
+    ],
   };
-});
+  chart.setOption(options);
+}
 </script>
 
 <template>
   <div class="overview">
     <h1>{{ t('menu.activityRewards') }}</h1>
-    <section v-if="trend.points.length > 0" class="panel trend">
+    <section v-if="trend.length > 0" class="panel trend">
       <h2>{{ t(`${prefix}.trend`) }}</h2>
       <p>{{ t(`${prefix}.trendHint`) }}</p>
       <div class="chart-scroll">
-        <div class="chart" :style="{ minWidth: trend.points.length * 100 + 'px' }">
-          <div
-            v-for="(tick, i) in trend.ticks"
-            :key="tick"
-            aria-hidden="true"
-            class="gridline"
-            :style="{ top: i * 25 + '%' }"
-          >
-            <span>{{ tick }}</span>
-          </div>
-          <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
-            <polyline
-              fill="none"
-              :points="trend.line"
-              stroke="currentColor"
-              stroke-width="3"
-              vector-effect="non-scaling-stroke"
-            />
-          </svg>
-          <div v-for="point in trend.points" :key="point.version" class="column">
-            <span class="version-name">{{ point.version }}</span>
-            <strong :style="{ top: point.y + '%' }">{{
-              t(`${prefix}.pulls`, { count: formatPulls(point.pulls) })
-            }}</strong>
-          </div>
-        </div>
+        <div
+          ref="chartRef"
+          :aria-label="trend.map((point) => point.tooltip).join(' · ')"
+          class="chart"
+          role="img"
+          :style="{ minWidth: trend.length * 106 + 40 + 'px' }"
+        />
       </div>
     </section>
     <section>
@@ -507,62 +568,7 @@ h2 {
   overflow-x: auto;
 }
 .chart {
-  --accent: #119e91;
-  display: flex;
-  position: relative;
-  height: 156px;
-  margin: 34px 0 60px 36px;
-}
-.gridline {
-  position: absolute;
-  width: 100%;
-  border-top: 1px dashed var(--line);
-}
-.gridline span {
-  position: absolute;
-  right: calc(100% + 8px);
-  transform: translateY(-50%);
-  color: var(--muted);
-  font-size: 12px;
-}
-.chart svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--accent);
-}
-.column {
-  flex: 1;
-  position: relative;
-  text-align: center;
-  font-size: 13px;
-}
-.version-name {
-  position: absolute;
-  inset: calc(100% + 10px) 4px auto;
-  text-wrap: balance;
-}
-.column strong {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, calc(-100% - 9px));
-  white-space: nowrap;
-  background: var(--surface);
-  padding: 0 4px;
-  border-radius: 4px;
-}
-.column strong::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 9px);
-  transform: translate(-50%, -50%);
-  width: 11px;
-  height: 11px;
-  border: 3px solid var(--accent);
-  background: var(--surface);
-  border-radius: 50%;
+  height: 270px;
 }
 .summary {
   display: flex;
