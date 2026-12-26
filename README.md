@@ -39,6 +39,12 @@ yarn generate
 yarn preview
 ```
 
+### 版本抽卡资源日志的访问密码
+
+`/tools/gacha-resource-log` 仅通过直链访问。页面在浏览器本地比对密码的 SHA-256 哈希。
+修改密码时，更新 `app/pages/tools/gacha-resource-log.vue` 中的 `passwordHash`（小写十六进制）。
+前端校验可以被绕过，奖励数据仍然公开。
+
 ## 📚 项目文档
 
 ### 开发指南

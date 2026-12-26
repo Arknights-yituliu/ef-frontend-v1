@@ -83,6 +83,7 @@ ef-frontend-v1/
 │   │   │   └── CredentialPanel.vue # Credential panel (direct input / token exchange / QR scan)
 │   │   ├── text/                 # Text-related components
 │   │   ├── tools/                # Tool page components
+│   │   │   ├── GachaResourceLog.vue # Pull charts and reward details after unlocking
 │   │   │   └── VersionRewardPoster.vue # Reward graphic for one version
 │   │   └── user-center/          # User center components
 │   │       └── LoginDialog.vue   # Login / register / password reset dialog
@@ -111,8 +112,8 @@ ef-frontend-v1/
 │   │   ├── others/               # Other pages, including the hidden home card editor
 │   │   ├── resources/            # Resource pages
 │   │   ├── tools/                # Tool pages
-│   │   │   ├── gacha-resource-log.vue # Gacha resource log and limited pulls chart by version
 │   │   │   ├── gacha-income.vue # Endfield currency history and sync
+│   │   │   ├── gacha-resource-log.vue # Password entry for the gacha resource log
 │   │   │   ├── skland-endfield.vue # Skland Endfield character data page
 │   │   │   └── version-reward-diy.vue # Single-version reward graphics
 │   │   └── user/                 # User-related pages

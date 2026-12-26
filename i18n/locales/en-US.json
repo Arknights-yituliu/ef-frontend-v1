@@ -521,6 +521,11 @@
         "foresight": "Foresight"
       },
       "activityRewards": {
+        "locked": "Enter the access password to view pull charts and reward details by version.",
+        "password": "Access password",
+        "unlock": "Unlock log",
+        "lock": "Lock",
+        "failed": "Unable to unlock. Check the password and try again.",
         "trend": "Limited pull trend",
         "excludeLaunch": "Exclude launch version",
         "cumulative": "Cumulative pulls since launch",

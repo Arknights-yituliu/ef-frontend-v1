@@ -87,6 +87,7 @@ ef-frontend-v1/
 │   │   │   └── CredentialPanel.vue # 凭据获取面板（直接输入 / Token 换取 / 扫码）
 │   │   ├── text/                 # 文本相关组件
 │   │   ├── tools/                # 工具页面组件
+│   │   │   ├── GachaResourceLog.vue # 解锁后展示抽数图表和奖励明细
 │   │   │   └── VersionRewardPoster.vue # 单个版本的资源汇总图
 │   │   └── user-center/          # 用户中心组件
 │   │       └── LoginDialog.vue   # 登录 / 注册 / 找回密码弹窗
@@ -115,8 +116,8 @@ ef-frontend-v1/
 │   │   ├── others/               # 其他页面（含隐藏的首页卡片编辑器）
 │   │   ├── resources/            # 资源页面
 │   │   ├── tools/                # 工具页面
-│   │   │   ├── gacha-resource-log.vue # 版本抽卡资源日志与各版本限定抽数折线图
 │   │   │   ├── gacha-income.vue # 终末地抽卡资源流水与云端同步
+│   │   │   ├── gacha-resource-log.vue # 版本抽卡资源日志密码入口
 │   │   │   ├── skland-endfield.vue # 森空岛终末地角色数据页面
 │   │   │   └── version-reward-diy.vue # 单版本资源作图
 │   │   └── user/                 # 用户相关页面

@@ -521,6 +521,11 @@
         "foresight": "前瞻"
       },
       "activityRewards": {
+        "locked": "输入访问密码，查看各版本的抽数图表和奖励明细。",
+        "password": "访问密码",
+        "unlock": "解锁查看",
+        "lock": "锁定",
+        "failed": "无法解锁，请检查密码后重试。",
         "trend": "限定抽数趋势",
         "excludeLaunch": "排除开服版本",
         "cumulative": "开服至今累计抽数",
