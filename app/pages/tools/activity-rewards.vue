@@ -29,8 +29,6 @@ const categories = [
   'task',
   'map',
   'daily',
-  'pass',
-  'exchange',
   'newcomer',
   'level',
   'narrative',
@@ -56,11 +54,7 @@ const taskTypes: Record<string, string> = {
 function categoryOf(reward: Reward): (typeof categories)[number] {
   if (taskTypes[reward.module]) return 'task';
   if (reward.module === '地区探索与建设') return 'map';
-  if (reward.module === '日常') {
-    if (reward.id.startsWith('bp_track_')) return 'pass';
-    if (reward.id.endsWith('卡池商店兑换寻访凭证')) return 'exchange';
-    return 'daily';
-  }
+  if (reward.module === '日常') return 'daily';
   if (reward.module === '新手活动') return 'newcomer';
   if (reward.module === '权限等阶提升') return 'level';
   if (reward.module === '干员叙事') return 'narrative';
@@ -258,8 +252,6 @@ const sourceColors = {
   map: '#e9ad48',
   task: '#9b7bdb',
   banner: '#ed796c',
-  exchange: '#62bde0',
-  pass: '#a1bf56',
   maintenance: '#d779aa',
   code: '#dc8744',
   other: '#8995a8',
