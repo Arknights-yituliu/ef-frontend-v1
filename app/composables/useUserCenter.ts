@@ -76,6 +76,7 @@ export function useUserCenter() {
   const token = useState<string>('uc-token', () => '');
   /** 当前用户 id */
   const uid = useState<string>('uc-uid', () => '');
+  const incomeJob = useState<IncomeJob | null>('tcl-income-job', () => null);
   /** 当前用户资料，加载成功前为 null */
   const profile = useState<UcProfileVO | null>('uc-profile', () => null);
   /** 登录弹窗是否打开 */
@@ -95,6 +96,7 @@ export function useUserCenter() {
   /** 清空本地会话与用户资料 */
   function clearSession(): void {
     const previousToken = token.value;
+    incomeJob.value = null;
     token.value = '';
     uid.value = '';
     profile.value = null;
@@ -109,6 +111,7 @@ export function useUserCenter() {
    * @param loginVO 登录/注册接口返回的会话信息
    */
   function setSession(loginVO: UcLoginVO): void {
+    incomeJob.value = null;
     token.value = loginVO.token;
     uid.value = loginVO.uid ? String(loginVO.uid) : '';
     if (import.meta.client) {
@@ -456,7 +459,13 @@ export function useUserCenter() {
       })
     ).data;
   }
-  type IncomeJob = { id: string; state: string; pages: number; inserted: number };
+  type IncomeJob = {
+    id: string;
+    state: 'running' | 'done' | 'failed';
+    pages: number;
+    inserted: number;
+    started: number;
+  };
   async function checkIncome(id: string) {
     return (
       await ucRequest<IncomeJob>({
@@ -495,6 +504,7 @@ export function useUserCenter() {
     changeEmail,
     fetchIncome,
     checkIncome,
+    incomeJob,
     listEfAccounts,
     fetchEfPlayerData,
     saveEfPlayerData,
@@ -502,4 +512,67 @@ export function useUserCenter() {
     checkEfPoolRecordTask,
     fetchEfPoolRecords,
   };
+}
+
+/** 两个页面共享当前任务，只有正在查看该角色的页面轮询。 */
+export function useIncomeProgress(activeRole?: Ref<string>) {
+  const { incomeJob, checkIncome } = useUserCenter();
+  const { t } = useI18n();
+  const role = useState<string>('tcl-income-role', () => '');
+  const unavailable = ref(false);
+  const visible = computed(() => {
+    if (!activeRole || (role.value && role.value === activeRole.value)) return incomeJob.value;
+    return null;
+  });
+
+  function start(id: string) {
+    role.value = '';
+    incomeJob.value = { id, started: Date.now(), state: 'running', pages: 0, inserted: 0 };
+  }
+
+  watch(
+    () => visible.value?.id,
+    (id, _, onCleanup) => {
+      unavailable.value = false;
+      if (!id || visible.value?.state !== 'running') return;
+      let stopped = false;
+      let timer: ReturnType<typeof setTimeout>;
+      let failures = 0;
+      const deadline = Date.now() + 21 * 60_000;
+      onCleanup(() => {
+        stopped = true;
+        clearTimeout(timer);
+      });
+      async function poll() {
+        if (stopped || !id || visible.value?.id !== id) return;
+        try {
+          const result = await checkIncome(id);
+          if (stopped || visible.value?.id !== id) return;
+          if (result.id !== id) throw new Error('Unexpected task');
+          incomeJob.value = result;
+          failures = 0;
+          if (result.state !== 'running') return;
+        } catch {
+          if (stopped || visible.value?.id !== id) return;
+          failures++;
+        }
+        if (failures >= 3 || Date.now() >= deadline) {
+          unavailable.value = true;
+          return;
+        }
+        timer = setTimeout(poll, 5000);
+      }
+      void poll();
+    },
+    { immediate: true },
+  );
+
+  const notice = computed(() => {
+    const job = visible.value;
+    if (!job) return '';
+    if (unavailable.value) return t('gachaIncome.syncUnavailable');
+    return t('gachaIncome.sync.' + job.state, { pages: job.pages, inserted: job.inserted });
+  });
+  const status = computed(() => visible.value?.state);
+  return { start, role, notice, status, unavailable };
 }

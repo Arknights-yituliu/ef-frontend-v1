@@ -1,6 +1,13 @@
 {
   "storageWarning": "Browser storage is blocked or full. You can continue, but some changes may not be saved. Check site permissions and available space.",
   "gachaIncome": {
+    "poolDone": "Pull history imported.",
+    "syncUnavailable": "Income sync status unavailable. Refresh the ledger later.",
+    "sync": {
+      "running": "Syncing income. Processed {pages} pages and added {inserted} entries.",
+      "done": "Income synced. Added {inserted} entries.",
+      "failed": "Income sync failed after adding {inserted} entries. Data may be incomplete."
+    },
     "efRole": "Linked EF role",
     "unbound": "No matching linked EF role. Import the corresponding profile or pull history and check the UID and server.",
     "intro": "Track up to 90 days of Endfield currency gains and spending on the CN server.",

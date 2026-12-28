@@ -7,6 +7,22 @@
 
 <template>
   <div class="gacha-analysis-page">
+    <v-alert
+      v-if="incomeNotice"
+      class="mb-3"
+      role="status"
+      :type="
+        unavailable || incomeStatus === 'failed'
+          ? 'warning'
+          : incomeStatus === 'done'
+            ? 'success'
+            : 'info'
+      "
+      variant="tonal"
+    >
+      <div v-if="viewMode === 'analyze' && incomeRole">{{ t('gachaIncome.poolDone') }}</div>
+      {{ incomeNotice }}
+    </v-alert>
     <!-- 数据收集 -->
     <div v-if="viewMode === 'collect'" class="collect-form">
       <h1 class="analysis-toolbar-title mb-4">导入抽卡记录</h1>
@@ -507,7 +523,7 @@ import type { EChartsOption } from 'echarts';
 import { type GachaCategory, getPoolType } from '#shared/utils/gameData/gacha';
 import { numberRound } from '#shared/utils/numberUtil';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { UcApiError } from '@/app/composables/useUserCenter';
+import { UcApiError, useIncomeProgress } from '@/app/composables/useUserCenter';
 import debugGachaData from '@/custom/core/gacha-analysis-example.json';
 
 import {
@@ -537,6 +553,7 @@ const {
   fetchEfPlayerData,
   openLoginDialog,
   createEfPoolRecordTask,
+  incomeJob,
   checkEfPoolRecordTask,
   fetchEfPoolRecords,
 } = useUserCenter();
@@ -567,6 +584,23 @@ const realSixStarRecords = computed(() => {
 });
 
 const importMethod = ref('online');
+const {
+  start: startIncome,
+  role: incomeRole,
+  notice: incomeNotice,
+  status: incomeStatus,
+  unavailable,
+} = useIncomeProgress();
+let importGeneration = 0;
+function stopImport() {
+  importGeneration++;
+  isSubmitting.value = false;
+  incomeJob.value = null;
+}
+watch([token, importMethod], stopImport, { flush: 'sync' });
+onBeforeUnmount(() => {
+  importGeneration++;
+});
 
 // 角色频次切换（默认全部角色，点击切换为仅六星）
 const freqMode = ref<'all' | 'sixStar'>('all');
@@ -683,6 +717,8 @@ async function submitAndVerify() {
     return;
   }
 
+  const generation = ++importGeneration;
+  incomeJob.value = null;
   isSubmitting.value = true;
   collectError.value = '';
 
@@ -696,15 +732,19 @@ async function submitAndVerify() {
 
     // Step 1: 创建任务
     const taskId = await createEfPoolRecordTask(hgToken);
+    if (generation !== importGeneration) return;
     if (!taskId) throw new Error('获取任务ID失败');
+    startIncome(taskId);
 
     // Step 2: 轮询任务状态
     let roleId = '';
     let taskName = '';
     for (let i = 0; i < 30; i++) {
       await new Promise((res) => setTimeout(res, 2000));
+      if (generation !== importGeneration) return;
       try {
         const taskResult = await checkEfPoolRecordTask(taskId);
+        if (generation !== importGeneration) return;
         roleId = taskResult.roleId;
         taskName = taskResult.nickName?.trim() ?? '';
         break;
@@ -715,9 +755,11 @@ async function submitAndVerify() {
       }
     }
     if (!roleId) throw new Error('任务处理超时');
+    incomeRole.value = roleId;
 
     // Step 3: 按角色读取寻访记录并分流处理
     const recordData = await fetchEfPoolRecords(roleId);
+    if (generation !== importGeneration) return;
     if (!recordData) throw new Error('返回数据无效');
 
     const rawChar = recordData.characterPoolRecord || [];
@@ -743,14 +785,14 @@ async function submitAndVerify() {
     processGachaData();
     viewMode.value = 'analyze';
   } catch (error: any) {
-    console.error('分析失败:', error);
+    if (generation !== importGeneration) return;
     // 会话失效时清理后引导重新登录
     if (error instanceof UcApiError && (error.code === 80_001 || error.code === 80_002)) {
       openLoginDialog();
     }
     collectError.value = error.message || '网络错误';
   } finally {
-    isSubmitting.value = false;
+    if (generation === importGeneration) isSubmitting.value = false;
   }
 }
 
@@ -940,6 +982,7 @@ onMounted(() => {
 
 // 返回收集页
 function goToUpdate() {
+  stopImport();
   viewMode.value = 'collect';
   inputCredential.value = '';
 }
@@ -947,6 +990,7 @@ function goToUpdate() {
 // 确认并清除缓存
 function confirmClearCache() {
   if (confirm('⚠️ 确定要删除所有本地抽卡记录吗？')) {
+    stopImport();
     safeStorage.removeItem(CACHE_KEY);
     safeStorage.removeItem(LAST_ROLE_ID_KEY);
 

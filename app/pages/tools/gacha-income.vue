@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getGachaWalletIconUrl } from '#shared/utils/gacha-calculator';
+import { useIncomeProgress } from '@/app/composables/useUserCenter';
 import { gachaItemMap } from '@/custom/core/gachaItem';
 
 const { t, locale } = useI18n();
@@ -41,6 +42,10 @@ const entries = shallowRef<Entry[]>([]);
 const loading = ref(false);
 const error = ref('');
 const account = ref('');
+const { notice, status, unavailable, role: pendingRole } = useIncomeProgress(account);
+watch(status, (next, previous) => {
+  if (previous === 'running' && next === 'done') void sync('read');
+});
 const days = ref(30);
 const resource = ref('');
 const direction = ref(0);
@@ -120,7 +125,10 @@ async function sync(action: 'list' | 'read') {
         }))
         .toSorted((a, b) => b.importedAt - a.importedAt);
       if (!roles.value.some((r) => r.value === account.value)) {
-        account.value = roles.value[0]?.value ?? '';
+        account.value =
+          roles.value.find((r) => r.value === pendingRole.value)?.value ??
+          roles.value[0]?.value ??
+          '';
         entries.value = [];
       }
       if (!account.value) {
@@ -193,9 +201,24 @@ async function sync(action: 'list' | 'read') {
           >{{ t('gachaIncome.read') }}</v-btn
         >
       </div>
-      <v-alert v-if="error" class="ma-4" type="warning" variant="tonal">{{
-        t('gachaIncome.' + error)
-      }}</v-alert>
+      <v-alert
+        v-if="notice"
+        class="ma-4"
+        role="status"
+        :type="
+          unavailable || status === 'failed' ? 'warning' : status === 'done' ? 'success' : 'info'
+        "
+        variant="tonal"
+      >
+        {{ notice }}
+      </v-alert>
+      <v-alert
+        v-if="error && !(error === 'noCloud' && status === 'running' && !unavailable)"
+        class="ma-4"
+        type="warning"
+        variant="tonal"
+        >{{ t('gachaIncome.' + error) }}</v-alert
+      >
       <v-progress-linear v-if="loading" color="#e5b924" indeterminate />
       <div v-if="entries.length === 0 && !loading" class="welcome">
         <div aria-hidden="true" class="tokens">
