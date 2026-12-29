@@ -84,6 +84,7 @@ ef-frontend-v1/
 │   │   ├── text/                 # Text-related components
 │   │   ├── tools/                # Tool page components
 │   │   │   ├── GachaResourceLog.vue # Pull charts and reward details after unlocking
+│   │   │   ├── SklandRewardPoster.vue # Preview and export reward slides for Skland
 │   │   │   └── VersionRewardPoster.vue # Reward graphic for one version
 │   │   └── user-center/          # User center components
 │   │       └── LoginDialog.vue   # Login / register / password reset dialog

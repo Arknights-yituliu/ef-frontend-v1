@@ -6,6 +6,7 @@ import { numberFloor, numberRound } from '#shared/utils/numberUtil';
 
 import { useElementSize } from '@vueuse/core';
 import { computed, onMounted, ref, watch } from 'vue';
+import SklandRewardPoster from '@/app/components/tools/SklandRewardPoster.vue';
 import {
   currentVersionReward,
   currentVersionRewardTotal,
@@ -31,6 +32,7 @@ getVersionReward(currentVersion.value);
 
 /** 控制台版本下拉框当前选中的版本名称 */
 const selectedVersionName = ref(currentVersion.value.version);
+const sklandOpen = ref(false);
 
 /**
  * 切换当前展示版本
@@ -450,6 +452,9 @@ function handleImageUpload(event: Event) {
         <button id="open-poster-settings" class="settings-button" type="button">
           <v-icon icon="mdi-tune-variant" size="18" />海报设置
         </button>
+        <button class="settings-button" type="button" @click="sklandOpen = true">
+          <v-icon icon="mdi-image-multiple-outline" size="18" />森空岛分图
+        </button>
         <button
           class="export-button"
           :disabled="isExporting"
@@ -460,6 +465,17 @@ function handleImageUpload(event: Event) {
           {{ isExporting ? '导出中…' : '导出图片' }}
         </button>
       </div>
+      <SklandRewardPoster
+        v-if="sklandOpen"
+        :groups="groupedRewards"
+        :kv="controlPanel.kvImage || defaultKv"
+        :panel="controlPanel"
+        :resources="summaryResources"
+        :show-dates="showDates"
+        :totals="currentVersionRewardTotal"
+        :version="currentVersion"
+        @close="sklandOpen = false"
+      />
       <div
         ref="previewRef"
         class="preview-frame"
@@ -1553,8 +1569,16 @@ function handleImageUpload(event: Event) {
     padding-inline: 8px;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 530px) {
   .preview-pane h2 {
+    display: none;
+  }
+  .preview-pane > .pane-title {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-block: 6px;
+  }
+  .preview-pane .settings-button .v-icon {
     display: none;
   }
   .control-panel .pane-title {

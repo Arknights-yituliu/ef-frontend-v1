@@ -88,6 +88,7 @@ ef-frontend-v1/
 │   │   ├── text/                 # 文本相关组件
 │   │   ├── tools/                # 工具页面组件
 │   │   │   ├── GachaResourceLog.vue # 解锁后展示抽数图表和奖励明细
+│   │   │   ├── SklandRewardPoster.vue # 森空岛版本奖励分图预览和导出
 │   │   │   └── VersionRewardPoster.vue # 单个版本的资源汇总图
 │   │   └── user-center/          # 用户中心组件
 │   │       └── LoginDialog.vue   # 登录 / 注册 / 找回密码弹窗

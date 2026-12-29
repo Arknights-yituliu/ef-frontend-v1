@@ -30,6 +30,7 @@
     "core-js": "^3.48.0",
     "crypto-js": "^4.2.0",
     "echarts": "5.0.0",
+    "fflate": "^0.7.3",
     "fuse.js": "^7.1.0",
     "html2canvas": "^1.4.1",
     "nuxt": "^4.2.0",
