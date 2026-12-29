@@ -109,8 +109,6 @@ function draw(index: number) {
   shade.addColorStop(0, index ? 'rgba(15,21,32,.64)' : 'rgba(15,21,32,.05)');
   shade.addColorStop(1, ink);
   box(0, 0, 1080, height, shade);
-  box(44, 36, 252, 55, yellow);
-  label('终末地一图流', 170, 64, 33, 228, ink, 700, 'center');
   box(854, 36, 180, 55, ink);
   label(serial(index) + ' / ' + serial(count.value - 1), 944, 65, 34, 156, 'white', 700, 'center');
   if (index === 0) {
@@ -217,7 +215,6 @@ function draw(index: number) {
   }
   box(0, 1364, 1080, 76, ink);
   box(0, 1364, 14, 76, yellow);
-  label('终末地一图流  /  ef.yituliu.cn', 44, 1402, 32, 572, 'white');
   label('估算更新于 ' + panel.updateDate, 1035, 1402, 30, 426, 'white', 500, 'right');
   return canvas;
 }
