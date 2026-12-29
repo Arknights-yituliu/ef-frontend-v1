@@ -1,52 +1,63 @@
 import type { PoolSchedule, Reward } from '#shared/types/gacha-calculator';
 import {
   calculateDaysDifference,
+  calculateDiamondInRange,
   countTuesdaysBetweenV2,
   createRewardModuleTitle,
 } from '#shared/utils/gacha-calculator';
 
 import { numberRound } from '#shared/utils/numberUtil';
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import PoolInfoTable from '@/custom/core/gacha/data/pool_info_table.json';
 import { versionTable as VersionTable } from '@/custom/core/gacha/versionTable';
 const MediumExchangeCrate = 20 * 0.05 + 15 * 0.35 + 10 * 0.6;
 
 const poolStartDate = ref(new Date());
 
-const freeMonthlyPass = ref<Reward>({
-  id: 'free_monthly_pass_1',
-  name: {
-    zh: `焕新月卡赠礼`,
-    en: '',
-  },
-  start: new Date('2026/04/17 12:00:00'),
-  end: new Date('2026/05/22 12:00:00'),
-  type: '通用',
-  module: '日常',
-  active: true,
-  version: '春晓时',
-  content: {
-    originiumRecharge: 0,
-    diamond: 6000,
-    ticketgachaStandardSingle: 0,
-    ticketgachaSpecialSingle: 0,
-    ticketgachaLimitedSingle: 0,
-  },
-});
+const freeMonthlyPassDays = 30;
+const freeMonthlyPassDailyDiamond = 200;
+const freeMonthlyPasses = ref<Reward[]>(
+  [
+    {
+      id: 'free_monthly_pass_1',
+      zh: '焕新月卡赠礼',
+      start: new Date('2026/04/17 12:00:00'),
+      end: new Date('2026/05/22 12:00:00'),
+      version: '春晓时',
+    },
+    {
+      id: '周年庆典月卡',
+      zh: '周年庆典月卡',
+      start: new Date('2026/12/29 12:00:00'),
+      end: new Date('2027/01/28 12:00:00'),
+      version: '苍白的终结者',
+    },
+  ].map(({ zh, ...pass }) => ({
+    ...pass,
+    name: { zh, en: '' },
+    type: '通用',
+    module: '日常',
+    active: true,
+    content: {
+      originiumRecharge: 0,
+      diamond: freeMonthlyPassDays * freeMonthlyPassDailyDiamond,
+      ticketgachaStandardSingle: 0,
+      ticketgachaSpecialSingle: 0,
+      ticketgachaLimitedSingle: 0,
+    },
+  })),
+);
 
-watch(poolStartDate, () => {
-  updateFreeMonthlyPass();
-});
-
-function updateFreeMonthlyPass() {
-  // 计算焕新月卡赠礼剩余天数
-  const freeMonthlyPassRemainingDays = Math.min(
-    numberRound(calculateDaysDifference(new Date('2026/04/17 12:00:00'), poolStartDate.value), 0),
-    30,
-  );
-
-  console.log('按活动结束时间焕新月卡赠礼剩余天数:', freeMonthlyPassRemainingDays);
-  freeMonthlyPass.value.content.diamond = 200 * (30 - freeMonthlyPassRemainingDays);
+function updateFreeMonthlyPass(start: Date, end: Date) {
+  for (const pass of freeMonthlyPasses.value) {
+    pass.content.diamond = calculateDiamondInRange(
+      pass.start,
+      freeMonthlyPassDays,
+      freeMonthlyPassDays * freeMonthlyPassDailyDiamond,
+      start,
+      end,
+    );
+  }
 }
 
 const dailyReward = ref<Reward>({
@@ -113,6 +124,7 @@ const weekTaskReward = ref<Reward>({
 });
 
 function calculatorDailyReward(start: Date, end: Date): void {
+  updateFreeMonthlyPass(start, end);
   const remainingDays: number = calculateDaysDifference(start, end);
   dailyReward.value.name = {
     zh: `日常 × ${numberRound(remainingDays, 0)} 天`,
@@ -201,7 +213,7 @@ function createVersionDailyReward(start: Date, end: Date, version: string): Rewa
   ];
 }
 
-const dailyAllRewardTable = ref<Reward[]>([freeMonthlyPass.value]);
+const dailyAllRewardTable = ref<Reward[]>([...freeMonthlyPasses.value]);
 
 dailyAllRewardTable.value.push(createRewardModuleTitle('通行证'));
 
@@ -289,9 +301,10 @@ for (const poolInfo of PoolInfoTable as PoolSchedule[]) {
 }
 
 // 保留完整版本的奖励，避免一览页受计算器按剩余天数调整赠礼金额的影响。
-const dailyRewardDetails = dailyAllRewardTable.value
+const fullDailyRewards = dailyAllRewardTable.value
   .filter((reward) => reward.module !== '标题')
   .map((reward) => ({ ...reward, content: { ...reward.content } }));
+const dailyRewardDetails = [...fullDailyRewards];
 for (const { version, start, end } of VersionTable) {
   for (const reward of createVersionDailyReward(start, end, version)) {
     dailyRewardDetails.push({ ...reward, start, end });
@@ -305,7 +318,7 @@ export {
   dailyAllRewardTable,
   dailyReward,
   dailyRewardDetails,
+  fullDailyRewards,
   poolStartDate,
-  updateFreeMonthlyPass,
   weekTaskReward,
 };

@@ -10,25 +10,13 @@ import {
 import { numberFloor } from '#shared/utils/numberUtil';
 import { ref } from 'vue';
 import { activityReward } from '@/custom/core/gacha/activityReward';
-import { createVersionDailyReward, dailyAllRewardTable } from '@/custom/core/gacha/dailyReward';
+import { createVersionDailyReward, fullDailyRewards } from '@/custom/core/gacha/dailyReward';
 import {
   authorityLevelUpReward,
   permanentRewardTable,
 } from '@/custom/core/gacha/permanentRewardV2';
 
-const rawVersionReward: Reward[] = [];
-
-// for (const item of versionTable) {
-//   const rewards = createVersionDailyReward(item.start, item.end, item.version);
-//   versionReward.push(rewards[0] as Reward, rewards[1] as Reward);
-// }
-
-for (const reward of dailyAllRewardTable.value) {
-  if (reward.module === '标题') {
-    continue;
-  }
-  rawVersionReward.push(reward);
-}
+const rawVersionReward: Reward[] = [...fullDailyRewards];
 
 /**
  * 临时保存 id 包含"森空岛"的奖励，暂不插入 versionReward

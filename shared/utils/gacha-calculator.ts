@@ -5,7 +5,7 @@ import type {
   RewardStatisticsResultDetail,
   TotalPullsSingle,
 } from '#shared/types/gacha-calculator';
-import { numberFloor } from './numberUtil';
+import { numberFloor, numberRound } from './numberUtil';
 
 export const itemIdDict: ItemDict = {
   originiumRecharge: 'item_originium_recharge',
@@ -34,6 +34,21 @@ function calculateDaysDifference(
   const endTimestamp = typeof endDate === 'number' ? endDate : new Date(endDate).getTime();
   // 计算天数差
   return (endTimestamp - startTimestamp) / (1000 * 60 * 60 * 24);
+}
+
+/** 按累计奖励取整后相减，确保分段统计的总和与完整奖励一致。 */
+export function calculateDiamondInRange(
+  rewardStart: Date | string,
+  days: number,
+  total: number,
+  start: Date,
+  end: Date,
+): number {
+  const earned = (date: Date) => {
+    const elapsed = numberRound(calculateDaysDifference(rewardStart, date), 0);
+    return numberRound((total * Math.min(days, Math.max(0, elapsed))) / days, 0);
+  };
+  return Math.max(0, earned(end) - earned(start));
 }
 
 function countTuesdaysBetweenV2(

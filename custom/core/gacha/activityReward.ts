@@ -1,5 +1,6 @@
 import type { PoolSchedule, Reward } from '#shared/types/gacha-calculator';
 
+import { calculateDiamondInRange } from '#shared/utils/gacha-calculator';
 import { ref } from 'vue';
 
 import OtherRewardTableJson from '@/custom/core/gacha/data/activity_other_reward_table.json';
@@ -22,13 +23,23 @@ function applyGachaRewardDays(reward: Reward) {
     activityGachaRewardDayOverrides[reward.id] ?? DEFAULT_ACTIVITY_GACHA_REWARD_DAYS;
 }
 
+// 仅在攒抽计算器中折算，版本总览保留完整奖励。
+export function getActivityRewardForRange(reward: Reward, start: Date, end: Date): Reward {
+  const days = reward.gachaRewardDays ?? 1;
+  // 签到奖励按天数同步勾选状态，只有连连乐按天均摊嵌晶玉。
+  if (days <= 1 || reward.name.zh !== '宏运连连乐') return reward;
+
+  const diamond = calculateDiamondInRange(reward.start, days, reward.content.diamond, start, end);
+  return { ...reward, content: { ...reward.content, diamond } };
+}
+
 for (const reward of ActivityRewardTable as Reward[]) {
   reward.start = new Date(reward.start);
   reward.end = new Date(reward.end);
   applyGachaRewardDays(reward);
 
   reward.active = currentVersion === reward.version;
-  if (reward.start.getTime() < Date.now()) {
+  if (reward.start.getTime() < Date.now() && (reward.gachaRewardDays ?? 1) === 1) {
     reward.active = false;
   }
 

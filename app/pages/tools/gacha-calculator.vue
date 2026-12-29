@@ -23,7 +23,7 @@ import { numberFloor, stringToNumber } from '#shared/utils/numberUtil';
 import * as echarts from 'echarts';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { activityReward } from '@/custom/core/gacha/activityReward';
+import { activityReward, getActivityRewardForRange } from '@/custom/core/gacha/activityReward';
 
 // 奖励引入
 import {
@@ -32,7 +32,6 @@ import {
   dailyAllRewardTable,
   dailyReward,
   poolStartDate,
-  updateFreeMonthlyPass,
   weekTaskReward,
 } from '@/custom/core/gacha/dailyReward';
 import gachaProbabilityTable from '@/custom/core/gacha/data/gacha_probability_table.json';
@@ -892,7 +891,6 @@ function existingRewardStatistics(): void {
 /**
  * 日常奖励计算相关代码起始
  */
-updateFreeMonthlyPass();
 // 日常奖励重构
 watch(
   dailyAllRewardTable,
@@ -970,6 +968,20 @@ let activityRewardStatisticsResultDetail: RewardStatisticsResultDetail = {
   ticketgachaLimitedSingle: 0,
 };
 
+const activityRewardsInRange = computed(() =>
+  activityReward.value
+    .filter(
+      (item) =>
+        !item.content.diamond ||
+        (item.gachaRewardDays ?? 1) <= 1 ||
+        poolStartDate.value < getActivityGachaRewardEnd(item),
+    )
+    .map((item) => ({
+      item,
+      reward: getActivityRewardForRange(item, poolStartDate.value, currentPool.value.end),
+    })),
+);
+
 function activityRewardStatistics(): void {
   const result: RewardStatisticsResultDetail = {
     name: '版本活动',
@@ -980,7 +992,7 @@ function activityRewardStatistics(): void {
     ticketgachaLimitedSingle: 0,
   };
 
-  for (const reward of activityReward.value) {
+  for (const { reward } of activityRewardsInRange.value) {
     if (shouldDisplayAndCount(reward)) {
       addReward(result, reward);
     }
@@ -3733,9 +3745,13 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
           </v-expansion-panel-title>
 
           <v-expansion-panel-text>
-            <div v-for="item in activityReward" v-show="shouldDisplayAndCount(item)" :key="item.id">
+            <div
+              v-for="{ item, reward } in activityRewardsInRange"
+              v-show="shouldDisplayAndCount(item)"
+              :key="item.id"
+            >
               <GachaCalculatorResourceSingleBtn
-                :reward="item"
+                :reward="reward"
                 @click="item.active = !item.active"
               />
               <div
