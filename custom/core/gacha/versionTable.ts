@@ -77,9 +77,10 @@ const versionTable: VersionTableItem[] = [
   {
     start: new Date('2027/01/07 12:00:00'),
     end: new Date('2027/02/18 12:00:00'),
-    primaryColor: 'rgba(193, 56, 89, 1)',
-    colorOpacity: 'rgba(193, 56, 89, 0.3)',
-    version: '2.0（暂定）',
+    kvImage: `${kvBaseUrl}/苍白的终结者.jpg`,
+    primaryColor: 'rgba(143, 168, 204, 1)',
+    colorOpacity: 'rgba(59, 72, 163, 0.3)',
+    version: '苍白的终结者',
   },
 ];
 
