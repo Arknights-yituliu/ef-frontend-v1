@@ -1,5 +1,168 @@
 [
   {
+    "id": "卡莉的远洲行记",
+    "name": {
+      "zh": "卡莉的远洲行记",
+      "en": ""
+    },
+    "start": "2027/02/03 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 1500,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "集合吧！星空露营地",
+    "name": {
+      "zh": "集合吧！星空露营地",
+      "en": ""
+    },
+    "start": "2027/02/03 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 300,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "破碎协议·范本构筑",
+    "name": {
+      "zh": "破碎协议·范本构筑",
+      "en": ""
+    },
+    "start": "2027/01/28 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 2000,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "前行足迹",
+    "name": {
+      "zh": "前行足迹",
+      "en": ""
+    },
+    "start": "2027/01/22 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 500,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "引入活动·远洲航路",
+    "name": {
+      "zh": "引入活动·远洲航路",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2027/01/28 12:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 1500,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "战争回响·苍白的终结者",
+    "name": {
+      "zh": "战争回响",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2099/12/31 12:00:00",
+    "availability": "permanent",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 600,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    },
+    "rotatingStages": true
+  },
+  {
+    "id": "宏运连连乐·苍白的终结者",
+    "name": {
+      "zh": "宏运连连乐",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 5100,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "版本预热签到·苍白的终结者",
+    "name": {
+      "zh": "版本预热三日签到（预估）",
+      "en": ""
+    },
+    "start": "2027/01/04 04:00:00",
+    "end": "2027/01/07 06:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 500,
+      "ticketgachaStandardSingle": 2,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    },
+    "tips": ["参考往期更新前的三日签到估算，活动名称、时间及奖励待确认"]
+  },
+  {
     "id": "分拣吧！管礼员",
     "name": {
       "zh": "分拣吧！管礼员",

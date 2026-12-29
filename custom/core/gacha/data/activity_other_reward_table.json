@@ -1,5 +1,127 @@
 [
   {
+    "id": "版本前瞻·浏览与预约·苍白的终结者",
+    "name": {
+      "zh": "版本前瞻·浏览与预约",
+      "en": ""
+    },
+    "start": "2026/12/29 00:00:00",
+    "end": "2027/01/07 06:00:00",
+    "type": "通用",
+    "module": "其他",
+    "active": false,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 1500,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    },
+    "tips": ["浏览领取 1000 玉，预约成功领取 500 玉"]
+  },
+  {
+    "id": "版本前瞻·预约奖励（更新后）·苍白的终结者",
+    "name": {
+      "zh": "版本前瞻·预约奖励（更新后）",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "其他",
+    "active": false,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 500,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    },
+    "tips": ["仅限更新前已预约的管理员，版本更新后通过邮件发放"]
+  },
+  {
+    "id": "更新补偿·苍白的终结者",
+    "name": {
+      "zh": "更新补偿",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2027/01/17 12:00:00",
+    "type": "通用",
+    "module": "维护补偿",
+    "active": false,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 1800,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "玩家调研问卷·苍白的终结者",
+    "name": {
+      "zh": "玩家调研问卷",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2027/01/17 12:00:00",
+    "type": "通用",
+    "module": "其他",
+    "active": false,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 300,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "周年赠礼",
+    "name": {
+      "zh": "周年赠礼",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "其他",
+    "active": false,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 2000,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
+    "id": "庆典赠礼",
+    "name": {
+      "zh": "庆典赠礼",
+      "en": ""
+    },
+    "start": "2027/01/07 12:00:00",
+    "end": "2027/02/18 06:00:00",
+    "type": "通用",
+    "module": "其他",
+    "active": false,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 3000,
+      "ticketgachaStandardSingle": 5,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "感恩答谢·12月14日",
     "name": {
       "zh": "感恩答谢·12月14日",

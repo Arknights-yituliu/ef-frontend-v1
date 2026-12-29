@@ -2539,16 +2539,16 @@ function shouldDisplayAndCount(reward: Reward): boolean {
 
 // 版本前瞻网页奖励提示信息（需玩家手动前往网页领取）
 const oneTimeRewardNotice = {
-  name: '烟火生缘·网页奖励',
-  start: new Date('2026/10/15 07:00:00'),
-  end: new Date('2026/11/25 06:00:00'),
+  name: '苍白的终结者·版本前瞻',
+  start: new Date('2026/12/29 00:00:00'),
+  end: new Date('2027/01/07 06:00:00'),
   link: 'https://endfield.hypergryph.com/version_briefing/latest?source_from=yituliu',
   resource: '嵌晶玉',
-  resourceAmount: 1000,
+  resourceAmount: 2000,
 } as const;
 
 // 一次性奖励提示的关闭状态在 localStorage 中的存储键
-const ONE_TIME_REWARD_NOTICE_DISMISSED_KEY = 'gacha-calculator-one-time-reward-notice-dismissed';
+const ONE_TIME_REWARD_NOTICE_DISMISSED_KEY = `gacha-calculator-one-time-reward-notice-dismissed-${oneTimeRewardNotice.name}`;
 // 一次性奖励提示是否已被用户关闭
 const oneTimeRewardNoticeDismissed = ref(false);
 
@@ -3540,7 +3540,11 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
       </v-alert> -->
       <!-- 版本前瞻网页奖励提示：需手动前往网页领取，可关闭且状态持久化 -->
       <section
-        v-if="!oneTimeRewardNoticeDismissed"
+        v-if="
+          !oneTimeRewardNoticeDismissed &&
+          poolStartDate >= oneTimeRewardNotice.start &&
+          poolStartDate < oneTimeRewardNotice.end
+        "
         aria-label="一次性奖励"
         class="gacha-calculator-one-time-rewards"
         data-gacha-screenshot-target="one-time"
@@ -3548,7 +3552,7 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
         <div class="gacha-calculator-one-time-rewards-heading">
           <div class="gacha-calculator-one-time-rewards-title">
             <v-icon icon="mdi-gift-outline" size="small" />
-            <span>版本前瞻奖励需在网页端或游戏内置浏览器手动领取！</span>
+            <span>网页浏览领取 1000 玉，预约领取 500 玉，预约后版本更新时再发放 500 玉。</span>
           </div>
         </div>
 

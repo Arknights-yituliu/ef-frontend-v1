@@ -7,13 +7,12 @@ import ActivityRewardTable from '@/custom/core/gacha/data/activity_reward_table.
 import PoolInfoTable from '@/custom/core/gacha/data/pool_info_table.json';
 import sklandSignInTable from '@/custom/core/gacha/data/skland_sign_in_table.json';
 
-const currentVersion = '寻遗散记';
+const currentVersion = '苍白的终结者';
 const DEFAULT_ACTIVITY_GACHA_REWARD_DAYS = 1;
 const activityGachaRewardDayOverrides: Record<string, number> = {
   宏运连连乐: 15,
-  根脉奇境: 7,
-  '炽燃·竞技大会': 7,
-  '丰碑留名·兽吼': 7,
+  '宏运连连乐·苍白的终结者': 15,
+  '版本预热签到·苍白的终结者': 3,
 };
 
 const activityReward = ref<Reward[]>([]);
