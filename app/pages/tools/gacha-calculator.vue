@@ -2670,6 +2670,7 @@ async function resetGachaCalculator(): Promise<void> {
 const permanentRewardCategoryNames = [
   '地图资源',
   '任务',
+  '简制手册',
   '档案采集',
   '蚀像寻遗',
   '新手活动',
@@ -2692,6 +2693,7 @@ const permanentRewardModuleCategoryMap: Record<string, PermanentRewardCategoryNa
   重要任务: '任务',
   次要任务: '任务',
   功能任务: '任务',
+  简制手册: '简制手册',
   其他: '档案采集',
   蚀像寻遗刻度: '蚀像寻遗',
   蚀像寻遗储藏箱: '蚀像寻遗',

@@ -142,6 +142,13 @@ ef-frontend-v1/
 │   │   └── base-url.ts           # BackEndV3 page view reporting and UserCenter configuration
 │   ├── core/                     # Core game data files
 │   │   ├── gacha/                # Gacha data subdirectory
+│   │   │   └── data/             # Gacha calculator rewards
+│   │   │       ├── permanent_gypsosia_table.json       # Gypsosia exploration and development rewards
+│   │   │       ├── permanent_gypsosia_task_table.json  # Gypsosia quest rewards
+│   │   │       ├── permanent_valley_IV_table.json      # Valley IV exploration and development rewards
+│   │   │       ├── permanent_valley_IV_task_table.json # Valley IV quest rewards
+│   │   │       ├── permanent_wuling_table.json         # Wuling exploration and development rewards
+│   │   │       └── permanent_wuling_task_table.json    # Wuling quest rewards
 │   │   ├── items.ts              # Item data
 │   │   ├── itemValue.ts          # Item value data
 │   │   ├── gachaItem.ts          # Gacha item data

@@ -146,6 +146,13 @@ ef-frontend-v1/
 │   │   └── base-url.ts           # BackEndV3 访问上报与 UserCenter 配置
 │   ├── core/                     # 游戏核心数据文件
 │   │   ├── gacha/                # 抽卡数据子目录
+│   │   │   └── data/             # 攒抽计算器奖励数据
+│   │   │       ├── permanent_gypsosia_table.json       # 白垩洲地图和地区建设奖励
+│   │   │       ├── permanent_gypsosia_task_table.json  # 白垩洲任务奖励
+│   │   │       ├── permanent_valley_IV_table.json      # 四号谷地地图和地区建设奖励
+│   │   │       ├── permanent_valley_IV_task_table.json # 四号谷地任务奖励
+│   │   │       ├── permanent_wuling_table.json         # 武陵地图和地区建设奖励
+│   │   │       └── permanent_wuling_task_table.json    # 武陵任务奖励
 │   │   ├── items.ts              # 物品数据
 │   │   ├── itemValue.ts          # 物品价值数据
 │   │   ├── gachaItem.ts          # 抽卡物品数据

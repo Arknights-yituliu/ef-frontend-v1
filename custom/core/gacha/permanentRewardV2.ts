@@ -6,6 +6,8 @@ import {
 import { ref } from 'vue';
 import etchSpaceSalvageRewardJson from '@/custom/core/gacha/data/permanent_etch_space_salvage_reward.json';
 import FactoryManualTableJson from '@/custom/core/gacha/data/permanent_factory_manual_table.json';
+import gypsosiaTableJson from '@/custom/core/gacha/data/permanent_gypsosia_table.json';
+import gypsosiaTaskTable from '@/custom/core/gacha/data/permanent_gypsosia_task_table.json';
 import IntelArchiveRewardJson from '@/custom/core/gacha/data/permanent_intel_archive_reward.json';
 import operationalManualTrainingTableJson from '@/custom/core/gacha/data/permanent_operational_manual_table.json';
 import operationalManualTrainingTaskTable from '@/custom/core/gacha/data/permanent_operator_training_task_table.json';
@@ -17,7 +19,7 @@ import valleyIVTaskTable from '@/custom/core/gacha/data/permanent_valley_IV_task
 import wulingTableJson from '@/custom/core/gacha/data/permanent_wuling_table.json';
 import wulingTaskTable from '@/custom/core/gacha/data/permanent_wuling_task_table.json';
 import PoolInfoTable from '@/custom/core/gacha/data/pool_info_table.json';
-const currentVersion = '雪凇幽梦';
+const currentVersion = '苍白的终结者';
 
 const permanentRewardTable = ref<Reward[]>([]);
 // 一览页需要逐条展示任务。计算器仍按版本和模块合并，两个列表不能叠加统计。
@@ -51,6 +53,12 @@ mergeReward(wulingTableJson as Reward[]);
 const mergedWulingTasks = groupAndMergeTasksByVersionAndModule('武陵', wulingTaskTable);
 
 mergeReward(mergedWulingTasks, wulingTaskTable);
+
+mergeReward(gypsosiaTableJson as Reward[]);
+
+const mergedGypsosiaTasks = groupAndMergeTasksByVersionAndModule('白垩洲', gypsosiaTaskTable);
+
+mergeReward(mergedGypsosiaTasks, gypsosiaTaskTable);
 
 const mergedEtchSpaceSalvageRewards = groupAndMergeTasksByVersionAndModule(
   '蚀像寻遗',
