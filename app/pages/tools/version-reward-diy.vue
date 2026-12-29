@@ -19,6 +19,19 @@ usePageSeo({
   description: '自定义版本资源统计图内容、KV 与展示文案，导出《明日方舟：终末地》版本奖励汇总图。',
 });
 
+// 长图按段落展示，森空岛首图按语义分行。
+const rewardNotes = [
+  [
+    '数据由攒抽计算器自动生成，非当前版本完整奖励数据，',
+    '以往期版本经验来看版本末总结会再多5到10抽',
+  ],
+  [
+    '抽卡资源以实际发放为准，本图片时效性较低，',
+    '攒抽计算器将会持续修订更新资源，可能有错漏资源，欢迎反馈',
+  ],
+  ['通行证循环等级获得的合成玉与保障配额交易未计入，', '可在攒抽计算器上根据个人情况自行调整'],
+] as const;
+
 const summaryResources = [
   { key: 'originiumRecharge', name: '衍质源石' },
   { key: 'diamond', name: '嵌晶玉' },
@@ -469,6 +482,7 @@ function handleImageUpload(event: Event) {
         v-if="sklandOpen"
         :groups="groupedRewards"
         :kv="controlPanel.kvImage || defaultKv"
+        :notes="rewardNotes"
         :panel="controlPanel"
         :resources="summaryResources"
         :show-dates="showDates"
@@ -684,15 +698,7 @@ function handleImageUpload(event: Event) {
               </table>
 
               <div id="shield" style="padding: 12px">
-                <p>
-                  数据由攒抽计算器自动生成，非当前版本完整奖励数据，以往期版本经验来看版本末总结会再多5到10抽
-                </p>
-                <p>
-                  抽卡资源以实际发放为准，本图片时效性较低，攒抽计算器将会持续修订更新资源，可能有错漏资源，欢迎反馈
-                </p>
-                <p>
-                  通行证循环等级获得的合成玉与保障配额交易未计入，可在攒抽计算器上根据个人情况自行调整
-                </p>
+                <p v-for="note in rewardNotes" :key="note[0]">{{ note.join('') }}</p>
               </div>
             </div>
             <!-- 页脚区 -->

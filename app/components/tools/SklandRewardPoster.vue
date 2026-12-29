@@ -7,6 +7,7 @@ import type {
 } from '#shared/types/gacha-calculator';
 import { dateFormat } from '#shared/utils/dateUtil';
 import { numberFloor } from '#shared/utils/numberUtil';
+import QRCode from 'qrcode';
 import { computed, onMounted, ref, shallowRef } from 'vue';
 
 const props = defineProps<{
@@ -15,6 +16,7 @@ const props = defineProps<{
   totals: RewardStatisticsResultDetail[];
   resources: readonly { key: keyof RewardContent; name: string }[];
   kv: string;
+  notes: readonly (readonly [string, string])[];
   panel: { title: string; updateDate: string; otherInfo: string };
   showDates: boolean;
 }>();
@@ -50,7 +52,9 @@ const pages = computed(() => {
     }));
   });
 });
-const count = computed(() => pages.value.length + 1);
+const count = computed(() => pages.value.length + 2);
+const calculatorUrl = 'https://ef.yituliu.cn/tools/gacha-calculator/';
+const qr = shallowRef<HTMLCanvasElement>();
 onMounted(async () => {
   const image = new Image();
   image.crossOrigin = 'anonymous';
@@ -61,6 +65,7 @@ onMounted(async () => {
   } catch {
     error.value = '头图加载失败，已使用版本主题色。';
   }
+  qr.value = await QRCode.toCanvas(calculatorUrl, { margin: 4, scale: 5 });
   ready.value = true;
 });
 
@@ -90,7 +95,7 @@ function draw(index: number) {
     ctx.textAlign = align;
     ctx.fillText(String(value), x, y, width);
   }
-  const height = index === 0 ? 490 : 218;
+  const height = index === 0 ? 516 : 218;
   box(0, 0, 1080, 1440, paper);
   box(0, 0, 1080, height, version.primaryColor);
   if (cover.value) {
@@ -112,24 +117,52 @@ function draw(index: number) {
   box(854, 36, 180, 55, ink);
   label(serial(index) + ' / ' + serial(count.value - 1), 944, 65, 34, 156, 'white', 700, 'center');
   if (index === 0) {
-    label(version.version, 52, 313, 50, 970, yellow);
-    label(panel.title || '版本资源估算', 48, 410, 96, 978, 'white', 800);
-    box(0, 490, 1080, 190, ink);
+    label(version.version, 52, 332, 50, 970, yellow);
+    label(panel.title || '版本资源估算', 48, 436, 100, 978, 'white', 800);
+    box(0, height, 1080, 188, ink);
     for (const [i, total] of totals.entries()) {
       const x = 180 + 360 * i;
-      if (i) box(i * 360, 507, 2, 128, '#4e5661');
-      label(total.name, x, 530, 36, 338, 'white', 600, 'center');
+      if (i) box(i * 360, 531, 2, 142, '#4e5661');
+      label(total.name, x, 558, 39, 338, 'white', 600, 'center');
       const pulls = numberFloor((total.totalPulls ?? 0) + total.ticketgachaLimitedSingle).toFixed(
         2,
       );
-      label(pulls + ' 抽', x, 611, 70, 322, yellow, 800, 'center');
+      label(pulls + ' 抽', x, 641, 72, 322, yellow, 800, 'center');
     }
-    label('以上含限时凭证，基础寻访另计', 540, 726, 34, 990, muted, 500, 'center');
+    label('以上含限时凭证，基础寻访另计', 540, 746, 36, 990, muted, 500, 'center');
+    label(
+      panel.otherInfo || '资源为版本预估，以实际发放为准',
+      540,
+      802,
+      32,
+      990,
+      muted,
+      500,
+      'center',
+    );
+    box(38, 842, 1004, 2, '#ccd3dd');
+    for (const [i, note] of props.notes.entries()) {
+      const y = 886 + i * 107;
+      box(40, y - 9, 12, 20, version.primaryColor);
+      label(note[0], 70, y, 36, 972, ink, 500);
+      label(note[1], 70, y + 44, 36, 972, ink, 500);
+    }
+    box(0, 1200, 1080, 240, ink);
+    if (qr.value) ctx.drawImage(qr.value, 42, 1200 + (240 - qr.value.height) / 2);
+    label('终末地一图流 · 攒抽计算器', 280, 1258, 45, 740, yellow, 700);
+    label(calculatorUrl, 280, 1320, 33, 740, 'white', 500);
+    label('估算更新于 ' + panel.updateDate, 280, 1381, 31, 476, 'white', 500);
+    return canvas;
+  }
+  box(0, height, 1080, 8, yellow);
+  label(version.version, 1034, 160, 35, 308, yellow, 600, 'right');
+  if (index === 1) {
+    label('资源汇总', 44, 156, 61, 673, 'white', 800);
     const col = (i: number) => 410 + i * 252;
-    box(38, 778, 1004, 70, ink);
-    label('资源明细', 62, 814, 35, 238, 'white');
+    box(38, 280, 1004, 110, ink);
+    label('资源明细', 62, 336, 40, 238, 'white');
     for (const [i, t] of totals.entries())
-      label(t.name, col(i), 814, 34, 239, 'white', 600, 'center');
+      label(t.name, col(i), 336, 37, 239, 'white', 600, 'center');
     const lines = [
       ...resources.map(({ key, name }) => ({
         name,
@@ -147,33 +180,31 @@ function draw(index: number) {
       },
     ];
     for (const [i, { name, values }] of lines.entries()) {
-      const y = 848 + i * 62;
+      const y = 390 + i * 118;
       box(
         38,
         y,
         1004,
-        62,
+        118,
         i === lines.length - 1 ? version.colorOpacity : i % 2 ? '#e7ebf1' : 'white',
       );
-      label(name, 62, y + 32, 35, 229);
-      for (const [j, v] of values.entries()) label(v, col(j), y + 32, 40, 220, ink, 700, 'center');
+      label(name, 62, y + 60, 40, 229);
+      for (const [j, v] of values.entries()) label(v, col(j), y + 60, 48, 220, ink, 700, 'center');
     }
     label(
-      panel.otherInfo || '资源为版本预估，以实际发放为准',
+      '含限时抽数 = 特许抽数 + 限时凭证，基础寻访另计',
       540,
-      1321,
-      32,
+      1296,
+      36,
       990,
       muted,
       500,
       'center',
     );
   } else {
-    const { rows, suffix } = pages.value[index - 1]!;
+    const { rows, suffix } = pages.value[index - 2]!;
     const title = [...new Set(rows.map((r) => r.group))].join(' / ') + suffix;
     label(title, 44, 156, 61, 673, 'white', 800);
-    label(version.version, 1034, 160, 35, 308, yellow, 600, 'right');
-    box(0, height, 1080, 8, yellow);
     const step = Math.min(190, 1100 / rows.length);
     for (const [i, { group, item }] of rows.entries()) {
       const top = 246 + step * i;
