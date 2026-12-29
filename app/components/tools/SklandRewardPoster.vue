@@ -215,7 +215,7 @@ function draw(index: number) {
   }
   box(0, 1364, 1080, 76, ink);
   box(0, 1364, 14, 76, yellow);
-  label('估算更新于 ' + panel.updateDate, 1035, 1402, 30, 426, 'white', 500, 'right');
+  label('估算更新于 ' + panel.updateDate, 44, 1402, 30, 426, 'white', 500, 'left');
   return canvas;
 }
 
