@@ -18,7 +18,7 @@
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     },
-    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉估算"]
+    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉和 2 颗衍质源石估算"]
   },
   {
     "id": "塔冢地地图",
@@ -39,7 +39,7 @@
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     },
-    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉估算"]
+    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉和 2 颗衍质源石估算"]
   },
   {
     "id": "寂静卫城地图",
@@ -54,13 +54,13 @@
     "active": true,
     "version": "苍白的终结者",
     "content": {
-      "originiumRecharge": 5,
+      "originiumRecharge": 2,
       "diamond": 2000,
       "ticketgachaStandardSingle": 0,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     },
-    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉估算"]
+    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉和 2 颗衍质源石估算"]
   },
   {
     "id": "罗德岛地图",
@@ -81,7 +81,7 @@
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
     },
-    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉估算"]
+    "tips": ["储藏箱、机器人和处理险情奖励合计按 2000 玉和 2 颗衍质源石估算"]
   },
   {
     "id": "白垩洲·地区建设等级",
