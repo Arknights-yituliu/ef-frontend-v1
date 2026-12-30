@@ -1840,6 +1840,18 @@ function loadingUserConfig() {
 
       if (localConfig.buttonGroupActive) {
         const buttonGroupActive = { ...localConfig.buttonGroupActive };
+        // 旧支线分组勾选不一致时不预先计入整组，以免高估剩余奖励。
+        for (const { id, module } of permanentRewardTable.value) {
+          if (module !== '支线任务') continue;
+          const oldIds = ['重要任务', '次要任务', '功能任务']
+            .map((name) => id.replace(/支线任务$/, name))
+            .filter((key) => Object.hasOwn(buttonGroupActive, key));
+          if (oldIds.length === 0) continue;
+          buttonGroupActive[id] =
+            buttonGroupActive[id] !== false && oldIds.every((key) => buttonGroupActive[key]);
+          for (const key of oldIds) Reflect.deleteProperty(buttonGroupActive, key);
+          shouldPersistUserConfig = true;
+        }
         if (migrateOperatorTrainingButtonGroupActive(buttonGroupActive)) {
           shouldPersistUserConfig = true;
         }
@@ -2707,9 +2719,6 @@ const permanentRewardModuleCategoryMap: Record<string, PermanentRewardCategoryNa
   地区探索与建设: '地图资源',
   主线任务: '任务',
   支线任务: '任务',
-  重要任务: '任务',
-  次要任务: '任务',
-  功能任务: '任务',
   简制手册: '简制手册',
   其他: '档案采集',
   蚀像寻遗刻度: '蚀像寻遗',

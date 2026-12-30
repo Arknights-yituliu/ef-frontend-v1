@@ -40,9 +40,6 @@ const categories = [
 const taskTypes: Record<string, string> = {
   主线任务: 'mainTask',
   支线任务: 'sideTask',
-  重要任务: 'importantTask',
-  次要任务: 'minorTask',
-  功能任务: 'featureTask',
 };
 
 function categoryOf(reward: Reward): (typeof categories)[number] {
