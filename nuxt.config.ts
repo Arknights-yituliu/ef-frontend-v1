@@ -412,6 +412,8 @@ export default defineNuxtConfig({
     disallow: [
       '/others/test',
       '/tools/homecard-diy',
+      '/lb',
+      '/tools/version-reward-diy',
       '/tools/gacha-resource-log',
       '/blueprint/resource-library',
       '/user/center',
@@ -425,6 +427,8 @@ export default defineNuxtConfig({
   sitemap: {
     exclude: [
       '/tools/homecard-diy',
+      '/lb',
+      '/tools/version-reward-diy',
       '/tools/gacha-resource-log',
       '/blueprint/resource-library',
       '/user/center',

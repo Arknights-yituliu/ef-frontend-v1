@@ -86,6 +86,20 @@
         "vuetifyIcon": "mdi-wallet"
       },
       {
+        "i18nKey": "internalTools",
+        "nameKey": "menu.internalTools",
+        "routePath": "/lb",
+        "vuetifyIcon": "mdi-toolbox-outline",
+        "isHidden": true
+      },
+      {
+        "i18nKey": "versionRewardDiy",
+        "nameKey": "menu.versionRewardDiy",
+        "routePath": "/tools/version-reward-diy",
+        "vuetifyIcon": "mdi-image-edit",
+        "isHidden": true
+      },
+      {
         "i18nKey": "activityRewards",
         "nameKey": "menu.activityRewards",
         "routePath": "/tools/gacha-resource-log",

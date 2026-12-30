@@ -88,7 +88,9 @@ ef-frontend-v1/
 │   │   ├── text/                 # 文本相关组件
 │   │   ├── tools/                # 工具页面组件
 │   │   │   ├── GachaResourceLog.vue # 解锁后展示抽数图表和奖励明细
+│   │   │   ├── InternalToolsGate.vue # 内部工具共享密码锁
 │   │   │   ├── SklandRewardPoster.vue # 森空岛版本奖励分图预览和导出
+│   │   │   ├── VersionRewardEditor.vue # 版本资源作图编辑器
 │   │   │   └── VersionRewardPoster.vue # 单个版本的资源汇总图
 │   │   └── user-center/          # 用户中心组件
 │   │       └── LoginDialog.vue   # 登录 / 注册 / 找回密码弹窗
@@ -107,6 +109,7 @@ ef-frontend-v1/
 │   │   └── docs-path-normalize.global.ts # 文档路径规范化全局中间件
 │   ├── pages/                    # 页面目录
 │   │   ├── index.vue             # 首页
+│   │   ├── lb.vue                # 内部工具导航
 │   │   ├── aic/                  # AIC 页面
 │   │   ├── blueprint/            # 蓝图页面
 │   │   │   ├── resource-library.vue # 隐藏的蓝图资源库测试页面

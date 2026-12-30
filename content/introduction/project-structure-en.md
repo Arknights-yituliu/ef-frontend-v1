@@ -84,7 +84,9 @@ ef-frontend-v1/
 │   │   ├── text/                 # Text-related components
 │   │   ├── tools/                # Tool page components
 │   │   │   ├── GachaResourceLog.vue # Pull charts and reward details after unlocking
+│   │   │   ├── InternalToolsGate.vue # Shared password gate for internal tools
 │   │   │   ├── SklandRewardPoster.vue # Preview and export reward slides for Skland
+│   │   │   ├── VersionRewardEditor.vue # Version reward poster editor
 │   │   │   └── VersionRewardPoster.vue # Reward graphic for one version
 │   │   └── user-center/          # User center components
 │   │       └── LoginDialog.vue   # Login / register / password reset dialog
@@ -103,6 +105,7 @@ ef-frontend-v1/
 │   │   └── docs-path-normalize.global.ts # Global middleware for doc path normalization
 │   ├── pages/                    # Pages directory
 │   │   ├── index.vue             # Home page
+│   │   ├── lb.vue                # Internal tools hub
 │   │   ├── aic/                  # AIC pages
 │   │   ├── blueprint/            # Blueprint pages
 │   │   │   ├── resource-library.vue # Hidden blueprint resource library test page

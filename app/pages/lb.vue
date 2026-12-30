@@ -1,44 +1,51 @@
 <script setup lang="ts">
-definePageMeta({
-  layout: 'default',
+import InternalToolsGate from '~/components/tools/InternalToolsGate.vue';
+const { t } = useI18n();
+const prefix = 'page.tools.internalTools';
+usePageSeo({
+  title: () => t('menu.internalTools') + ' - ' + t('layout.siteName'),
+  description: () => t(prefix + '.description'),
+  robots: 'noindex, nofollow',
 });
-
-useHead({
-  title: '隐藏页面入口',
-});
-
 const hiddenPages = [
   {
-    title: '版本资源作图',
-    description: '用于自定义版本资源统计图内容、KV 与展示文案。',
+    title: 'menu.versionRewardDiy',
+    description: 'poster',
     path: '/tools/version-reward-diy',
     icon: 'mdi-image-edit',
   },
+  {
+    title: 'menu.activityRewards',
+    description: 'log',
+    path: '/tools/gacha-resource-log',
+    icon: 'mdi-chart-box-outline',
+  },
 ];
 </script>
-
 <template>
-  <v-container class="hidden-page-hub">
-    <section class="hub-header">
-      <div class="hub-kicker">LAB</div>
-      <h1 class="hub-title">隐藏页面入口</h1>
-      <p class="hub-description">这里集中放置不展示在侧边栏中的调试、作图与临时工具页面。</p>
-    </section>
+  <InternalToolsGate>
+    <v-container class="hidden-page-hub">
+      <section class="hub-header">
+        <div class="hub-kicker">LAB</div>
+        <h1 class="hub-title">{{ t('menu.internalTools') }}</h1>
+        <p class="hub-description">{{ t(prefix + '.description') }}</p>
+      </section>
 
-    <section class="hidden-links">
-      <NuxtLink v-for="page in hiddenPages" :key="page.path" class="hidden-link" :to="page.path">
-        <span class="link-icon">
-          <v-icon size="28">{{ page.icon }}</v-icon>
-        </span>
-        <span class="link-body">
-          <span class="link-title">{{ page.title }}</span>
-          <span class="link-path">{{ page.path }}</span>
-          <span class="link-description">{{ page.description }}</span>
-        </span>
-        <v-icon class="link-arrow" size="24">mdi-arrow-right</v-icon>
-      </NuxtLink>
-    </section>
-  </v-container>
+      <section class="hidden-links">
+        <NuxtLink v-for="page in hiddenPages" :key="page.path" class="hidden-link" :to="page.path">
+          <span class="link-icon">
+            <v-icon size="28">{{ page.icon }}</v-icon>
+          </span>
+          <span class="link-body">
+            <span class="link-title">{{ t(page.title) }}</span>
+            <span class="link-path">{{ page.path }}</span>
+            <span class="link-description">{{ t(prefix + '.' + page.description) }}</span>
+          </span>
+          <v-icon class="link-arrow" size="24">mdi-arrow-right</v-icon>
+        </NuxtLink>
+      </section>
+    </v-container>
+  </InternalToolsGate>
 </template>
 
 <style scoped>

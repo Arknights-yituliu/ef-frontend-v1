@@ -69,7 +69,9 @@
     "test": "Test",
     "contributors": "Contributors",
     "userCenter": "Account",
-    "sklandEndfield": "Skland Character Data"
+    "sklandEndfield": "Skland Character Data",
+    "internalTools": "Internal Tools",
+    "versionRewardDiy": "Version Reward Poster"
   },
   "common": {
     "loading": "Loading...",
@@ -529,11 +531,6 @@
         "foresight": "Foresight"
       },
       "activityRewards": {
-        "locked": "Enter the password to view charts and rewards. This browser will remember access. On a shared device, select Lock when you're done.",
-        "password": "Access password",
-        "unlock": "Unlock log",
-        "lock": "Lock",
-        "failed": "Unable to unlock. Check the password and try again.",
         "trend": "Limited pull trend",
         "excludeLaunch": "Exclude launch version",
         "cumulative": "Cumulative pulls since launch",
@@ -662,6 +659,16 @@
           "textl-3-d": "Tap on the top filter to view gifts and operators that match these sources / hobbies.",
           "text2": "When looking up by gift or operator, if the operator and gift's source match, both the operator and source icons will be highlighted. This indicates that giving the gift(s) to this operator can yield a large amount of Trust due to the preference boost."
         }
+      },
+      "internalTools": {
+        "description": "Review rewards by version and export resource posters.",
+        "poster": "Customize the cover and text, then export a full poster or slides for Skland.",
+        "log": "Compare pull trends and resource sources, and filter rewards by version.",
+        "locked": "Enter the password to access all internal tools. This browser remembers access. Lock the tools after use on a shared device.",
+        "password": "Access password",
+        "unlock": "Unlock",
+        "lock": "Lock",
+        "failed": "Unable to unlock. Check the password and try again."
       }
     },
     "others": {

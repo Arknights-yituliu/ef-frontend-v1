@@ -17,7 +17,6 @@ import {
 } from '@/custom/core/gacha/permanentRewardV2';
 import { versionTable } from '@/custom/core/gacha/versionTable';
 
-const emit = defineEmits<{ lock: [] }>();
 const { t, locale } = useI18n();
 const prefix = 'page.tools.activityRewards';
 
@@ -522,9 +521,6 @@ for (const { key, target } of panels) {
         <NuxtLink to="/tools/gacha-calculator">
           {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
         </NuxtLink>
-        <v-btn prepend-icon="mdi-lock-outline" size="small" variant="text" @click="emit('lock')">{{
-          t(prefix + '.lock')
-        }}</v-btn>
       </div>
     </header>
     <template v-if="trend.length > 0">
