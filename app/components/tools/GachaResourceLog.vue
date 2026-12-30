@@ -108,23 +108,14 @@ const entries = rewards.map((reward, index) => {
 
 const now = useNow({ interval: 1000 });
 const minute = computed(() => Math.floor(now.value.getTime() / 60_000) * 60_000);
-// 权限等级属于跨版本的基础资源，其他奖励只展示已上线版本。
-const releasedVersions = computed(() =>
-  versionTable
-    .filter(({ start }) => start.getTime() <= minute.value)
-    .map(({ version }) => normalizeVersionName(version)),
-);
-const versionOptions = computed(() => [
-  ...releasedVersions.value.toReversed(),
-  levelReward.version,
-]);
-const releasedEntries = computed(() =>
-  entries.filter(({ version }) => versionOptions.value.includes(version)),
-);
+// 计入全部已配置版本，权限等级奖励仅在日志中单列。
+const versions = versionTable.map(({ version }) => normalizeVersionName(version));
+const versionOptions = [...versions.toReversed(), levelReward.version];
+const logEntries = entries.filter(({ version }) => versionOptions.includes(version));
 const resourceKeys = Object.keys(itemIdDict) as (keyof RewardContent)[];
 const resources = computed(() =>
   resourceKeys
-    .filter((key) => releasedEntries.value.some(({ reward }) => reward.content[key] > 0))
+    .filter((key) => logEntries.some(({ reward }) => reward.content[key] > 0))
     .map((key) => ({
       key,
       name:
@@ -143,13 +134,15 @@ const selection = reactive({
   availability: 'all',
   status: 'all',
 });
+const latestVersionStart = versionTable.at(-1)!.start.getTime();
+const excludeExpiring = ref(false);
 const search = ref('');
 const filterGroups = computed(
   () =>
     [
       { key: 'category', options: ['all', ...categories] },
       { key: 'taskType', options: ['all', ...Object.values(taskTypes)] },
-      { key: 'version', options: ['all', ...versionOptions.value] },
+      { key: 'version', options: ['all', ...versionOptions] },
       { key: 'availability', options: ['all', 'timed', 'permanent'] },
       { key: 'status', options: ['all', 'valid', 'expired'] },
     ] as const,
@@ -157,6 +150,7 @@ const filterGroups = computed(
 
 function reset() {
   for (const { key } of filterGroups.value) selection[key] = 'all';
+  excludeExpiring.value = false;
   search.value = '';
 }
 
@@ -179,10 +173,11 @@ function statusOf(entry: (typeof entries)[number]) {
 
 const results = computed(() => {
   const query = search.value.trim().toLowerCase();
-  return releasedEntries.value
+  return logEntries
     .filter((entry) => {
       const { category, version, availability, reward } = entry;
       return (
+        (!excludeExpiring.value || !entry.hasDeadline || entry.end > latestVersionStart) &&
         (selection.category === 'all' || selection.category === category) &&
         (selection.category !== 'task' ||
           selection.taskType === 'all' ||
@@ -234,6 +229,53 @@ function formatPulls(value: number) {
 }
 
 const totals = computed(() => sumResources(results.value));
+const mergeRows = ref(true);
+
+// 先按原始记录筛选，避免合并后丢失单项搜索、签到日期和有效状态。
+const logRows = computed(() => {
+  const rows = results.value;
+  const groups = new Map<string | number, typeof rows>();
+  for (const entry of rows) {
+    const { reward, version, category, availability, status, index } = entry;
+    const mergeable =
+      ['task', 'salvage', 'factory', 'manual', 'archive'].includes(category) ||
+      reward.id.includes('森空岛签到');
+    const key =
+      mergeRows.value && mergeable && !entry.invalid
+        ? JSON.stringify([version, category, reward.regional, reward.module, availability, status])
+        : index;
+    const group = groups.get(key);
+    if (group) group.push(entry);
+    else groups.set(key, [entry]);
+  }
+
+  return Array.from(groups.values(), (group) => {
+    const first = group[0]!;
+    if (group.length === 1)
+      return { ...first, count: 1, title: displayName(first.reward), dates: '' };
+    const title =
+      first.category === 'task' || first.category === 'archive' || first.category === 'factory'
+        ? sourceLabel(first)
+        : first.category === 'skland'
+          ? displayName(first.reward)
+          : first.reward.module;
+    const starts = new Set(group.map(({ start }) => start));
+    const dates =
+      starts.size > 1
+        ? [...starts]
+            .toSorted((a, b) => a - b)
+            .map((start) => dateFormat(start, 'yyyy/MM/dd'))
+            .join('、')
+        : '';
+    return {
+      ...first,
+      count: group.length,
+      title,
+      dates,
+      reward: { ...first.reward, content: sumResources(group) },
+    };
+  });
+});
 const limitedPulls = computed(() => formatPulls(countPulls(totals.value)));
 
 const sourceColors = {
@@ -253,7 +295,7 @@ const sourceColors = {
 type Source = keyof typeof sourceColors;
 const sources = Object.keys(sourceColors) as Source[];
 
-// 图表始终按版本统计，日志筛选只影响下方明细和合计。
+// 上方版本图表独立于明细筛选。
 const excludeLaunch = ref(false);
 const availabilityTypes = ['permanent', 'timed'] as const;
 const availabilityColors = {
@@ -262,7 +304,7 @@ const availabilityColors = {
 };
 const trend = computed(() => {
   let cumulative = 0;
-  return releasedVersions.value.slice(excludeLaunch.value ? 1 : 0).map((version) => {
+  return versions.slice(excludeLaunch.value ? 1 : 0).map((version) => {
     const rows = entries.filter((entry) => entry.version === version);
     const amounts = sumResources(rows);
     const byAvailability = { permanent: 0, timed: 0 };
@@ -475,7 +517,62 @@ const chartOptions = computed(() => {
   return { trend: lineOptions(false), cumulative: lineOptions(true), sources: bars, share };
 });
 
-for (const { key, target } of panels) {
+const distributionTarget = ref<HTMLDivElement>();
+const categoryColors = { ...sourceColors, level: '#428da6', archive: '#b57451', skland: '#74b587' };
+const distribution = computed(() => {
+  const total = countPulls(totals.value);
+  if (!total) return [];
+  const amounts = new Map<(typeof categories)[number], number>();
+  for (const { category, reward } of results.value) {
+    amounts.set(category, (amounts.get(category) ?? 0) + countPulls(reward.content));
+  }
+  return [...amounts]
+    .filter(([, value]) => value > 0)
+    .toSorted((a, b) => b[1] - a[1])
+    .map(([category, value]) => ({
+      id: category,
+      name: t(`${prefix}.${category}`),
+      value,
+      share: (value / total).toLocaleString(locale.value, {
+        style: 'percent',
+        maximumFractionDigits: 2,
+      }),
+      itemStyle: { color: categoryColors[category] },
+    }));
+});
+
+const distributionOptions = computed<EChartsOption>(() => ({
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+    renderMode: 'richText',
+    formatter: (params) => {
+      if (Array.isArray(params)) return '';
+      const item = distribution.value[params.dataIndex];
+      if (!item) return '';
+      return (
+        item.name +
+        '\n' +
+        t(prefix + '.pulls', { count: formatPulls(item.value) }) +
+        ' · ' +
+        item.share
+      );
+    },
+  },
+  series: [
+    {
+      type: 'pie',
+      radius: ['56%', '89%'],
+      label: { show: false },
+      data: distribution.value,
+    },
+  ],
+}));
+
+for (const { key, target } of [
+  ...panels,
+  { key: 'distribution', target: distributionTarget } as const,
+]) {
   watch(
     target,
     async (element, _, onCleanup) => {
@@ -486,7 +583,7 @@ for (const { key, target } of panels) {
       const observer = new ResizeObserver(() => chart.resize());
       observer.observe(element);
       const stop = watch(
-        () => chartOptions.value[key],
+        () => (key === 'distribution' ? distributionOptions.value : chartOptions.value[key]),
         (options) => chart.setOption(options),
         { immediate: true, flush: 'post' },
       );
@@ -508,21 +605,40 @@ for (const { key, target } of panels) {
         <h1>{{ t('menu.activityRewards') }}</h1>
         <p>{{ t(prefix + '.chartScope') }}</p>
       </div>
-      <div class="chart-actions">
+      <NuxtLink to="/tools/gacha-calculator">
+        {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
+      </NuxtLink>
+    </header>
+    <section aria-labelledby="log-controls" class="panel control-panel">
+      <header class="control-heading">
+        <h2 id="log-controls">
+          <v-icon icon="mdi-tune-variant" size="21" />{{ t(prefix + '.controlPanel') }}
+        </h2>
+      </header>
+      <div class="control-body">
         <v-switch
           v-model="excludeLaunch"
-          color="#f6f32c"
+          color="primary"
           density="compact"
           hide-details
           inset
           :label="t(prefix + '.excludeLaunch')"
-          theme="dark"
         />
-        <NuxtLink to="/tools/gacha-calculator">
-          {{ t('menu.gachaCalculator') }} <v-icon icon="mdi-arrow-top-right" size="16" />
-        </NuxtLink>
+        <v-switch
+          v-model="excludeExpiring"
+          color="primary"
+          density="compact"
+          hide-details
+          inset
+          :label="t(prefix + '.excludeExpiring')"
+        />
+        <p>
+          {{
+            t(prefix + '.expiryHint', { date: dateFormat(latestVersionStart, 'yyyy/MM/dd HH:mm') })
+          }}
+        </p>
       </div>
-    </header>
+    </section>
     <template v-if="trend.length > 0">
       <section v-for="panel in panels" :key="panel.key" class="panel trend">
         <header class="section-heading">
@@ -557,9 +673,13 @@ for (const { key, target } of panels) {
         <div class="title-row">
           <h2>{{ t(prefix + '.log') }}</h2>
           <span aria-live="polite" class="count">{{
-            t(prefix + '.count', { count: results.length })
+            t(prefix + '.count', { count: logRows.length })
           }}</span>
         </div>
+        <label class="merge-option">
+          <input v-model="mergeRows" type="checkbox" />
+          {{ t(prefix + '.mergeRows') }}
+        </label>
         <p>{{ t(prefix + '.logHint') }}</p>
       </header>
       <div class="summary">
@@ -630,6 +750,22 @@ for (const { key, target } of panels) {
           </button>
         </div>
       </div>
+      <div v-if="distribution.length > 0" class="distribution">
+        <div class="donut">
+          <div ref="distributionTarget" aria-hidden="true" class="pie"></div>
+          <strong>{{ t(prefix + '.pulls', { count: limitedPulls }) }}</strong>
+        </div>
+        <div>
+          <h3>{{ t(prefix + '.sources') }}</h3>
+          <ul>
+            <li v-for="item in distribution" :key="item.id">
+              <span :style="{ backgroundColor: item.itemStyle.color }"></span>
+              {{ item.name }}
+              <b>{{ item.share }}</b>
+            </li>
+          </ul>
+        </div>
+      </div>
       <div class="toolbar">
         <span
           ><v-icon icon="mdi-information-outline" size="16" />
@@ -650,14 +786,22 @@ for (const { key, target } of panels) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="entry in results" :key="entry.index">
+          <tr v-for="entry in logRows" :key="entry.index">
             <th class="event-name" scope="row">
-              {{ displayName(entry.reward) }}
-              <small>{{ sourceLabel(entry) }} · {{ t(`${prefix}.${entry.availability}`) }}</small>
+              {{ entry.title }}
+              <small
+                >{{
+                  entry.count > 1
+                    ? t(prefix + '.count', { count: entry.count })
+                    : sourceLabel(entry)
+                }}
+                · {{ t(`${prefix}.${entry.availability}`) }}</small
+              >
             </th>
             <td class="release">{{ entry.reward.version }}</td>
             <td class="period">
               <span v-if="entry.invalid" class="invalid">{{ t(`${prefix}.invalid`) }}</span>
+              <template v-else-if="entry.dates">{{ entry.dates }}</template>
               <template v-else-if="entry.singleDay">{{ dateFormat(entry.start) }}</template>
               <template v-else>
                 <span>{{ dateFormat(entry.start, 'yyyy/MM/dd HH:mm') }}</span>
@@ -739,15 +883,34 @@ h2,
     linear-gradient(105deg, #202226 15%, #303236ed 72%, #25272bb3),
     repeating-linear-gradient(-60deg, #636568 0 2px, transparent 2px 8px), #26282c;
 }
-.chart-actions {
+.control-panel {
+  padding: 12px var(--inset);
+}
+.control-heading h2 {
+  gap: 8px;
+}
+.control-body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 4px 28px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
 }
-.chart-actions :deep(.v-label) {
+.control-body :deep(.v-switch) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.control-panel :deep(.v-label) {
   font-size: 14px;
   opacity: 1;
+}
+.control-body p {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
 }
 .banner a {
   color: var(--yellow);
@@ -821,6 +984,16 @@ h2::before {
 .sources {
   height: 360px;
 }
+.merge-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.merge-option input {
+  appearance: auto;
+  accent-color: #119e91;
+}
 .summary {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -854,6 +1027,57 @@ h2::before {
   display: block;
   font-size: 20px;
   line-height: 1.25;
+}
+.distribution {
+  display: grid;
+  grid-template-columns: 216px 1fr;
+  align-items: center;
+  gap: 16px 28px;
+  margin: 0 var(--inset) 16px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 216px;
+}
+.pie {
+  position: absolute;
+  inset: 0;
+}
+.donut strong {
+  max-width: 105px;
+  text-align: center;
+  pointer-events: none;
+}
+.distribution ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 8px 26px;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.distribution li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.distribution li span {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.distribution b {
+  margin-left: auto;
+}
+@container (max-width: 600px) {
+  .distribution {
+    grid-template-columns: 1fr;
+  }
 }
 .filters {
   display: grid;
@@ -920,7 +1144,7 @@ select {
 .search:focus-within {
   border-color: var(--theme-accent-color);
 }
-input {
+.search input {
   color: var(--theme-text-primary);
   outline: none;
   width: 190px;
@@ -931,7 +1155,7 @@ input {
   border-radius: 4px;
 }
 .toolbar {
-  padding: 0 var(--inset) 16px;
+  padding: 12px var(--inset) 16px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -1144,8 +1368,9 @@ small {
   .actions {
     grid-column: 1/-1;
   }
+
   .search,
-  input {
+  .search input {
     flex: 1;
     min-width: 0;
   }

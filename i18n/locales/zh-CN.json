@@ -532,7 +532,7 @@
       },
       "activityRewards": {
         "trend": "限定抽数趋势",
-        "excludeLaunch": "排除开服版本",
+        "excludeLaunch": "排除开服版本（仅图表）",
         "cumulative": "开服至今累计抽数",
         "cumulativeFiltered": "累计抽数（不含开服版本）",
         "cumulativeHint": "从「{version}」起逐版累加限定抽数，按各版本已收录的全部奖励计算。",
@@ -542,9 +542,10 @@
         "sources": "限定抽数来源",
         "sourcesHint": "每根柱子按奖励来源拆分。点击图例可隐藏或恢复某类来源，合计随之更新。",
         "log": "奖励明细",
-        "logHint": "筛选只影响下方合计与明细，不改变上方图表。",
+        "mergeRows": "合并同版本的同类任务、手册、档案、蚀像寻遗和森空岛签到",
+        "logHint": "筛选会同步更新合计、限定抽数来源饼图和奖励明细，上方版本图表保持不变。",
         "description": "对比各版本的限定抽数和奖励来源，按版本、分类和状态查询奖励明细。",
-        "chartScope": "图表仅统计已上线版本的奖励，不含权限等级奖励和基础寻访凭证。",
+        "chartScope": "图表包含未上线版本的预估奖励，不含权限等级奖励和基础寻访凭证。",
         "count": "{count} 条",
         "pullTotal": "限定抽数合计",
         "pulls": "{count} 抽",
@@ -590,7 +591,10 @@
         "skland": "森空岛",
         "maintenance": "维护补偿",
         "code": "兑换码",
-        "other": "其他"
+        "other": "其他",
+        "controlPanel": "控制面板",
+        "excludeExpiring": "排除即将过期的限时奖励（仅日志）",
+        "expiryHint": "开启后，日志明细和合计将排除在最新版本开始时（{date}）或此前结束的限时奖励。常驻和跨版本仍有效的奖励保留。"
       },
       "gachaCalculator": {
         "standard": "基础",

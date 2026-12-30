@@ -532,7 +532,7 @@
       },
       "activityRewards": {
         "trend": "Limited pull trend",
-        "excludeLaunch": "Exclude launch version",
+        "excludeLaunch": "Exclude launch version (charts only)",
         "cumulative": "Cumulative pulls since launch",
         "cumulativeFiltered": "Cumulative pulls excluding launch",
         "cumulativeHint": "Running total of limited pulls from all recorded rewards starting with {version}.",
@@ -542,9 +542,10 @@
         "sources": "Limited pull sources",
         "sourcesHint": "Each bar breaks down a version by reward source. Toggle sources in the legend to update the total.",
         "log": "Reward details",
-        "logHint": "Filters update the totals and rewards below. Both charts stay unchanged.",
+        "mergeRows": "Group similar missions, manuals, archives, salvage rewards and Skland check-ins by version",
+        "logHint": "Filters update the totals, limited pull breakdown and reward details. The version charts above stay unchanged.",
         "description": "Compare limited pulls and reward sources across versions, then filter rewards by version, category and status.",
-        "chartScope": "Charts cover released versions and exclude Authority Level rewards and Basic HH Permits.",
+        "chartScope": "Charts include estimates for upcoming versions and exclude Authority Level rewards and Basic HH Permits.",
         "count": "{count} rewards",
         "pullTotal": "Total limited pulls",
         "pulls": "{count} pulls",
@@ -590,7 +591,10 @@
         "skland": "Skland",
         "maintenance": "Maintenance compensation",
         "code": "Codes",
-        "other": "Other"
+        "other": "Other",
+        "controlPanel": "Control panel",
+        "excludeExpiring": "Exclude expiring rewards (log only)",
+        "expiryHint": "Omit timed rewards ending on or before the latest version starts ({date}) from the log and totals. Permanent rewards and rewards continuing past that time stay included."
       },
       "gachaCalculator": {
         "standard": "Standard",
