@@ -40,7 +40,7 @@ import PoolInfoTable from '@/custom/core/gacha/data/pool_info_table.json';
 import {
   authorityLevelUpReward,
   authorityLevelUpRewardTable,
-  permanentRewardTable,
+  permanentRewardTable as permanentActivities,
 } from '@/custom/core/gacha/permanentRewardV2';
 
 import { gachaResourceStatisticsResult } from '@/custom/core/gacha/resourceStatisticsResult';
@@ -48,6 +48,23 @@ import { gachaResourceStatisticsResult } from '@/custom/core/gacha/resourceStati
 import { versionTable as VersionTable } from '@/custom/core/gacha/versionTable';
 
 import { availablePacks as packs } from '@/custom/core/packs';
+
+// 日志和海报只取活动总额。计算器沿用原档位 ID，避免已领取的部分再次计入。
+const authorityEvent = permanentActivities.value.find((reward) => reward.authorityMilestones);
+const authorityMilestones = ref<Reward[]>(
+  authorityEvent?.authorityMilestones?.map(({ level, diamond, ticketgachaStandardSingle }) => ({
+    ...authorityEvent,
+    authorityMilestones: undefined,
+    id: `authority_level_${level}_task_rewards`,
+    name: { zh: `权限等阶${level}奖励`, en: `Authority Level ${level}` },
+    content: { ...authorityEvent.content, diamond, ticketgachaStandardSingle },
+  })) ?? [],
+);
+const permanentRewardTable = ref<Reward[]>(
+  permanentActivities.value.flatMap((reward) =>
+    reward === authorityEvent ? authorityMilestones.value : [reward],
+  ),
+);
 
 // 当前路由
 const route = useRoute();
@@ -2722,7 +2739,7 @@ function getPermanentRewardCategory(reward: Reward): PermanentRewardCategoryName
 // 常驻奖励的分组计算结果，将奖励按分类名称分组
 const permanentRewardGroups = computed(() => {
   // 合并常驻奖励表、权限等级奖励和归档常驻奖励表
-  const rewards = [...permanentRewardTable.value, authorityLevelUpReward.value];
+  const rewards = [...permanentActivities.value, authorityLevelUpReward.value];
   // 遍历分类名称列表，构建分组对象
   return (
     permanentRewardCategoryNames
@@ -3807,6 +3824,23 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
                     />
                   </v-card-text>
                 </v-card>
+                <details
+                  v-else-if="reward.authorityMilestones"
+                  v-show="rewardMatchesVersion(reward)"
+                  class="authority-milestones"
+                >
+                  <summary>
+                    {{ reward.name.zh }}（{{
+                      authorityMilestones.filter((item) => item.active).length
+                    }}/{{ authorityMilestones.length }}）
+                  </summary>
+                  <GachaCalculatorResourceSingleBtn
+                    v-for="item in authorityMilestones"
+                    :key="item.id"
+                    :reward="item"
+                    @click="item.active = !item.active"
+                  />
+                </details>
                 <GachaCalculatorResourceSingleBtn
                   v-else
                   v-show="rewardMatchesVersion(reward)"
@@ -4325,6 +4359,11 @@ function toggleStringInArray(str: string, arr: string[]): string[] {
   justify-content: flex-start;
 }
 
+.authority-milestones summary {
+  cursor: pointer;
+  padding: 10px 4px;
+  font-weight: 600;
+}
 .gacha-calculator-permanent-category {
   margin: 0 0 12px;
 }

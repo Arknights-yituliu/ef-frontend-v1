@@ -61,10 +61,10 @@
   },
 
   {
-    "id": "authority_level_8_task_rewards",
+    "id": "authority_level_milestones",
     "name": {
-      "zh": "权限等阶8奖励",
-      "en": ""
+      "zh": "权限等阶达成奖励",
+      "en": "Authority Level Milestones"
     },
     "start": "2026/01/22 12:00:00",
     "end": "2099/12/31 12:00:00",
@@ -74,91 +74,38 @@
     "version": "零号委托",
     "content": {
       "originiumRecharge": 0,
-      "diamond": 0,
-      "ticketgachaStandardSingle": 10,
+      "diamond": 4000,
+      "ticketgachaStandardSingle": 40,
       "ticketgachaSpecialSingle": 0,
       "ticketgachaLimitedSingle": 0
-    }
-  },
-  {
-    "id": "authority_level_15_task_rewards",
-    "name": {
-      "zh": "权限等阶15奖励",
-      "en": ""
     },
-    "start": "2026/01/22 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "新手活动",
-    "active": false,
-    "version": "零号委托",
-    "content": {
-      "originiumRecharge": 0,
-      "diamond": 1000,
-      "ticketgachaStandardSingle": 10,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
-  },
-  {
-    "id": "authority_level_20_task_rewards",
-    "name": {
-      "zh": "权限等阶20奖励",
-      "en": ""
-    },
-    "start": "2026/01/22 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "新手活动",
-    "active": false,
-    "version": "零号委托",
-    "content": {
-      "originiumRecharge": 0,
-      "diamond": 1000,
-      "ticketgachaStandardSingle": 10,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
-  },
-  {
-    "id": "authority_level_30_task_rewards",
-    "name": {
-      "zh": "权限等阶30奖励",
-      "en": ""
-    },
-    "start": "2026/01/22 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "新手活动",
-    "active": false,
-    "version": "零号委托",
-    "content": {
-      "originiumRecharge": 0,
-      "diamond": 1000,
-      "ticketgachaStandardSingle": 10,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
-  },
-  {
-    "id": "authority_level_45_task_rewards",
-    "name": {
-      "zh": "权限等阶45奖励",
-      "en": ""
-    },
-    "start": "2026/01/22 12:00:00",
-    "end": "2099/12/31 12:00:00",
-    "type": "通用",
-    "module": "新手活动",
-    "active": false,
-    "version": "零号委托",
-    "content": {
-      "originiumRecharge": 0,
-      "diamond": 1000,
-      "ticketgachaStandardSingle": 0,
-      "ticketgachaSpecialSingle": 0,
-      "ticketgachaLimitedSingle": 0
-    }
+    "authorityMilestones": [
+      {
+        "level": 8,
+        "diamond": 0,
+        "ticketgachaStandardSingle": 10
+      },
+      {
+        "level": 15,
+        "diamond": 1000,
+        "ticketgachaStandardSingle": 10
+      },
+      {
+        "level": 20,
+        "diamond": 1000,
+        "ticketgachaStandardSingle": 10
+      },
+      {
+        "level": 30,
+        "diamond": 1000,
+        "ticketgachaStandardSingle": 10
+      },
+      {
+        "level": 45,
+        "diamond": 1000,
+        "ticketgachaStandardSingle": 0
+      }
+    ]
   },
   {
     "id": "探索等级4",

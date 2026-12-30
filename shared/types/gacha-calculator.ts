@@ -62,6 +62,8 @@ export interface Reward {
   /** 关卡轮换开放，首通奖励常驻。 */
   rotatingStages?: boolean;
   gachaRewardDays?: number;
+  /** 权限等阶新手活动的分档明细，供计算器按原有领取进度勾选。 */
+  authorityMilestones?: { level: number; diamond: number; ticketgachaStandardSingle: number }[];
   type: string;
   module: string;
   regional?: string;
