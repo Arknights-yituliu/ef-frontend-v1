@@ -6,6 +6,7 @@ import type {
   VersionTableItem,
 } from '#shared/types/gacha-calculator';
 import { dateFormat } from '#shared/utils/dateUtil';
+import { getGachaWalletIconUrl } from '#shared/utils/gacha-calculator';
 import { numberFloor } from '#shared/utils/numberUtil';
 import QRCode from 'qrcode';
 import { computed, onMounted, ref, shallowRef } from 'vue';
@@ -55,16 +56,30 @@ const pages = computed(() => {
 const count = computed(() => pages.value.length + 2);
 const calculatorUrl = 'https://ef.yituliu.cn/tools/gacha-calculator/';
 const qr = shallowRef<HTMLCanvasElement>();
-onMounted(async () => {
+const icons = new Map<keyof RewardContent, HTMLImageElement>();
+async function loadImage(src: string) {
   const image = new Image();
   image.crossOrigin = 'anonymous';
-  image.src = props.kv;
+  image.src = src;
   try {
     await image.decode();
-    cover.value = image;
+    return image;
   } catch {
-    error.value = '头图加载失败，已使用版本主题色。';
+    return undefined;
   }
+}
+
+onMounted(async () => {
+  await Promise.all([
+    loadImage(props.kv).then((image) => {
+      cover.value = image;
+      if (!image) error.value = '头图加载失败，已使用版本主题色。';
+    }),
+    ...props.resources.map(async ({ key }) => {
+      const icon = await loadImage(getGachaWalletIconUrl(key));
+      if (icon) icons.set(key, icon);
+    }),
+  ]);
   qr.value = await QRCode.toCanvas(calculatorUrl, { margin: 4, scale: 5 });
   ready.value = true;
 });
@@ -165,21 +180,24 @@ function draw(index: number) {
       label(t.name, col(i), 336, 37, 239, 'white', 600, 'center');
     const lines = [
       ...resources.map(({ key, name }) => ({
+        icon: icons.get(key),
         name,
         values: totals.map((t) => numberFloor(t[key], 0)),
       })),
       {
+        icon: undefined,
         name: '特许抽数',
         values: totals.map((t) => numberFloor(t.totalPulls ?? 0).toFixed(2)),
       },
       {
+        icon: undefined,
         name: '含限时抽数',
         values: totals.map((t) =>
           numberFloor((t.totalPulls ?? 0) + t.ticketgachaLimitedSingle).toFixed(2),
         ),
       },
     ];
-    for (const [i, { name, values }] of lines.entries()) {
+    for (const [i, { name, icon, values }] of lines.entries()) {
       const y = 390 + i * 118;
       box(
         38,
@@ -188,7 +206,8 @@ function draw(index: number) {
         118,
         i === lines.length - 1 ? version.colorOpacity : i % 2 ? '#e7ebf1' : 'white',
       );
-      label(name, 62, y + 60, 40, 229);
+      if (icon) ctx.drawImage(icon, 114, y + 13, 92, 92);
+      else label(name, 160, y + 60, 40, 229, ink, 600, 'center');
       for (const [j, v] of values.entries()) label(v, col(j), y + 60, 48, 220, ink, 700, 'center');
     }
     label(
@@ -218,30 +237,30 @@ function draw(index: number) {
           (new Date(item.end).getFullYear() < 2099 ? ' – ' + dateFormat(item.end, 'MM/dd') : ' 起')
         : '';
       if (date) label(date, 648, y - 25, 28, 194, muted, 500, 'right');
-      const amounts = resources
-        .filter((r) => item.content[r.key] > 0)
-        .map((r) => r.name + ' × ' + numberFloor(item.content[r.key], 0));
-      const long = item.name.zh.length > 14 || amounts.length > 2;
+      const amounts = resources.filter(({ key }) => item.content[key] > 0);
+      // 从右向左排，按实际数字宽度给活动名留出空间。
+      let right = 1017;
+      const size = amounts.length > 3 ? 48 : Math.min(60, step - 54);
+      const slot = Math.min(218, 630 / Math.max(1, amounts.length));
+      for (const { key, name } of amounts.toReversed()) {
+        const icon = icons.get(key);
+        const amount = numberFloor(item.content[key], 0);
+        const value = icon ? String(amount) : name + ' × ' + amount;
+        const width = slot - 16 - (icon ? size + 4 : 0);
+        label(value, right, y + 21, 38, width, ink, 700, 'right');
+        right -= Math.min(width, ctx.measureText(value).width);
+        if (icon) {
+          right -= size + 4;
+          ctx.drawImage(icon, right, y + 21 - size / 2, size, size);
+        }
+        right -= 16;
+      }
       const name =
         item.name.zh +
         (item.tips?.some((t) => t.includes('估算')) && !item.name.zh.includes('估')
           ? '（预估）'
           : '');
-      label(name, 65, y + 21, step >= 135 ? 45 : 40, long ? 933 : 592, ink, 700);
-      if (long)
-        label(
-          amounts.join('  ·  '),
-          1017,
-          y - 25,
-          32,
-          props.showDates ? 350 : 450,
-          ink,
-          600,
-          'right',
-        );
-      else
-        for (const [j, v] of amounts.entries())
-          label(v, 1017, y + (j - (amounts.length - 1) / 2) * 45, 36, 336, ink, 600, 'right');
+      label(name, 65, y + 21, step >= 135 ? 45 : 40, right - 65, ink, 700);
     }
   }
   box(0, 1364, 1080, 76, ink);
@@ -307,7 +326,7 @@ async function save(all: boolean) {
       </header>
       <p v-if="error" role="status">{{ error }}</p>
       <img v-if="preview" :alt="'版本资源第 ' + (page + 1) + ' 页'" :src="preview" />
-      <p v-else>正在加载头图…</p>
+      <p v-else>正在加载头图和资源图标…</p>
       <nav aria-label="分图翻页">
         <button :disabled="!page || busy" type="button" @click="page--">上一张</button
         ><span>{{ page + 1 }} / {{ count }}</span
