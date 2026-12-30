@@ -128,6 +128,8 @@ ef-frontend-v1/
 │       └── vuetify.ts            # Vuetify 插件配置
 ├── content/                      # 文档内容目录，按分类存放中英文后缀 .md 文件
 │   ├── introduction/             # 开发指南文档
+│   │   ├── pack-value-update-zh.md # 礼包性价比更新指南（中文）
+│   │   └── pack-value-update-en.md # 礼包性价比更新指南（英文）
 │   └── operations/               # 操作指南文档
 ├── public/                       # 公共静态资源目录
 │   ├── blueprints/               # 蓝图 JSON 静态资源

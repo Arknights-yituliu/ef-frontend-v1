@@ -42,6 +42,7 @@
   "menu": {
     "home": "Home",
     "introduction": "Introduction",
+    "packValueUpdate": "Updating Pack Values",
     "documentation": "Documentation",
     "materialProfit": "Material Profit",
     "shopValue": "Shop Value",
@@ -959,6 +960,7 @@
       "routeSetting": "Route Setting",
       "docsSetting": "Writing Docs",
       "contributorSetting": "Contributor Setting",
+      "packValueUpdate": "Updating Pack Values",
       "commonQuestions": "Common Questions",
       "formatSpecification": "Format Specification Setup",
       "how2getgachadurl": "How to get gacha data URL"

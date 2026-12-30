@@ -23,6 +23,10 @@
         "path": "/introduction/contributor-setting"
       },
       {
+        "titleKey": "docs.items.packValueUpdate",
+        "path": "/introduction/pack-value-update"
+      },
+      {
         "titleKey": "docs.items.commonQuestions",
         "path": "/introduction/common-questions"
       }

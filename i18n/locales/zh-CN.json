@@ -42,6 +42,7 @@
   "menu": {
     "home": "主页",
     "introduction": "开发指南",
+    "packValueUpdate": "礼包性价比更新指南",
     "documentation": "文档",
     "materialProfit": "材料收益",
     "shopValue": "商店性价比",
@@ -959,6 +960,7 @@
       "routeSetting": "路由设置",
       "docsSetting": "文档编写",
       "contributorSetting": "贡献者设置",
+      "packValueUpdate": "礼包性价比更新指南",
       "commonQuestions": "常见问题",
       "formatSpecification": "格式化规范设置",
       "how2getgachadurl": "如何获取抽卡数据URL"

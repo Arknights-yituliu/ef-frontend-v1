@@ -184,6 +184,14 @@
         "isHidden": true
       },
       {
+        "i18nKey": "packValueUpdate",
+        "nameKey": "menu.packValueUpdate",
+        "routePath": "/introduction/pack-value-update",
+        "vuetifyIcon": "mdi-file-document",
+        "isDocs": true,
+        "isHidden": true
+      },
+      {
         "i18nKey": "documentation",
         "nameKey": "menu.documentation",
         "routePath": "/introduction/project-structure",

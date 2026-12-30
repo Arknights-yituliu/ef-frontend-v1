@@ -124,6 +124,8 @@ ef-frontend-v1/
 │       └── vuetify.ts            # Vuetify plugin configuration
 ├── content/                      # Documentation content directory, organized by category with -zh/-en suffix
 │   ├── introduction/             # Development guide docs
+│   │   ├── pack-value-update-zh.md # Updating pack values (Chinese)
+│   │   └── pack-value-update-en.md # Updating pack values (English)
 │   └── operations/               # Operations guide docs
 ├── public/                       # Public static resources directory
 │   ├── blueprints/               # Blueprint JSON static resources
