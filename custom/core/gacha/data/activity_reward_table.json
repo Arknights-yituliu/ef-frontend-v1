@@ -80,6 +80,26 @@
     }
   },
   {
+    "id": "丰碑留名·灵墨",
+    "name": {
+      "zh": "丰碑留名·灵墨",
+      "en": ""
+    },
+    "start": "2027/01/22 12:00:00",
+    "end": "2027/02/05 04:00:00",
+    "type": "通用",
+    "module": "版本活动",
+    "active": true,
+    "version": "苍白的终结者",
+    "content": {
+      "originiumRecharge": 0,
+      "diamond": 1200,
+      "ticketgachaStandardSingle": 0,
+      "ticketgachaSpecialSingle": 0,
+      "ticketgachaLimitedSingle": 0
+    }
+  },
+  {
     "id": "引入活动·远洲航路",
     "name": {
       "zh": "引入活动·远洲航路",
