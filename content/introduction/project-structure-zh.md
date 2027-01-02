@@ -110,6 +110,7 @@ ef-frontend-v1/
 │   ├── pages/                    # 页面目录
 │   │   ├── index.vue             # 首页
 │   │   ├── lb.vue                # 内部工具导航
+│   │   ├── playground.vue        # 礼包卡片对比
 │   │   ├── aic/                  # AIC 页面
 │   │   ├── blueprint/            # 蓝图页面
 │   │   │   ├── resource-library.vue # 隐藏的蓝图资源库测试页面
@@ -424,7 +425,7 @@ i18n/
 
 - **`custom/core/`** - 游戏核心数据文件目录
   - 存放游戏相关的数据文件，如物品信息、物品价值、商店数据、抽卡物品、礼包信息等
-  - 文件：`gachaItem.ts`、`itemInfo.ts`、`itemValue.ts`、`packs.ts`、`shops.ts`
+  - 文件：`gachaItem.ts`、`itemInfo.ts`、`itemValue.ts`、`packs.ts`、`manualPacks.json`、`shops.ts`
 
 - **`custom/info/`** - 项目信息文件目录
   - 存放项目相关信息文件

@@ -9,6 +9,7 @@ export interface PackContent {
 
 export type PackCategory = string;
 export const DELISTED_PACK_CATEGORY = 'delisted_pack';
+export const MANUAL_PACK_CATEGORY = 'manual_pack';
 export type PackGachaMode = 'operator' | 'weapon';
 
 export interface WeaponQuotaBaseline {
@@ -27,6 +28,7 @@ export interface PackData {
   contents: PackContent[];
   startTimestamp?: number;
   endTimestamp?: number;
+  purchaseLimit?: number;
 }
 
 export interface PackShopData {

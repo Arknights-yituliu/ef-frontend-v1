@@ -106,6 +106,7 @@ ef-frontend-v1/
 │   ├── pages/                    # Pages directory
 │   │   ├── index.vue             # Home page
 │   │   ├── lb.vue                # Internal tools hub
+│   │   ├── playground.vue        # Pack card comparison
 │   │   ├── aic/                  # AIC pages
 │   │   ├── blueprint/            # Blueprint pages
 │   │   │   ├── resource-library.vue # Hidden blueprint resource library test page
@@ -420,7 +421,7 @@ Used to store custom files not automatically recognized by Nuxt.
 
 - **`custom/core/`** - Core game data files directory
   - Stores game-related data files such as item information, item values, shop data, gacha items, and pack information
-  - Files: `gachaItem.ts`, `itemInfo.ts`, `itemValue.ts`, `packs.ts`, `shops.ts`
+  - Files: `gachaItem.ts`, `itemInfo.ts`, `itemValue.ts`, `packs.ts`, `manualPacks.json`, `shops.ts`
 
 - **`custom/info/`** - Project information files directory
   - Stores project-related information files

@@ -1,7 +1,8 @@
 import type { LocalizedText } from '../../shared/types/common';
 import type { PackContent, PackData, PackGroupData, PackShopData } from '../../shared/types/pack';
 import type { CashShopGoods, ItemBundle } from '../models';
-import { DELISTED_PACK_CATEGORY } from '../../shared/types/pack';
+import fs from 'node:fs';
+import { DELISTED_PACK_CATEGORY, MANUAL_PACK_CATEGORY } from '../../shared/types/pack';
 import {
   battlePassLevelTable,
   battlePassOverrideLevelTable,
@@ -58,6 +59,74 @@ const delistedPackDisplayName: LocalizedText = {
   'zh-CN': '已下架礼包',
   'en-US': 'Discontinued Packs',
 };
+
+const manualPackDisplayName: LocalizedText = {
+  'zh-CN': '临时礼包',
+  'en-US': 'Temporary Packs',
+};
+
+interface ManualPackInput {
+  name: string;
+  price: number;
+  items: Record<string, number>;
+  start?: string;
+  end?: string;
+  purchaseLimit?: number;
+}
+
+function normalizePackName(name: string): string {
+  return name
+    .normalize('NFKC')
+    .replace(/[\s\p{P}\p{S}]+/gu, '')
+    .toLocaleLowerCase();
+}
+
+function parseManualTimestamp(value: string | undefined): number | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  const timestamp = Date.parse(value.replace(' ', 'T') + ':00+08:00');
+  if (Number.isNaN(timestamp)) {
+    throw new TypeError(`手动礼包时间格式错误：${value}，应为 YYYY-MM-DD HH:mm`);
+  }
+  return Math.floor(timestamp / 1000);
+}
+
+function readManualPacks(): ManualPackInput[] {
+  const filePath = 'custom/core/manualPacks.json';
+  const manualPacks = JSON.parse(fs.readFileSync(filePath, 'utf8')) as unknown;
+  if (!Array.isArray(manualPacks)) {
+    throw new TypeError(`${filePath} 必须是数组`);
+  }
+  return manualPacks as ManualPackInput[];
+}
+
+function makeManualPack(
+  manualPack: ManualPackInput,
+  manualIndex: number,
+  itemIdByName: Map<string, string>,
+): PackData {
+  const contents = Object.entries(manualPack.items).map(([itemName, quantity]) => {
+    const itemId = itemIdByName.get(itemName);
+    if (!itemId) {
+      throw new Error(`手动礼包「${manualPack.name}」中的物品无法识别：${itemName}`);
+    }
+    return { itemId, itemName, quantity };
+  });
+
+  return {
+    packId: `manual_pack_${manualIndex + 1}`,
+    displayName: { 'zh-CN': manualPack.name, 'en-US': manualPack.name },
+    category: MANUAL_PACK_CATEGORY,
+    price: manualPack.price,
+    imageUrl: '',
+    contents,
+    startTimestamp: parseManualTimestamp(manualPack.start),
+    endTimestamp: parseManualTimestamp(manualPack.end),
+    purchaseLimit: manualPack.purchaseLimit,
+  };
+}
 
 /**
  * 判定是否为限时寻访组合包
@@ -309,6 +378,74 @@ export function makePacks(): Record<string, PackData> {
     );
   }
 
+  const itemIdByName = new Map(
+    Object.entries(itemTable).map(([itemId, item]) => [getTranslation(item.name, 'CN'), itemId]),
+  );
+  const autoPacksByName = new Map(
+    Object.values(packs).map((pack) => [normalizePackName(pack.displayName['zh-CN']), pack]),
+  );
+  const manualPacks = readManualPacks();
+  const actualManualPackCount = manualPacks.filter(
+    (manualPack) => manualPack.name !== '示例礼包',
+  ).length;
+  const unmatchedManualPackNames: string[] = [];
+  const manualPackDifferenceMessages: string[] = [];
+
+  for (const [index, manualPack] of manualPacks.entries()) {
+    if (manualPack.name === '示例礼包') {
+      continue;
+    }
+
+    const autoPack = autoPacksByName.get(normalizePackName(manualPack.name));
+    if (autoPack) {
+      const differences: string[] = [];
+      if (manualPack.price !== autoPack.price) {
+        differences.push(`价格：手动 ${manualPack.price}，自动 ${autoPack.price}`);
+      }
+
+      const autoItems = Object.fromEntries(
+        autoPack.contents.map((content) => [
+          normalizePackName(content.itemName ?? content.itemId),
+          content.quantity,
+        ]),
+      );
+      const manualItems = Object.fromEntries(
+        Object.entries(manualPack.items).map(([itemName, quantity]) => [
+          normalizePackName(itemName),
+          quantity,
+        ]),
+      );
+      const sortItems = (items: Record<string, number>) =>
+        Object.fromEntries(
+          Object.entries(items).toSorted(([nameA], [nameB]) => nameA.localeCompare(nameB)),
+        );
+      if (JSON.stringify(sortItems(manualItems)) !== JSON.stringify(sortItems(autoItems))) {
+        differences.push('内容不一致');
+      }
+
+      if (differences.length > 0) {
+        manualPackDifferenceMessages.push(`${manualPack.name}：${differences.join('；')}`);
+      }
+      continue;
+    }
+
+    const packId = `manual_pack_${index + 1}`;
+    packs[packId] = makeManualPack(manualPack, index, itemIdByName);
+    unmatchedManualPackNames.push(manualPack.name);
+  }
+
+  console.log(
+    `✓ 自动礼包匹配手动礼包 ${actualManualPackCount - unmatchedManualPackNames.length} 条`,
+  );
+  console.log(`✓ 未匹配手动礼包 ${unmatchedManualPackNames.length} 条`);
+  if (unmatchedManualPackNames.length > 0) {
+    console.log(`  ${unmatchedManualPackNames.join('、')}`);
+  }
+  if (manualPackDifferenceMessages.length > 0) {
+    console.log('⚠ 已匹配礼包存在手动/自动数据差异：');
+    for (const message of manualPackDifferenceMessages) console.log(`  ${message}`);
+  }
+
   return Object.fromEntries(
     Object.entries(packs).toSorted(([idA], [idB]) => idA.localeCompare(idB)),
   ); // 按 packId 字典序排序，保证 diff 最小
@@ -353,6 +490,14 @@ export function makePackShops(packs: Record<string, PackData>): Record<string, P
       .map((pack) => pack.packId),
   };
 
+  packShops[MANUAL_PACK_CATEGORY] = {
+    shopId: MANUAL_PACK_CATEGORY,
+    displayName: manualPackDisplayName,
+    goodsIds: Object.values(packs)
+      .filter((pack) => pack.category === MANUAL_PACK_CATEGORY)
+      .map((pack) => pack.packId),
+  };
+
   return Object.fromEntries(
     Object.entries(packShops)
       .toSorted(([idA], [idB]) => idA.localeCompare(idB))
@@ -382,6 +527,12 @@ export function makePackGroups(): Record<string, PackGroupData> {
     groupId: DELISTED_PACK_CATEGORY,
     displayName: delistedPackDisplayName,
     shopIds: [DELISTED_PACK_CATEGORY],
+  };
+
+  packGroups[MANUAL_PACK_CATEGORY] = {
+    groupId: MANUAL_PACK_CATEGORY,
+    displayName: manualPackDisplayName,
+    shopIds: [MANUAL_PACK_CATEGORY],
   };
 
   return Object.fromEntries(
